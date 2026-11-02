@@ -132,10 +132,18 @@ const ErrorFallback = ({ error }: { error: Error }) => (
   </div>
 );
 
+// Audit is a separate entry tree, selected on full navigation. Do not mount
+// App's operational providers: auth/presence checks and shared loads can write.
+// The dashboard audit link intentionally uses an ordinary <a>, not SPA routing.
+const isAffiliateAudit = window.location.pathname.replace(/\/+$/, '') === '/admin/affiliate-business'
+  && new URLSearchParams(window.location.search).get('mode') === 'read-only';
+const AffiliateReadOnlyAudit = React.lazy(() => import('./admin/components/Dashboard/AffiliateReadOnlyAudit'));
 const app = (
   <React.StrictMode>
     <BrowserRouter future={router.future}>
-      <App />
+      {isAffiliateAudit
+        ? <React.Suspense fallback={<p>Loading read-only audit…</p>}><AffiliateReadOnlyAudit /></React.Suspense>
+        : <App />}
     </BrowserRouter>
   </React.StrictMode>
 );

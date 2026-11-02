@@ -33,6 +33,21 @@ beforeEach(() => {
 
 const refreshCalls = () => calls.filter((c) => c.url.includes('/refresh-token'));
 
+test('expired audit credentials return 401 without refresh, storage changes or navigation', async () => {
+  window.history.pushState({}, '', '/admin/affiliate-business?mode=read-only');
+  localStorage.setItem('admin_accessToken', 'admin-token');
+  localStorage.setItem('admin_user', JSON.stringify({ id: 'a1', role: 'super_admin' }));
+  const res = await wrappedFetch('/api/course-affiliates/read-only-audit/settings?page=1', {
+    headers: { Authorization: 'Bearer admin-token' }
+  });
+  expect(res.status).toBe(401);
+  expect(calls).toHaveLength(1);
+  expect(refreshCalls()).toHaveLength(0);
+  expect(localStorage.getItem('admin_accessToken')).toBe('admin-token');
+  expect(localStorage.getItem('admin_user')).not.toBeNull();
+  expect(window.location.pathname + window.location.search).toBe('/admin/affiliate-business?mode=read-only');
+});
+
 test('a 401 on a request sent without Authorization keeps every session and the page', async () => {
   localStorage.setItem('user', JSON.stringify({ id: 'u1', role: 'user' }));
   localStorage.setItem('admin_accessToken', 'admin-token');

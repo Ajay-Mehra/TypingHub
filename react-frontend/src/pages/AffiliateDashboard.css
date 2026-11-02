@@ -575,9 +575,15 @@
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
-#partner-dashboard-shell .cad-course-btn:hover {
+#partner-dashboard-shell .cad-course-btn:hover:not(:disabled) {
   color: #ffffff;
   background: var(--accent);
+}
+
+#partner-dashboard-shell .cad-course-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
 }
 
 #partner-dashboard-shell .cad-course-btn:focus-visible {

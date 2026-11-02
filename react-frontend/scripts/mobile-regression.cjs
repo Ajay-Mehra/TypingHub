@@ -172,8 +172,10 @@ async function main() {
       }
       await go('/typing-test');
       await fits('.typing-test-container .test-main,.typing-test-container .result-section');
+      await page.click('.test-mobile-settings-toggle');
       const controls = await page.$$eval('.selector-group select', els => els.map(e => ({ h: e.getBoundingClientRect().height, size: parseFloat(getComputedStyle(e).fontSize) })));
       assert.ok(controls.every(x => x.h >= 43 && x.size >= 16), 'Phone selectors must be legible and touch-sized');
+      await page.click('.test-mobile-settings-toggle');
       console.log(`Mobile layout and menu passed: ${width}px`);
     }
     await page.setViewport({ width: 320, height: 780, isMobile: true, hasTouch: true });
@@ -216,7 +218,10 @@ async function main() {
     assert.ok(state.mutations < 40, `One word must not rewrite a whole passage: ${state.mutations} mutations`);
     await page.keyboard.press('Backspace');
     await page.keyboard.press('Backspace');
-    await new Promise(r => setTimeout(r, 100));
+    // Live highlights intentionally run after a frame and a queued task. Wait
+    // for the observable result instead of racing a fixed 100ms sleep on CI.
+    await page.waitForFunction(() => document.querySelector('.typing-area')?.value === 'Th'
+      && document.querySelectorAll('.correct-char').length === 2, { timeout: 2000 });
     assert.equal(await page.$eval('.typing-area', e => e.value), 'Th');
     assert.equal(await page.$$eval('.correct-char', els => els.length), 2);
     // Software keyboards can insert text without dispatching keydown. They

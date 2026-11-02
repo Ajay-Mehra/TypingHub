@@ -16,7 +16,7 @@ const touchLastSeen = (admin) => {
   Admin.updateOne({ _id: admin._id }, { $set: { lastSeenAt: new Date() } }).catch(() => {});
 };
 
-const verifyAdmin = async (req, res, next) => {
+const verifyAdminIdentity = async (req, res, next, touchPresence = true) => {
   try {
     const token = req.header('Authorization')?.replace('Bearer ', '');
 
@@ -52,13 +52,22 @@ const verifyAdmin = async (req, res, next) => {
     }
 
     req.admin = admin;
-    touchLastSeen(admin);
+    if (touchPresence) touchLastSeen(admin);
     next();
   } catch (error) {
     console.error('Auth middleware error:', error);
     res.status(401).json({ message: 'Invalid token.' });
   }
 };
+
+const verifyAdmin = (req, res, next) => verifyAdminIdentity(req, res, next);
+
+// Same live approval, role and token-revocation checks, without a presence write.
+// Only the dedicated audit router uses this; clients cannot opt other routes out.
+const verifySuperAdminReadOnly = (req, res, next) => verifyAdminIdentity(req, res, () => {
+  if (isSuperAdminDoc(req.admin)) return next();
+  return res.status(403).json({ message: 'Access denied. Super Administrator privileges required.' });
+}, false);
 
 const verifyUser = async (req, res, next) => {
   try {
@@ -161,6 +170,7 @@ module.exports = {
   verifyAdmin,
   verifyUser,
   verifySuperAdmin,
+  verifySuperAdminReadOnly,
   requireDepartment,
   requireAssignedDepartment,
   requireSuperAdminAssigned,

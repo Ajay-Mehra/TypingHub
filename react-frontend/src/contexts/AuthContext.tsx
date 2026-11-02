@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, startTransition } from 'react';
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
 import {
@@ -179,7 +179,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch (error) {
         console.error('Auth check failed:', error);
       } finally {
-        setIsLoading(false);
+        // Bootstrap can finish while Home's snapshot boundaries are still
+        // hydrating. Let hydration finish before publishing loading completion.
+        startTransition(() => setIsLoading(false));
       }
     };
 

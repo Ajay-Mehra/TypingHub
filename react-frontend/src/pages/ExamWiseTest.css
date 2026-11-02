@@ -923,6 +923,17 @@
   }
 }
 
+@media (max-width: 900px) {
+  .exam-wise-test-page .ewt-subbar-pill {
+    min-height: 44px;
+  }
+
+  .exam-wise-test-page .ewt-pill-count {
+    font-size: 12px;
+    line-height: 20px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .exam-wise-test-page .ewt-trust-tag-text {
     animation: none;

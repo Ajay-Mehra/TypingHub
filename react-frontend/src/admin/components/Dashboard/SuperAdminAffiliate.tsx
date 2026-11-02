@@ -624,7 +624,7 @@ const ApplicationReview: React.FC<{ row: SuperApplication; settings: ProgramSett
         <>
           <div className="cc-form-grid">
             <div className="cc-form-group"><label>Affiliate code *</label><input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="AMAN10" /></div>
-            <div className="cc-form-group"><label>Commission %</label><input value={rate} inputMode="decimal" onChange={(e) => setRate(e.target.value)} /><small className="sab-hint">Blank = default {formatRate(settings?.defaultCommissionBps ?? 3500)}</small></div>
+            <div className="cc-form-group"><label>Commission %</label><input value={rate} inputMode="decimal" onChange={(e) => setRate(e.target.value)} /><small className="sab-hint">Blank = default {formatRate(settings?.defaultCommissionBps ?? 2500)}</small></div>
             <div className="cc-form-group cc-form-span"><label>Internal note</label><textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
           </div>
           <div className="cc-form-actions">
@@ -710,7 +710,7 @@ const PartnersTab: React.FC<TabProps> = ({ onAlert, courses, settings, refreshSh
                 <React.Fragment key={row.id}>
                   <tr>
                     <td><div className="sab-cell-stack"><span className="cc-item-name">{row.displayName}</span><small>{partnerTypeLabel(row.partnerType)}{row.brandName ? ` · ${row.brandName}` : ''}</small></div></td>
-                    <td><div className="sab-cell-stack"><span className="cc-ticket-badge">{row.affiliateCode}</span><small>{formatRate(row.commissionRateOverrideBps ?? settings?.defaultCommissionBps ?? 3500)}{row.commissionRateOverrideBps == null ? ' default' : ' partner rate'}</small></div></td>
+                    <td><div className="sab-cell-stack"><span className="cc-ticket-badge">{row.affiliateCode}</span><small>{formatRate(row.commissionRateOverrideBps ?? settings?.defaultCommissionBps ?? 2500)}{row.commissionRateOverrideBps == null ? ' default' : ' partner rate'}</small></div></td>
                     <td className="sab-num">{row.counters?.clicks || 0} / {row.counters?.uniqueVisitors || 0}</td>
                     <td className="sab-num">{row.counters?.registrations || 0}</td>
                     <td className="sab-num">{row.orders}</td>
@@ -815,7 +815,7 @@ const PartnerManage: React.FC<{
       <div className="cc-form-header"><div className="cc-form-title"><FontAwesomeIcon icon={faPercent} /><span>Code, rate and private notes</span></div></div>
       <div className="cc-form-grid">
         <div className="cc-form-group"><label>Affiliate code</label><input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} /></div>
-        <div className="cc-form-group"><label>Partner commission %</label><input value={rate} inputMode="decimal" onChange={(e) => setRate(e.target.value)} /><small className="sab-hint">Blank = {formatRate(settings?.defaultCommissionBps ?? 3500)} default</small></div>
+        <div className="cc-form-group"><label>Partner commission %</label><input value={rate} inputMode="decimal" onChange={(e) => setRate(e.target.value)} /><small className="sab-hint">Blank = {formatRate(settings?.defaultCommissionBps ?? 2500)} default</small></div>
         <div className="cc-form-group cc-form-span"><label>Internal notes (never shown to the partner)</label><textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
       </div>
       <div className="cc-form-actions" style={{ marginBottom: 16 }}>
@@ -1041,7 +1041,7 @@ const CoursesTab: React.FC<TabProps> = ({ onAlert, courses, settings, refreshSha
     <div className="cc-content-card" style={{ marginBottom: 14 }}>
       <h3 className="sab-section-title"><FontAwesomeIcon icon={faGraduationCap} /> Which courses partners can promote</h3>
       <p className="sab-muted" style={{ margin: 0 }}>
-        Only courses switched on here earn commission. A blank rate uses the partner rate or the global default ({formatRate(settings?.defaultCommissionBps ?? 3500)}).
+        Only courses switched on here earn commission. A blank rate uses the partner rate or the global default ({formatRate(settings?.defaultCommissionBps ?? 2500)}).
         Rates must stay between {formatRate(settings?.minCommissionBps ?? 500)} and {formatRate(settings?.maxCommissionBps ?? 5000)}. Changing a rate never changes past sales.
         New courses are created in Courses &amp; Coupons.
       </p>

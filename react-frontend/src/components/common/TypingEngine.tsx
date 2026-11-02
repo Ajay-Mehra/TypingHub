@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, useId } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faPlay,
@@ -15,6 +15,7 @@ import {
   faAward,
   faShieldAlt,
   faLanguage,
+  faCog,
 } from '@fortawesome/free-solid-svg-icons';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { courseForTestPath } from '../../utils/examCourseMap';
@@ -42,6 +43,7 @@ const ICON_EXCLAMATION_TRIANGLE = <FontAwesomeIcon icon={faExclamationTriangle} 
 const ICON_FILE_ALT = <FontAwesomeIcon icon={faFileAlt} className="icon" />;
 const ICON_KEYBOARD = <FontAwesomeIcon icon={faKeyboard} className="icon" />;
 const ICON_LANGUAGE = <FontAwesomeIcon icon={faLanguage} className="icon" />;
+const ICON_SETTINGS = <FontAwesomeIcon icon={faCog} className="icon" />;
 const ICON_PAUSE = <FontAwesomeIcon icon={faPause} className="icon" />;
 const ICON_PLAY = <FontAwesomeIcon icon={faPlay} className="icon" />;
 const ICON_REDO = <FontAwesomeIcon icon={faRedo} className="icon" />;
@@ -122,6 +124,9 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
   practiceTargetControl,
 }) => {
   const [showReportModal, setShowReportModal] = useState(false);
+  const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false);
+  const mobileSettingsId = useId();
+  const mobileSettingsButtonRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const examCourseId = useMemo(() => courseForTestPath(location.pathname), [location.pathname]);
@@ -375,10 +380,36 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
       <div className="typing-test-container" ref={containerRef}>
         <div className="test-container">
           <div className="test-main">
-            <div className="test-header">
+            <div
+              className={`test-header${mobileSettingsOpen ? ' mobile-settings-open' : ''}${hideDurationSelector ? ' test-header--fixed-duration' : ''}`}
+              onKeyDown={event => {
+                if (event.key === 'Escape' && mobileSettingsOpen &&
+                  window.matchMedia('(max-width: 900px)').matches &&
+                  event.currentTarget.contains(event.target as Node)) {
+                  event.preventDefault();
+                  setMobileSettingsOpen(false);
+                  mobileSettingsButtonRef.current?.focus();
+                }
+              }}
+            >
+              <button
+                ref={mobileSettingsButtonRef}
+                type="button"
+                className="test-mobile-settings-toggle"
+                aria-expanded={mobileSettingsOpen}
+                aria-controls={[
+                  hindiEnabled && `${mobileSettingsId}-language`,
+                  isHindi && `${mobileSettingsId}-layout`,
+                  `${mobileSettingsId}-mode`,
+                  (config.lockBackspaceSetting || !config.disableBackspace) && `${mobileSettingsId}-backspace`,
+                ].filter(Boolean).join(' ')}
+                onClick={() => setMobileSettingsOpen(open => !open)}
+              >
+                {ICON_SETTINGS} Settings{hindiEnabled && <span className="test-mobile-language"> · {isHindi ? 'हिंदी' : 'English'}</span>}
+              </button>
               <div className="test-header-left">
                 {hindiEnabled && (
-                  <div className="selector-group">
+                  <div id={`${mobileSettingsId}-language`} className="selector-group selector-group--mobile-setting">
                     <label htmlFor="typing-language" className="selector-label">
                       {ICON_LANGUAGE} Language
                     </label>
@@ -395,7 +426,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
                 )}
 
                 {isHindi && (
-                  <div className="selector-group">
+                  <div id={`${mobileSettingsId}-layout`} className="selector-group selector-group--mobile-setting">
                     <label htmlFor="hindi-layout" className="selector-label">
                       {ICON_KEYBOARD} Layout
                     </label>
@@ -433,7 +464,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
                   </div>
                 ))}
 
-                <div className="selector-group selector-group--shrink-narrow">
+                <div id={`${mobileSettingsId}-mode`} className="selector-group selector-group--shrink-narrow selector-group--mobile-setting">
                   <label htmlFor="exam-mode" className="selector-label">
                     {ICON_KEYBOARD} Mode
                   </label>
@@ -466,7 +497,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
 
               <div className="test-header-right">
                 {config.lockBackspaceSetting && (
-                <div className="selector-group">
+                <div id={`${mobileSettingsId}-backspace`} className="selector-group selector-group--mobile-setting">
                   <label htmlFor="backspace-setting" className="selector-label">
                     {ICON_BACKSPACE} Backspace
                   </label>
@@ -477,7 +508,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
                 )}
 
                 {!config.disableBackspace && !config.lockBackspaceSetting && (
-                <div className="selector-group">
+                <div id={`${mobileSettingsId}-backspace`} className="selector-group selector-group--mobile-setting">
                   <label htmlFor="backspace-setting" className="selector-label">
                     {ICON_BACKSPACE} Backspace
                   </label>

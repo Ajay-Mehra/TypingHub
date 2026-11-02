@@ -5,6 +5,7 @@ const CourseCoupon = require('../models/CourseCoupon');
 const User = require('../models/User');
 const { timingSafeCompare } = require('../utils/secureCompare');
 const logic = require('./logic');
+const settlement = require('./settlement');
 const { sendPartnerMail } = require('./mail');
 const { partnerWelcomeMail } = require('./welcomeMail');
 const partnerMails = require('./partnerMails');
@@ -29,7 +30,8 @@ const {
   CourseAffiliateAuditLog: AuditLog,
   CourseAffiliateFlag: Flag,
   CourseAffiliateNotification: Notification,
-  CourseAffiliateWebhookEvent: WebhookEvent
+  CourseAffiliateWebhookEvent: WebhookEvent,
+  CourseAffiliateRefundEvent: RefundEvent
 } = require('./models');
 
 let settingsCache = null;
@@ -70,7 +72,7 @@ async function getSettings() {
     }
   }
   // One-time upgrade: a settings record still on the original untouched
-  // defaults (10% inside 7–15%) moves to the 35% programme. Rates an admin
+  // defaults (10% inside 7–15%) moves to the current programme defaults. Rates an admin
   // has deliberately changed are left alone, and past sales keep their
   // snapshotted rate either way.
   if (doc && doc.defaultCommissionBps === 1000 && doc.minCommissionBps === 700 && doc.maxCommissionBps === 1500) {
@@ -417,9 +419,14 @@ function rateFromBody(body, settings) {
 async function approveApplication(admin, id, body) {
   const application = await Application.findById(id);
   if (!application) return { error: 'Application not found.', status: 404 };
-  if (application.status === 'approved') return { error: 'Application is already approved.', status: 409 };
+  let reserved = await Profile.findOne({ applicationId: application._id });
+  if (application.status === 'approved') {
+    return reserved ? { profile: presentProfile(reserved, { admin: true }), duplicate: true }
+      : { error: 'Approved application has no partner profile. Reconciliation required.', status: 409 };
+  }
+  if (application.status === 'suspended') return { error: 'Reactivate this partner from the affiliate list.', status: 409 };
   const settings = await getSettings();
-  const code = logic.normalizeCode((body && body.affiliateCode) || application.preferredCode);
+  const code = reserved ? reserved.affiliateCode : logic.normalizeCode((body && body.affiliateCode) || application.preferredCode);
   if (!logic.isValidAffiliateCode(code)) {
     return { error: 'Enter a 4–16 character affiliate code using letters and numbers.', status: 400 };
   }
@@ -427,7 +434,7 @@ async function approveApplication(admin, id, body) {
   if (rated.error) return rated;
   // No account is linked here: the partner proves the email by Google sign-in
   // or by the one-time code on their dashboard (see startClaim).
-  const created = await createProfileRecord({
+  let created = reserved ? { profile: reserved } : await createProfileRecord({
     admin,
     user: null,
     source: application.source || 'public_application',
@@ -450,17 +457,29 @@ async function approveApplication(admin, id, body) {
       niche: application.niche
     }
   });
-  if (created.error) return created;
-  application.status = 'approved';
-  application.profileId = created.profile._id;
-  if (body && body.notes) application.internalNotes = logic.plainText(body.notes, 2000);
-  await application.save();
+  if (created.error) {
+    // A concurrent approval may already have reserved this application's
+    // unique profile/email. Reuse only that profile, never an unrelated one.
+    reserved = await Profile.findOne({ applicationId: application._id });
+    if (!reserved) return created;
+    created = { profile: reserved };
+  }
+  const approved = await Application.findOneAndUpdate({ _id: application._id, status: application.status }, {
+    $set: { status: 'approved', profileId: created.profile._id,
+      internalNotes: body && body.notes ? logic.plainText(body.notes, 2000) : application.internalNotes }
+  }, { new: true });
+  if (!approved) {
+    const latest = await Application.findById(application._id);
+    return latest && latest.status === 'approved' && String(latest.profileId) === String(created.profile._id)
+      ? { profile: presentProfile(created.profile, { admin: true }), duplicate: true }
+      : { error: 'Application changed during approval. Refresh before continuing.', status: 409 };
+  }
   await writeAudit(admin, 'affiliate_approved', 'application', application._id, { status: 'pending' }, {
     status: 'approved',
-    affiliateCode: code,
+    affiliateCode: created.profile.affiliateCode,
     commissionRateOverrideBps: created.profile.commissionRateOverrideBps
   }, body && body.notes);
-  sendWelcomeMail(application.email, application.fullName, code, created.profile.commissionRateOverrideBps, settings);
+  sendWelcomeMail(application.email, application.fullName, created.profile.affiliateCode, created.profile.commissionRateOverrideBps, settings);
   return { profile: presentProfile(created.profile, { admin: true }) };
 }
 
@@ -634,6 +653,8 @@ async function recordClick(input) {
   }
   const sessionId = logic.plainText(input.sessionId, 80) || crypto.randomBytes(8).toString('hex');
   const landingPage = logic.plainText(input.landingPage, 200);
+  const rawCourseId = logic.plainText(input.courseId, 80);
+  const courseId = rawCourseId === 'junior-court-assistant' ? 'supreme-court' : rawCourseId;
   const recent = await Click.findOne({
     affiliateId: profile._id,
     sessionId,
@@ -645,7 +666,7 @@ async function recordClick(input) {
       affiliateId: profile._id,
       code,
       landingPage,
-      courseId: logic.plainText(input.courseId, 80),
+      courseId,
       campaign: logic.normalizeCampaign(input.campaign),
       sessionId,
       referrer: logic.plainText(input.referrer, 300),
@@ -674,7 +695,7 @@ async function recordClick(input) {
     code,
     sessionId,
     landingPage,
-    courseId: logic.plainText(input.courseId, 80),
+    courseId,
     campaign: logic.normalizeCampaign(input.campaign),
     expiresAt
   });
@@ -831,7 +852,7 @@ async function recordVerifiedCourseSale({
   const existing = await Sale.findOne({ idempotencyKey: key });
   if (existing) {
     await ensureCommissionLedger(existing);
-    return { sale: existing, duplicate: true };
+    return { sale: await applyRecordedRefunds(existing), duplicate: true };
   }
   const intent = await Intent.findOne({
     userId: user._id,
@@ -892,7 +913,7 @@ async function recordVerifiedCourseSale({
   const availableAt = new Date(Date.now() + (settings.holdDays || 7) * 86400000);
   const discountAmountPaise = Math.max(0, originalPaise - eligiblePaise);
   try {
-    const sale = await Sale.create({
+    let sale = await Sale.create({
       affiliateId: decision.profile._id,
       studentId: user._id,
       customerLabel: logic.customerLabel(user._id),
@@ -920,18 +941,19 @@ async function recordVerifiedCourseSale({
       purchasedAt: new Date()
     });
     await ensureCommissionLedger(sale);
+    sale = await applyRecordedRefunds(sale);
     await notify('affiliate', {
       affiliateId: decision.profile._id,
       type: 'sale',
       title: 'New course sale',
-      body: `${course.title} · ${sale.orderRef} · commission pending`
+      body: `${course.title} · ${sale.orderRef} · commission ${sale.commissionStatus}`
     });
     // Only the request that created the sale gets here (a racing duplicate
     // lands in the 11000 branch below), and the email is keyed on the sale id.
     // The partner sees the course, amounts and anonymised order reference; no
     // student name or email.
     const partner = decision.profile;
-    transactionalEmails.dispatch(() => transactionalEmails.sendPartnerSaleEmail({
+    if (!sale.refundedAmountPaise) transactionalEmails.dispatch(() => transactionalEmails.sendPartnerSaleEmail({
       profile: { email: partner.email, displayName: partner.displayName },
       sale,
       rateLabel: logic.bpsToLabel(rateBps)
@@ -942,32 +964,22 @@ async function recordVerifiedCourseSale({
       const sale = await Sale.findOne({ idempotencyKey: key });
       if (sale) {
         await ensureCommissionLedger(sale);
-        return { sale, duplicate: true };
+        return { sale: await applyRecordedRefunds(sale), duplicate: true };
       }
     }
     throw err;
   }
 }
 
-async function releaseDueCommissions() {
-  const now = new Date();
-  const due = await Sale.find({ commissionStatus: 'pending', availableAt: { $lte: now } }).limit(200);
-  for (const sale of due) {
-    if (sale.netCommissionPaise > 0) {
-      sale.commissionStatus = 'available';
-      await sale.save();
-      await Ledger.updateMany({ saleId: sale._id, status: 'pending' }, { $set: { status: 'available' } });
-    } else {
-      sale.commissionStatus = 'refunded';
-      await sale.save();
-      await Ledger.updateMany({ saleId: sale._id, status: 'pending' }, { $set: { status: 'refunded' } });
-    }
-  }
+async function releaseDueCommissions(scope = {}) {
+  await recoverRecordedRefunds(scope);
+  await settlement.recover(scope);
+  await settlement.releaseDue(scope);
 }
 
 async function ledgerSummary(affiliateId) {
-  await releaseDueCommissions();
   const match = affiliateId ? { affiliateId } : {};
+  await releaseDueCommissions(match);
   const rows = await Ledger.aggregate([
     { $match: match },
     { $group: { _id: { status: '$status', type: '$type' }, amount: { $sum: '$amountPaise' } } }
@@ -978,7 +990,7 @@ async function ledgerSummary(affiliateId) {
 /** Balances for several partners at once, for the Super Admin partner table. */
 async function ledgerByAffiliate(ids) {
   if (!ids.length) return new Map();
-  await releaseDueCommissions();
+  await releaseDueCommissions({ affiliateId: { $in: ids } });
   const rows = await Ledger.aggregate([
     { $match: { affiliateId: { $in: ids } } },
     { $group: { _id: { affiliateId: '$affiliateId', status: '$status', type: '$type' }, amount: { $sum: '$amountPaise' } } }
@@ -1019,6 +1031,46 @@ function reduceLedgerRows(rows) {
   return summary;
 }
 
+async function applyRecordedRefunds(sale) {
+  if (!sale.razorpayPaymentId) return sale;
+  const pending = await RefundEvent.find({ paymentId: sale.razorpayPaymentId, appliedAt: null }).sort({ createdAt: 1 });
+  for (const refund of pending) {
+    const result = await applySaleRefund({ saleId: sale._id, amountPaise: refund.amountPaise, reference: refund.reference });
+    if (result.error) throw new Error(result.error);
+    await RefundEvent.updateOne({ _id: refund._id }, { $set: { appliedAt: new Date() } });
+  }
+  return pending.length ? Sale.findById(sale._id) : sale;
+}
+
+async function recoverRecordedRefunds(scope = {}) {
+  let batch;
+  do {
+    batch = await RefundEvent.aggregate([
+      { $match: { appliedAt: null } },
+      { $lookup: { from: Sale.collection.name, localField: 'paymentId', foreignField: 'razorpayPaymentId', as: 'sales' } },
+      { $unwind: '$sales' },
+      ...(scope.affiliateId ? [{ $match: { 'sales.affiliateId': scope.affiliateId } }] : []),
+      { $limit: 200 }
+    ]);
+    for (const row of batch) await applyRecordedRefunds(row.sales);
+  } while (batch.length === 200);
+}
+
+async function recordRefundEvent({ paymentId, amountPaise, reference }) {
+  const ref = logic.plainText(reference, 80);
+  const payment = logic.plainText(paymentId, 120);
+  const amount = logic.truncInt(amountPaise);
+  if (!ref || !payment || !(amount > 0)) throw new Error('Refund event is missing its reference, payment or amount.');
+  try {
+    await RefundEvent.updateOne({ reference: ref }, { $setOnInsert: { reference: ref, paymentId: payment, amountPaise: amount } }, { upsert: true });
+  } catch (err) { if (err.code !== 11000) throw err; }
+  const saved = await RefundEvent.findOne({ reference: ref }).lean();
+  if (!saved || saved.paymentId !== payment || saved.amountPaise !== amount) throw new Error('Refund event conflicts with its recorded amount; reconciliation required.');
+  const sale = await Sale.findOne({ razorpayPaymentId: payment });
+  if (sale) await applyRecordedRefunds(sale);
+  return { queued: !sale };
+}
+
 async function applySaleRefund({ saleId, paymentId, amountPaise, reference, admin }) {
   if (saleId && !mongoose.Types.ObjectId.isValid(String(saleId))) return { error: 'Sale not found.', status: 404 };
   const found = saleId
@@ -1029,53 +1081,38 @@ async function applySaleRefund({ saleId, paymentId, amountPaise, reference, admi
   if (!ref) return { error: 'A refund reference is required so the adjustment is not applied twice.', status: 400 };
   const additional = Math.max(0, logic.truncInt(amountPaise) || 0);
   if (additional <= 0) return { error: 'Refund amount must be greater than zero.', status: 400 };
-  // Claim the reference atomically: a webhook retry and a manual entry with the
-  // same Razorpay refund id must not both move money.
-  const sale = await Sale.findOneAndUpdate(
-    { _id: found._id, processedRefundIds: { $ne: ref } },
-    { $push: { processedRefundIds: ref } },
-    { new: true }
-  );
-  if (!sale) return { sale: await Sale.findById(found._id), duplicate: true };
-  const plan = logic.planRefund({
-    eligiblePaise: sale.eligibleAmountPaise,
-    alreadyRefundedPaise: sale.refundedAmountPaise,
-    additionalRefundPaise: additional,
-    rateBps: sale.commissionRateBps,
-    originalCommissionPaise: sale.commissionAmountPaise,
-    alreadyReversedPaise: sale.reversedCommissionPaise,
-    saleStatus: sale.commissionStatus
-  });
-  const previousStatus = sale.commissionStatus;
-  sale.refundedAmountPaise = plan.nextRefunded;
-  sale.reversedCommissionPaise = plan.nextReversed;
-  sale.netCommissionPaise = plan.targetNet;
-  sale.commissionStatus = plan.nextStatus;
-  await sale.save();
-  if (plan.delta !== 0) {
-    let ledgerStatus = 'available';
-    if (previousStatus === 'pending' && plan.nextStatus === 'pending') ledgerStatus = 'pending';
-    if (plan.nextStatus === 'refunded' || (plan.nextStatus === 'reversed' && previousStatus !== 'paid' && previousStatus !== 'available')) {
-      ledgerStatus = 'refunded';
-      await Ledger.updateMany({ saleId: sale._id, status: 'pending' }, { $set: { status: 'refunded' } });
+  let sale;
+  let plan;
+  let previousStatus;
+  // A bounded compare-and-swap loop serialises different refunds on one sale.
+  // The amount update and durable recovery plan are one atomic document write.
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const current = await Sale.findById(found._id);
+    if (current.pendingRefund) {
+      await settlement.resumeRefund(current);
+      continue;
     }
-    if (previousStatus === 'paid' || previousStatus === 'available') ledgerStatus = 'available';
-    try {
-      await Ledger.create({
-        affiliateId: sale.affiliateId,
-        type: 'REFUND_REVERSAL',
-        amountPaise: plan.delta,
-        direction: plan.delta < 0 ? 'debit' : 'credit',
-        status: ledgerStatus,
-        saleId: sale._id,
-        refundKey: `refund:${sale._id}:${ref}`,
-        availableAt: sale.availableAt,
-        description: `Refund ${ref}`
-      });
-    } catch (err) {
-      if (err.code !== 11000) throw err;
-    }
+    if ((current.processedRefundIds || []).includes(ref)) return { sale: current, duplicate: true };
+    plan = logic.planRefund({ eligiblePaise: current.eligibleAmountPaise,
+      alreadyRefundedPaise: current.refundedAmountPaise, additionalRefundPaise: additional,
+      rateBps: current.commissionRateBps, originalCommissionPaise: current.commissionAmountPaise,
+      alreadyReversedPaise: current.reversedCommissionPaise, saleStatus: current.commissionStatus });
+    previousStatus = current.commissionStatus;
+    const ledgerStatus = previousStatus === 'paid' || previousStatus === 'available'
+      || current.commissionReleasedAt ? 'available' : (plan.nextStatus === 'refunded' ? 'refunded' : 'pending');
+    sale = await Sale.findOneAndUpdate({ _id: current._id, pendingRefund: null,
+      processedRefundIds: { $ne: ref }, commissionStatus: previousStatus,
+      refundedAmountPaise: current.refundedAmountPaise,
+      reversedCommissionPaise: current.reversedCommissionPaise }, { $set: {
+      refundedAmountPaise: plan.nextRefunded, reversedCommissionPaise: plan.nextReversed,
+      netCommissionPaise: plan.targetNet, commissionStatus: plan.nextStatus,
+      pendingRefund: { reference: ref, amountPaise: additional, deltaPaise: plan.delta,
+        previousStatus, ledgerStatus, startedAt: new Date() }
+    } }, { new: true });
+    if (sale) break;
   }
+  if (!sale) return { error: 'This sale is being updated. Retry the same refund reference.', status: 409 };
+  sale = await settlement.resumeRefund(sale);
   const since = new Date(Date.now() - 30 * 86400000);
   const refunds = await Sale.countDocuments({
     affiliateId: sale.affiliateId,
@@ -1319,7 +1356,10 @@ async function markPayout(admin, id, body) {
     return { payout: presentPayout(payout, { full: true }) };
   }
   if (action !== 'paid') return { error: 'Unsupported payout action.', status: 400 };
-  if (current.status === 'paid') return { payout: presentPayout(current, { full: true }), duplicate: true };
+  if (current.status === 'paid') {
+    const repaired = await settlement.resumePayout(current);
+    return { payout: presentPayout(repaired, { full: true }), duplicate: true };
+  }
   if (!OPEN_PAYOUT.includes(current.status)) return { error: 'This payout can no longer be marked paid.', status: 409 };
   const paidAmount = logic.truncInt(body.paidAmountPaise != null && body.paidAmountPaise !== '' ? body.paidAmountPaise : current.amountPaise);
   if (paidAmount == null || paidAmount <= 0) return { error: 'Enter the paid amount.', status: 400 };
@@ -1329,6 +1369,8 @@ async function markPayout(admin, id, body) {
   if (Number.isNaN(paidAt.getTime())) return { error: 'Payment date is not valid.', status: 400 };
   const paidSet = {
     status: 'paid',
+    settlementVersion: 1,
+    allocationPlan: await settlement.payoutPlan(current.affiliateId, paidAmount),
     paidAmountPaise: paidAmount,
     paidAt,
     utr,
@@ -1336,37 +1378,16 @@ async function markPayout(admin, id, body) {
     processedBy: admin._id
   };
   if (body.method === 'upi' || body.method === 'bank') paidSet.method = body.method;
-  const payout = await transition(paidSet, true);
+  let payout = await transition(paidSet, false);
   if (!payout) {
     const latest = await Payout.findById(current._id).lean();
-    if (latest && latest.status === 'paid') return { payout: presentPayout(latest, { full: true }), duplicate: true };
+    if (latest && latest.status === 'paid') {
+      const repaired = await settlement.resumePayout(latest);
+      return { payout: presentPayout(repaired, { full: true }), duplicate: true };
+    }
     return { error: 'This payout can no longer be marked paid.', status: 409 };
   }
-  try {
-    await Ledger.create({
-      affiliateId: payout.affiliateId,
-      type: 'PAYOUT',
-      amountPaise: -paidAmount,
-      direction: 'debit',
-      status: 'paid',
-      payoutId: payout._id,
-      description: `Payout ${utr}`
-    });
-  } catch (err) {
-    if (err.code !== 11000) throw err;
-  }
-  let left = paidAmount;
-  const sales = await Sale.find({ affiliateId: payout.affiliateId, commissionStatus: 'available' }).sort({ purchasedAt: 1 });
-  for (const sale of sales) {
-    if (left <= 0) break;
-    const open = Math.max(0, sale.netCommissionPaise - (sale.allocatedPaidPaise || 0));
-    if (open <= 0) continue;
-    const take = Math.min(open, left);
-    sale.allocatedPaidPaise = (sale.allocatedPaidPaise || 0) + take;
-    if (sale.allocatedPaidPaise >= sale.netCommissionPaise) sale.commissionStatus = 'paid';
-    await sale.save();
-    left -= take;
-  }
+  payout = await settlement.resumePayout(payout);
   await writeAudit(admin, 'payout_marked_paid', 'payout', payout._id, null, { paidAmountPaise: paidAmount, utr }, body.note);
   const profile = await Profile.findById(payout.affiliateId).select('email displayName').lean();
   if (profile && profile.email) {
@@ -1525,36 +1546,42 @@ async function promotableCourses(profile) {
   return courses.map((course) => {
     const config = configMap.get(String(course._id));
     const originalPaise = logic.rupeesToPaise(course.discountedPrice);
+    const active = logic.programEnabled(settings) && profile.status === 'active';
+    const referralAllowed = active && config.referralAllowed !== false;
+    const couponAvailable = active && config.couponAllowed !== false && couponLive(coupon)
+      && couponApplies(coupon, course.courseId);
     let discountPaise = 0;
-    if (coupon && coupon.isActive && couponApplies(coupon, course.courseId)) {
+    if (couponAvailable) {
       if (coupon.discountType === 'percentage') discountPaise = logic.commissionPaise(originalPaise, coupon.discountBps);
       if (coupon.discountType === 'flat') discountPaise = Math.min(originalPaise, coupon.discountPaise || 0);
     }
-    const eligible = Math.max(0, originalPaise - discountPaise);
-    const rateBps = logic.resolveCommissionBps({
-      settings,
-      pairOverrideBps: pairMap.get(String(course._id)) || null,
-      courseRateBps: config ? config.commissionRateBps : null,
-      affiliateRateBps: profile.commissionRateOverrideBps
-    });
+    const rateInput = { settings, pairOverrideBps: pairMap.get(String(course._id)) ?? null,
+      courseRateBps: config.commissionRateBps, affiliateRateBps: profile.commissionRateOverrideBps };
+    const referralRate = logic.resolveCommissionBps(rateInput);
+    const couponRate = couponAvailable ? logic.resolveCommissionBps({ ...rateInput,
+      attributionSource: 'AFFILIATE_COUPON', couponRateBps: coupon.commissionRateBps }) : null;
+    const linkEstimate = referralAllowed ? logic.commissionPaise(originalPaise, referralRate) : null;
+    const couponEstimate = couponAvailable ? logic.commissionPaise(Math.max(0, originalPaise - discountPaise), couponRate) : null;
     return {
-      courseId: course.courseId,
-      title: course.title,
-      pricePaise: originalPaise,
+      courseId: course.courseId, title: course.title, pricePaise: originalPaise,
       studentDiscountPaise: discountPaise,
-      commissionRateBps: rateBps,
-      estimatedCommissionPaise: logic.commissionPaise(eligible, rateBps),
+      commissionRateBps: couponRate ?? referralRate,
+      estimatedCommissionPaise: couponEstimate ?? linkEstimate ?? 0,
+      estimatedReferralCommissionPaise: linkEstimate, estimatedCouponCommissionPaise: couponEstimate,
+      referralCommissionRateBps: referralRate, couponCommissionRateBps: couponRate,
+      couponAvailable, referralAllowed, couponCode: couponAvailable ? coupon.code : '',
       referralUrl: logic.buildReferralUrl(publicOrigin(), { code: profile.affiliateCode, courseId: course.courseId })
     };
   });
 }
 
 async function buildLink(profile, body) {
+  if (!logic.programEnabled(await getSettings()) || profile.status !== 'active') return { error: 'Partner links are currently unavailable.', status: 403 };
   const courseId = logic.plainText(body.courseId, 80);
   if (courseId) {
-    const course = await Course.findOne({ courseId }).select('_id').lean();
+    const course = await Course.findOne({ courseId, isActive: true }).select('_id').lean();
     if (!course) return { error: 'Course not found.', status: 404 };
-    const config = await CourseConfig.findOne({ course: course._id, affiliateEnabled: true }).select('_id').lean();
+    const config = await CourseConfig.findOne({ course: course._id, affiliateEnabled: true, referralAllowed: { $ne: false } }).select('_id').lean();
     if (!config) return { error: 'Course not eligible for affiliate commission.', status: 400 };
   }
   const campaign = logic.normalizeCampaign(body.campaign);
@@ -1676,7 +1703,13 @@ async function dashboardFor(profile) {
     referralUrl: logic.buildReferralUrl(publicOrigin(), { code: profile.affiliateCode }),
     coupon: coupon ? {
       code: coupon.code,
-      isActive: coupon.isActive,
+      isActive: config.programEnabled && profile.status === 'active' && couponLive(coupon),
+      availabilityLabel: !config.programEnabled ? 'Program paused'
+        : profile.status !== 'active' ? 'Partner inactive'
+          : coupon.isActive === false ? 'Off'
+            : coupon.validFrom && new Date(coupon.validFrom) > new Date() ? 'Not started'
+              : coupon.validTo && new Date(coupon.validTo) < new Date() ? 'Expired'
+                : coupon.maxUses > 0 && coupon.usedCount >= coupon.maxUses ? 'Limit reached' : 'Available',
       discountType: coupon.discountType,
       discountBps: coupon.discountBps,
       discountPaise: coupon.discountPaise
@@ -2082,8 +2115,9 @@ async function listCoupons(query) {
   };
 }
 
-async function listProfiles(query) {
-  const { page, limit, skip } = logic.pageParams(query);
+async function listProfiles(query, { forExport = false } = {}) {
+  const { page, limit, skip } = forExport
+    ? { page: 1, limit: 5000, skip: 0 } : logic.pageParams(query);
   const filter = {};
   if (query.status) filter.status = String(query.status);
   if (query.search) {
@@ -2450,21 +2484,32 @@ async function monthlyStatement(profile, month) {
   const from = new Date(Date.UTC(year, monthIndex, 1) - offset);
   const to = new Date(Date.UTC(year, monthIndex + 1, 1) - offset);
   const range = { from, to };
-  const analytics = await affiliateAnalytics(profile, { range: 'custom', from: from.toISOString(), to: to.toISOString() });
-  const paid = await Ledger.aggregate([
-    { $match: { affiliateId: profile._id, type: 'PAYOUT', status: 'paid', ...logic.rangeMatch(range, 'createdAt') } },
-    { $group: { _id: null, amount: { $sum: '$amountPaise' } } }
-  ]);
   const summary = await ledgerSummary(profile._id);
+  const [analytics, paid, activity] = await Promise.all([
+    affiliateAnalytics(profile, { range: 'custom', from: from.toISOString(), to: to.toISOString() }),
+    Payout.aggregate([
+      { $match: { affiliateId: profile._id, status: 'paid', ...logic.rangeMatch(range, 'paidAt') } },
+      { $group: { _id: null, amount: { $sum: '$paidAmountPaise' } } }
+    ]),
+    Ledger.aggregate([
+      { $match: { affiliateId: profile._id, type: { $in: ['SALE_COMMISSION', 'REFUND_REVERSAL'] },
+        ...logic.rangeMatch(range, 'createdAt') } },
+      { $group: { _id: '$type', amount: { $sum: '$amountPaise' } } }
+    ])
+  ]);
+  // Report the activity recorded in this month. A later refund is a debit in
+  // its own month rather than silently rewriting the earlier statement.
+  const activityByType = new Map(activity.map(row => [row._id, row.amount]));
+  const refundAdjustment = activityByType.get('REFUND_REVERSAL') || 0;
   return {
     partner: profile.displayName,
     month,
     clicks: analytics.clicks,
     orders: analytics.purchases,
     revenuePaise: analytics.revenuePaise,
-    refundAdjustmentPaise: summary.refundAdjustmentPaise,
-    commissionPaise: analytics.commissionPaise,
-    paidPaise: paid[0] ? Math.abs(paid[0].amount) : 0,
+    refundAdjustmentPaise: refundAdjustment,
+    commissionPaise: (activityByType.get('SALE_COMMISSION') || 0) + refundAdjustment,
+    paidPaise: paid[0] ? paid[0].amount : 0,
     availablePaise: summary.availablePaise
   };
 }
@@ -2487,8 +2532,8 @@ async function exportAdmin(kind, query) {
   if (kind === 'payouts') {
     const items = await Payout.find(logic.rangeMatch(range, 'createdAt')).sort({ createdAt: -1 }).limit(5000).lean();
     const body = csv([
-      ['Payout', 'Amount paise', 'Status', 'Method', 'UTR', 'Requested'],
-      ...items.map((row) => [row._id, row.amountPaise, row.status, row.method, row.utr, row.requestedAt ? new Date(row.requestedAt).toISOString() : ''])
+      ['Payout', 'Requested amount paise', 'Paid amount paise', 'Status', 'Method', 'UTR', 'Requested', 'Paid'],
+      ...items.map((row) => [row._id, row.amountPaise, row.status === 'paid' ? row.paidAmountPaise : 0, row.status, row.method, row.utr, row.requestedAt ? new Date(row.requestedAt).toISOString() : '', row.paidAt ? new Date(row.paidAt).toISOString() : ''])
     ]);
     return { filename: 'affiliate-payouts.csv', body };
   }
@@ -2500,7 +2545,7 @@ async function exportAdmin(kind, query) {
     ]);
     return { filename: 'course-demand.csv', body };
   }
-  const profiles = await listProfiles({ ...query, limit: 5000, page: 1, sort: 'revenue' });
+  const profiles = await listProfiles({ ...query, sort: 'revenue' }, { forExport: true });
   const body = csv([
     ['Partner', 'Code', 'Status', 'Orders', 'Revenue paise', 'Commission paise', 'Clicks'],
     ...profiles.items.map((row) => [row.displayName, row.affiliateCode, row.status, row.orders, row.revenuePaise, row.commissionPaise, row.counters ? row.counters.clicks : 0])
@@ -2514,14 +2559,26 @@ async function exportMine(profile, kind) {
     return {
       filename: 'my-payouts.csv',
       body: csv([
-        ['Payout', 'Amount paise', 'Status', 'UTR', 'Requested', 'Paid'],
-        ...items.map((row) => [row._id, row.amountPaise, row.status, row.utr, row.requestedAt ? new Date(row.requestedAt).toISOString() : '', row.paidAt ? new Date(row.paidAt).toISOString() : ''])
+        ['Payout', 'Requested amount paise', 'Paid amount paise', 'Status', 'UTR', 'Requested', 'Paid'],
+        ...items.map((row) => [row._id, row.amountPaise, row.status === 'paid' ? row.paidAmountPaise : 0, row.status, row.utr, row.requestedAt ? new Date(row.requestedAt).toISOString() : '', row.paidAt ? new Date(row.paidAt).toISOString() : ''])
+      ])
+    };
+  }
+  if (kind === 'commissions') {
+    await ledgerSummary(profile._id);
+    const entries = await Ledger.find({ affiliateId: profile._id }).sort({ createdAt: -1 }).limit(5000).lean();
+    return {
+      filename: 'my-commissions.csv',
+      body: csv([
+        ['Entry', 'Type', 'Signed amount paise', 'Status', 'Description', 'Recorded'],
+        ...entries.map(row => [row._id, row.type, row.amountPaise, row.status, row.description,
+          row.createdAt ? new Date(row.createdAt).toISOString() : ''])
       ])
     };
   }
   const items = await Sale.find({ affiliateId: profile._id }).sort({ purchasedAt: -1 }).limit(5000).lean();
   return {
-    filename: kind === 'commissions' ? 'my-commissions.csv' : 'my-sales.csv',
+    filename: 'my-sales.csv',
     body: csv([
       ['Order', 'Course', 'Eligible paise', 'Rate bps', 'Commission paise', 'Net paise', 'Status', 'Source', 'Date'],
       ...items.map((sale) => [sale.orderRef, sale.courseTitle, sale.eligibleAmountPaise, sale.commissionRateBps, sale.commissionAmountPaise, sale.netCommissionPaise, sale.commissionStatus, sale.attributionSource, sale.purchasedAt ? new Date(sale.purchasedAt).toISOString() : ''])
@@ -2563,17 +2620,35 @@ async function affiliateCouponByCode(rawCode) {
 }
 
 async function claimWebhook(eventId, eventType) {
+  const leaseToken = crypto.randomBytes(16).toString('hex');
+  const leaseExpiresAt = new Date(Date.now() + 5 * 60 * 1000);
   try {
-    await WebhookEvent.create({ eventId, eventType: eventType || '' });
-    return { duplicate: false };
+    await WebhookEvent.create({ eventId, eventType: eventType || '', status: 'processing',
+      leaseToken, leaseExpiresAt });
+    return { duplicate: false, leaseToken };
   } catch (err) {
-    if (err.code === 11000) return { duplicate: true };
-    throw err;
+    if (err.code !== 11000) throw err;
   }
+  const reclaimed = await WebhookEvent.findOneAndUpdate({ eventId, status: 'processing',
+    leaseExpiresAt: { $lte: new Date() } }, { $set: { leaseToken, leaseExpiresAt } }, { new: true });
+  if (reclaimed) return { duplicate: false, leaseToken };
+  const existing = await WebhookEvent.findOne({ eventId }).lean();
+  // Old schema rows have no status. Preserve their existing duplicate policy;
+  // guessing which old deliveries crashed would replay historical events.
+  if (existing && existing.status !== 'processing') return { duplicate: true };
+  return { busy: true };
 }
 
-async function releaseWebhook(eventId) {
-  await WebhookEvent.deleteOne({ eventId });
+async function completeWebhook(eventId, leaseToken) {
+  const result = await WebhookEvent.updateOne({ eventId, status: 'processing', leaseToken }, {
+    $set: { status: 'completed', completedAt: new Date(), leaseExpiresAt: null }
+  });
+  if (!result.matchedCount) throw new Error('Webhook lease changed before completion; retry delivery.');
+}
+
+async function releaseWebhook(eventId, leaseToken) {
+  if (!leaseToken) return;
+  await WebhookEvent.deleteOne({ eventId, status: 'processing', leaseToken });
 }
 
 async function markNotificationsRead(audience, affiliateId) {
@@ -2602,6 +2677,7 @@ module.exports = {
   stampCheckoutIntent,
   recordVerifiedCourseSale,
   applySaleRefund,
+  recordRefundEvent,
   acceptTerms,
   updateOwnProfile,
   savePayoutProfile,
@@ -2644,6 +2720,7 @@ module.exports = {
   exportMine,
   verifyWebhook,
   claimWebhook,
+  completeWebhook,
   releaseWebhook,
   presentProfile,
   balancesFor,

@@ -1,4 +1,4 @@
-import React, { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, memo, Suspense, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -975,7 +975,7 @@ const Home: React.FC = () => {
     if (renderDeferredContent) return;
 
     let observer: IntersectionObserver | undefined;
-    const reveal = () => setRenderDeferredContent(true);
+    const reveal = () => startTransition(() => setRenderDeferredContent(true));
     const marker = deferredContentMarkerRef.current;
 
     const media = window.matchMedia('(max-width: 900px)');

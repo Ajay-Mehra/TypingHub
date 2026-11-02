@@ -152,6 +152,12 @@ const Kpi: React.FC<{ icon: IconDefinition; tone: Tone; label: string; value: Re
 
 const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => <p className="cad-note">{children}</p>;
 const Empty: React.FC<{ children: React.ReactNode }> = ({ children }) => <p className="cad-empty">{children}</p>;
+const RetryNote: React.FC<{ message: string; onRetry: () => void }> = ({ message, onRetry }) => (
+  <div role="alert" className="cad-callout is-warning">
+    <p>{message}</p>
+    <button type="button" className="th-btn th-btn--secondary th-btn--sm" onClick={onRetry}>Try again</button>
+  </div>
+);
 
 const CopyRow: React.FC<{ label: string; value: string; onCopied: (text: string) => void; share?: boolean }> = ({ label, value, onCopied, share }) => (
   <div className="cad-copy">
@@ -427,11 +433,11 @@ const AffiliateDashboard: React.FC = () => {
 
       <FeedbackLine feedback={feedback} />
       {tab === 'overview' && <OverviewPanel data={data} rate={rate} notify={notify} goTo={setTab} />}
-      {tab === 'sales' && <SalesPanel notify={notify} />}
+      {tab === 'sales' && <SalesPanel />}
       {tab === 'courses' && <CoursesPanel data={data} notify={notify} />}
       {tab === 'links' && <LinksPanel data={data} notify={notify} />}
       {tab === 'coupon' && <CouponPanel data={data} notify={notify} />}
-      {tab === 'analytics' && <AnalyticsPanel notify={notify} />}
+      {tab === 'analytics' && <AnalyticsPanel />}
       {tab === 'commission' && <CommissionPanel data={data} notify={notify} />}
       {tab === 'payouts' && <PayoutsPanel data={data} notify={notify} reload={load} />}
       {tab === 'request' && <SuggestPanel data={data} notify={notify} />}
@@ -614,29 +620,32 @@ const OverviewPanel: React.FC<{ data: AffiliateDashboardData; rate: number; noti
 
 /* ---------------------------------------------------------------- sales */
 
-const SalesPanel: React.FC<{ notify: (text: string, type?: 'ok' | 'error') => void }> = ({ notify }) => {
+const SalesPanel: React.FC = () => {
   const [rows, setRows] = useState<AffiliateSaleRow[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setLoadError('');
     courseAffiliateApi.sales(`?limit=20&page=${page}${status ? `&status=${status}` : ''}`)
       .then((result) => { if (!cancelled) { setRows(result.items || []); setTotal(result.total || 0); } })
-      .catch((err) => notify(errText(err, 'Could not load sales.'), 'error'))
+      .catch((err) => { if (!cancelled) setLoadError(errText(err, 'Could not load sales.')); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, status]);
+  }, [page, status, retry]);
 
   const pages = Math.max(1, Math.ceil(total / 20));
 
   return (
     <section className="about-section">
-      <SectionHead icon={faShoppingCart} title="Sales" sub="Verified course purchases credited to you" badge={loading ? undefined : plural(total, 'Sale')}>
+      <SectionHead icon={faShoppingCart} title="Sales" sub="Verified course purchases credited to you" badge={loading || loadError ? undefined : plural(total, 'Sale')}>
         <div className="pt-field cad-inline-field">
           <label htmlFor="sales-status">Status</label>
           <select id="sales-status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
@@ -645,7 +654,7 @@ const SalesPanel: React.FC<{ notify: (text: string, type?: 'ok' | 'error') => vo
           </select>
         </div>
       </SectionHead>
-      {loading ? <Note>Loading sales…</Note> : rows.length === 0 ? (
+      {loading ? <Note>Loading sales…</Note> : loadError ? <RetryNote message={loadError} onRetry={() => setRetry(value => value + 1)} /> : rows.length === 0 ? (
         <Empty>No course sales yet. Share your referral link or coupon to start earning.</Empty>
       ) : (
         <div className="cad-table-wrap">
@@ -697,15 +706,17 @@ const CoursesPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: stri
               <div className="cad-course-icon" aria-hidden="true"><FontAwesomeIcon icon={faKeyboard} /></div>
               <h3 className="cad-course-title">{course.title}</h3>
               <dl className="cad-course-meta">
-                <div><dt>Student discount</dt><dd>{course.studentDiscountPaise ? formatInr(course.studentDiscountPaise) : 'None'}</dd></div>
-                <div><dt>Your rate</dt><dd>{formatRate(course.commissionRateBps)}</dd></div>
+                <div><dt>With your coupon</dt><dd>{course.studentDiscountPaise ? formatInr(course.studentDiscountPaise) : 'None'}</dd></div>
+                {course.referralAllowed !== false && <div><dt>Link rate</dt><dd>{formatRate(course.referralCommissionRateBps ?? course.commissionRateBps)}</dd></div>}
+                {course.couponAvailable && <div><dt>Coupon rate</dt><dd>{formatRate(course.couponCommissionRateBps ?? course.commissionRateBps)}</dd></div>}
               </dl>
               <div className="cad-course-footer">
                 <div className="cad-course-price">
                   <span className="cad-course-amount">{formatInr(course.pricePaise)}</span>
-                  <span className="cad-course-earn">You earn about {formatInr(course.estimatedCommissionPaise)}</span>
+                  <span className="cad-course-earn">With link: {course.referralAllowed === false ? 'Unavailable' : formatInr(course.estimatedReferralCommissionPaise ?? course.estimatedCommissionPaise)}</span>
+                  {course.couponAvailable && <span className="cad-course-earn">With coupon: {formatInr(course.estimatedCouponCommissionPaise)}</span>}
                 </div>
-                <button type="button" className="cad-course-btn"
+                <button type="button" className="cad-course-btn" disabled={course.referralAllowed === false}
                   onClick={() => copyText(course.referralUrl).then(() => notify(`Link for ${course.title} copied`)).catch(() => notify('Copy failed'))}>
                   <FontAwesomeIcon icon={faCopy} aria-hidden="true" /> Copy course link
                 </button>
@@ -713,13 +724,14 @@ const CoursesPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: stri
             </article>
           ))}
         </div>
-        <Note>Earnings are per eligible purchase at this price. Refunds or other discounts change the final amount.</Note>
+        <Note>The coupon discount applies only when a student enters your code. These are per-purchase estimates; other discounts and refunds change the final amount.</Note>
       </>
     )}
   </section>
 );
 
 const LinksPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: string, type?: 'ok' | 'error') => void }> = ({ data, notify }) => {
+  const canGenerate = data.profile.status === 'active' && data.program.programEnabled !== false;
   const [courseId, setCourseId] = useState('');
   const [campaign, setCampaign] = useState('');
   const [generated, setGenerated] = useState('');
@@ -748,7 +760,7 @@ const LinksPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: string
             <label htmlFor="link-course">Course</label>
             <select id="link-course" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
               <option value="">All courses page</option>
-              {data.courses.map((course) => <option key={course.courseId} value={course.courseId}>{course.title}</option>)}
+              {data.courses.filter(course => course.referralAllowed !== false).map((course) => <option key={course.courseId} value={course.courseId}>{course.title}</option>)}
             </select>
           </div>
           <div className="pt-field">
@@ -756,7 +768,8 @@ const LinksPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: string
             <input type="text" id="link-campaign" value={campaign} maxLength={40} onChange={(e) => setCampaign(e.target.value)} placeholder="September YouTube video" />
           </div>
         </div>
-        <button className="th-btn th-btn--primary" type="submit" disabled={busy}><FontAwesomeIcon icon={faLink} aria-hidden="true" /> Generate link</button>
+        <button className="th-btn th-btn--primary" type="submit" disabled={busy || !canGenerate}><FontAwesomeIcon icon={faLink} aria-hidden="true" /> Generate link</button>
+        {!canGenerate && <Note>Link generation is unavailable while the program or your partner account is inactive.</Note>}
       </form>
       {generated && <div className="cad-copy-list cad-gap-top"><CopyRow label="Your link" value={generated} onCopied={(text) => notify(text)} share /></div>}
     </section>
@@ -778,26 +791,30 @@ const CouponPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: strin
     : coupon.discountType === 'flat' ? `${formatInr(coupon.discountPaise)} off for students` : 'No student discount';
   return (
     <section className="about-section">
-      <SectionHead icon={faTicketAlt} title="Your Coupon" sub="Students enter it at checkout" badge={coupon.isActive ? 'Active' : 'Off'} />
+      <SectionHead icon={faTicketAlt} title="Your Coupon" sub="Students enter it at checkout" badge={coupon.availabilityLabel || (coupon.isActive ? 'Active' : 'Off')} />
       <div className="master-kpi-grid cad-kpi-2">
-        <Kpi icon={faCheckCircle} tone={coupon.isActive ? 'green' : 'orange'} label="Status" value={coupon.isActive ? 'Active' : 'Off'} />
+        <Kpi icon={faCheckCircle} tone={coupon.isActive ? 'green' : 'orange'} label="Status" value={coupon.availabilityLabel || (coupon.isActive ? 'Active' : 'Off')} />
         <Kpi icon={faPercent} tone="blue" label="Student discount" value={discount} />
       </div>
       <div className="cad-copy-list cad-gap-top"><CopyRow label="Coupon" value={coupon.code} onCopied={notify} /></div>
-      <Note>Students who enter this code at checkout are credited to you even without your link. The student discount and your commission are separate; TypingHub sets both.</Note>
+      <Note>{coupon.isActive ? 'For eligible courses, students who enter this code at checkout are credited to you even without your link. The student discount and your commission are separate; TypingHub sets both.' : 'This coupon is currently unavailable. Check the course estimates for link earnings, or contact TypingHub about your code.'}</Note>
     </section>
   );
 };
 
 /* ---------------------------------------------------------------- analytics */
 
-const AnalyticsPanel: React.FC<{ notify: (text: string, type?: 'ok' | 'error') => void }> = ({ notify }) => {
+const AnalyticsPanel: React.FC = () => {
   const [range, setRange] = useState('30d');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [data, setData] = useState<AffiliateAnalytics | null>(null);
+  const [loadError, setLoadError] = useState('');
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
+    setData(null);
+    setLoadError('');
     let query = `?range=${range}`;
     if (range === 'custom') {
       if (!from || !to || to < from) return;
@@ -808,10 +825,10 @@ const AnalyticsPanel: React.FC<{ notify: (text: string, type?: 'ok' | 'error') =
     let cancelled = false;
     courseAffiliateApi.analytics(query)
       .then((result) => { if (!cancelled) setData(result); })
-      .catch((err) => notify(errText(err, 'Could not load analytics.'), 'error'));
+      .catch((err) => { if (!cancelled) setLoadError(errText(err, 'Could not load analytics.')); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [range, from, to]);
+  }, [range, from, to, retry]);
 
   return (
     <>
@@ -834,7 +851,7 @@ const AnalyticsPanel: React.FC<{ notify: (text: string, type?: 'ok' | 'error') =
             </div>
           )}
         </SectionHead>
-        {!data ? <Note>Loading analytics…</Note> : (
+        {loadError ? <RetryNote message={loadError} onRetry={() => setRetry(value => value + 1)} /> : !data ? <Note>{range === 'custom' && (!from || !to || to < from) ? 'Choose a valid from and to date.' : 'Loading analytics…'}</Note> : (
           <>
             <ol className="cad-funnel" aria-label="Conversion funnel">
               <li className="kpi-card kpi-purple"><div className="kpi-icon-tile"><FontAwesomeIcon icon={faMousePointer} aria-hidden="true" /></div><div className="kpi-body"><span className="kpi-label">Clicks</span><strong className="kpi-value">{data.clicks}</strong></div></li>
@@ -883,16 +900,21 @@ const CommissionPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: s
   const { balances } = data;
   const [month, setMonth] = useState(istMonth());
   const [statement, setStatement] = useState<AffiliateStatement | null>(null);
+  const [statementError, setStatementError] = useState('');
+  const [statementRetry, setStatementRetry] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     setStatement(null);
+    setStatementError('');
     courseAffiliateApi.statement(month)
       .then((result) => { if (!cancelled) setStatement(result); })
-      .catch((err) => notify(errText(err, 'Could not load the statement.'), 'error'));
+      .catch((err) => {
+        if (!cancelled) setStatementError(errText(err, 'Could not load the statement.'));
+      });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [month]);
+  }, [month, statementRetry]);
 
   const download = (kind: string, filename: string) =>
     courseAffiliateApi.download(`/reports/${kind}`, filename).catch((err) => notify(errText(err, 'Could not download the report.'), 'error'));
@@ -912,7 +934,7 @@ const CommissionPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: s
       </section>
 
       <section className="about-section">
-        <SectionHead icon={faFileInvoice} title="Monthly Statement" sub="Your partner statement for one month">
+        <SectionHead icon={faFileInvoice} title="Monthly Statement" sub="Commission credits and refunds recorded this month; available balance is current">
           <div className="pt-field cad-inline-field">
             <label htmlFor="st-month">Month</label>
             <select id="st-month" value={month} onChange={(e) => setMonth(e.target.value)}>
@@ -928,11 +950,14 @@ const CommissionPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: s
               <div className="pt-info-row"><span className="pt-info-label">Clicks</span><span className="pt-info-val">{statement.clicks}</span></div>
               <div className="pt-info-row"><span className="pt-info-label">Eligible course orders</span><span className="pt-info-val">{statement.orders}</span></div>
               <div className="pt-info-row"><span className="pt-info-label">Eligible revenue</span><span className="pt-info-val">{formatInr(statement.revenuePaise)}</span></div>
-              <div className="pt-info-row"><span className="pt-info-label">Commission (after refunds)</span><span className="pt-info-val">{formatInr(statement.commissionPaise)}</span></div>
+              <div className="pt-info-row"><span className="pt-info-label">Net commission activity</span><span className="pt-info-val">{formatInr(statement.commissionPaise)}</span></div>
+              <div className="pt-info-row"><span className="pt-info-label">Refund adjustments this month</span><span className="pt-info-val">{formatInr(statement.refundAdjustmentPaise)}</span></div>
               <div className="pt-info-row"><span className="pt-info-label">Paid this month</span><span className="pt-info-val">{formatInr(statement.paidPaise)}</span></div>
               <div className="pt-info-row"><span className="pt-info-label">Available now</span><span className="pt-info-val">{formatInr(statement.availablePaise)}</span></div>
             </div>
           </div>
+        ) : statementError ? (
+          <RetryNote message={statementError} onRetry={() => setStatementRetry(value => value + 1)} />
         ) : <Note>Loading statement…</Note>}
 
         <div className="cad-actions">
@@ -949,6 +974,8 @@ const CommissionPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: s
 const PayoutsPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: string, type?: 'ok' | 'error') => void; reload: () => Promise<void> }> = ({ data, notify, reload }) => {
   const { balances, program, profile } = data;
   const [rows, setRows] = useState<AffiliatePayoutRow[]>([]);
+  const [rowsLoading, setRowsLoading] = useState(true);
+  const [rowsError, setRowsError] = useState('');
   const [editing, setEditing] = useState(!profile.payout?.configured);
   const [method, setMethod] = useState(profile.payout?.method || 'upi');
   const [upiId, setUpi] = useState('');
@@ -957,9 +984,13 @@ const PayoutsPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: stri
   const [ifsc, setIfsc] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const loadRows = useCallback(() => courseAffiliateApi.payouts()
-    .then((result) => setRows(result.items || []))
-    .catch((err) => notify(errText(err, 'Could not load payouts.'), 'error')), [notify]);
+  const loadRows = useCallback(async () => {
+    setRowsLoading(true);
+    setRowsError('');
+    try { setRows((await courseAffiliateApi.payouts()).items || []); }
+    catch (err) { setRowsError(errText(err, 'Could not load payouts.')); }
+    finally { setRowsLoading(false); }
+  }, []);
 
   useEffect(() => { loadRows(); }, [loadRows]);
 
@@ -1063,8 +1094,8 @@ const PayoutsPanel: React.FC<{ data: AffiliateDashboardData; notify: (text: stri
       </section>
 
       <section className="about-section">
-        <SectionHead icon={faHistory} title="Payout History" sub="Every payout you requested and its bank reference" badge={plural(rows.length, 'Payout')} />
-        {rows.length === 0 ? <Empty>No payout history yet.</Empty> : (
+        <SectionHead icon={faHistory} title="Payout History" sub="Every payout you requested and its bank reference" badge={rowsLoading || rowsError ? undefined : plural(rows.length, 'Payout')} />
+        {rowsLoading ? <Note>Loading payout history…</Note> : rowsError ? <RetryNote message={rowsError} onRetry={loadRows} /> : rows.length === 0 ? <Empty>No payout history yet.</Empty> : (
           <div className="cad-table-wrap">
             <table className="cad-table">
               <thead><tr><th>Payout</th><th>Amount</th><th>Requested</th><th>Status</th><th>Paid on</th><th>Method</th><th>Reference (UTR)</th></tr></thead>

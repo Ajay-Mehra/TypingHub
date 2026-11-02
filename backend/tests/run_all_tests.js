@@ -187,6 +187,11 @@ async function runTests() {
   try {
     const { runCourseAffiliateTests } = require('./course_affiliate.test');
     runCourseAffiliateTests(assert);
+    const { runAffiliateSettlementTests } = require('./course_affiliate_settlement.test');
+    await runAffiliateSettlementTests(assert);
+    await require('./course_affiliate_read_audit.test').runAffiliateReadAuditTests(assert);
+      const { runAffiliateDeliveryTests } = require('./course_affiliate_delivery.test');
+      await runAffiliateDeliveryTests(assert);
   } catch (err) {
     failed++;
     console.error('Course affiliate tests failed with error:', err);

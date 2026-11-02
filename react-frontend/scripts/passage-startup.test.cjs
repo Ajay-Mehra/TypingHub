@@ -23,7 +23,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'], ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}) });
   try {
-    for (const route of ['/mp-cpct-test', '/rsmssb-ldc-test', '/ssc-chsl-test', '/mp-high-court-test', '/custom-typing-test'].filter(r => !process.env.CHECK_ROUTE || process.env.CHECK_ROUTE === r)) {
+    for (const route of ['/typing-test', '/wbpsc-clerkship-test', '/mp-cpct-test', '/rsmssb-ldc-test', '/ssc-chsl-test', '/mp-high-court-test', '/custom-typing-test'].filter(r => !process.env.CHECK_ROUTE || process.env.CHECK_ROUTE === r)) {
       const html = fs.readFileSync(path.join(build, route, 'index.html'), 'utf8');
       const data = /<script id="th-initial-passages" type="application\/json">([^<]*)<\/script>/.exec(html);
       const snapshot = data ? JSON.parse(data[1]) : null;

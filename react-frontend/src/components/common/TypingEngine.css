@@ -1694,6 +1694,128 @@ body.feedback-open {
   }
 }
 
+/* Keep the desktop toolbar's existing controls and spacing. */
+.test-mobile-settings-toggle {
+  display: none;
+}
+
+/* Mobile uses the same controls/attempt state, with secondary settings folded.
+   Include tablets so the old 601–768px tiny-control rules cannot take over. */
+@media (max-width: 900px) {
+  .typing-test-container .test-header {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 8px !important;
+    align-items: center !important;
+    overflow: visible;
+  }
+
+  .typing-test-container .test-header-left,
+  .typing-test-container .test-header-right {
+    display: contents !important;
+  }
+
+  .typing-test-container .test-header .selector-group {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    gap: 3px !important;
+  }
+
+  .typing-test-container .test-header:not(.mobile-settings-open) .selector-group--mobile-setting {
+    display: none !important;
+  }
+
+  .typing-test-container .test-header .selector-label {
+    font-size: 12px !important;
+    line-height: 1.4;
+    white-space: normal !important;
+    text-align: left !important;
+  }
+
+  .typing-test-container .test-header .selector-group select,
+  .typing-test-container .test-header .th-passage-picker-button {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    padding: 8px !important;
+    font-size: 16px !important;
+  }
+
+  .typing-test-container .test-mobile-settings-toggle {
+    grid-row: 1;
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px;
+    border: 1px solid #b9cde9;
+    border-radius: 5px;
+    background: #fff;
+    color: #1e3a8a;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .test-mobile-settings-toggle[aria-expanded='true'] {
+    background: #e8f0ff;
+    border-color: #2563eb;
+  }
+
+  .test-mobile-settings-toggle:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  .test-mobile-language {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .typing-test-container .test-header .timer {
+    grid-row: 1;
+    grid-column: 2 !important;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0 !important;
+    min-height: 44px;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 6px !important;
+    font-size: 16px !important;
+  }
+
+  .typing-test-container .test-header--fixed-duration:not(.mobile-settings-open) .selector-group--shrink,
+  .typing-test-container .test-header-center {
+    grid-column: 1 / -1;
+  }
+
+  .typing-test-container .stats-header h3,
+  .typing-test-container .stats-header .gov-control-badge {
+    flex-wrap: wrap;
+    gap: 5px 8px !important;
+  }
+
+  .typing-test-container .badge-benchmark {
+    font-size: 12px !important;
+    line-height: 1.4;
+  }
+}
+
 /* Passage and typing-box size on desktop (owner, 17 Oct 2026; research in
    docs/reports/Govt typing exam font sizes.md). TCS iON sets both boxes to
    Arial 1.3em of 15px = 19.5px, the same in English and Hindi. TypingEngine

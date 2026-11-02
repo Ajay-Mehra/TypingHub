@@ -31,7 +31,7 @@
 
 /* Home top banner, right under the hero ticker (desktop only). Its height is
    reserved from the first paint so the sections below do not jump when the
-   ad loads; an unfilled or unanswered unit gives the space back. */
+   ad loads; an explicitly unfilled unit gives the space back. */
 .th-ad-slot.th-ad-slot--top-banner {
   display: none;
 }
@@ -44,9 +44,15 @@
   }
 
   .th-ad-slot.th-ad-slot--top-banner:has(ins[data-ad-status='unfilled']),
-  .th-ad-slot.th-ad-slot--top-banner.is-released {
+  .th-ad-slot.th-ad-slot--top-banner.is-released:empty {
     display: none;
   }
+}
+
+/* A desktop unit already requested before a resize must stay visible. This
+   does not create a unit on mobile; mountAdUnit still enforces that gate. */
+.th-ad-slot.th-ad-slot--top-banner:has(ins.adsbygoogle):not(:has(ins[data-ad-status='unfilled'])) {
+  display: block;
 }
 
 /* A unit right under a tool's main button: keep a wider gap above it so a

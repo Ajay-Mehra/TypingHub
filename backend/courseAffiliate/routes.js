@@ -8,6 +8,9 @@ const { CourseAffiliateProfile } = require('./models');
 
 const router = express.Router();
 
+// Must precede operational auth/handlers: audit auth never touches lastSeenAt.
+router.use('/read-only-audit', require('./readOnlyAudit'));
+
 // A malformed id is a missing record, not a server error.
 router.param('id', (req, res, next, id) => {
   if (mongoose.Types.ObjectId.isValid(String(id))) return next();
@@ -318,19 +321,27 @@ router.post('/webhooks/razorpay', async (req, res) => {
   if (!check.ok) return res.status(check.status).json({ success: false, error: check.error });
   const eventId = String(req.get('x-razorpay-event-id') || '');
   if (!eventId) return res.status(400).json({ success: false, error: 'Missing webhook event id.' });
+  let leaseToken;
   try {
     const claim = await service.claimWebhook(eventId, req.body && req.body.event);
     if (claim.duplicate) return res.json({ success: true, duplicate: true });
+    if (claim.busy) return res.status(503).json({ success: false, error: 'Webhook still processing. Retry delivery.' });
+    leaseToken = claim.leaseToken;
+    const completed = async (body) => {
+      await service.completeWebhook(eventId, leaseToken);
+      return res.json(body);
+    };
     const event = req.body && req.body.event;
     if (event === 'payment.captured') {
       const payment = req.body.payload && req.body.payload.payment && req.body.payload.payment.entity;
-      if (!payment || !payment.order_id) return res.json({ success: true, ignored: true });
+      if (!payment || !payment.order_id) return await completed({ success: true, ignored: true });
       // Read user/course/coupon from the order this server created, never from
       // payment notes: Razorpay does not copy order notes onto the payment, and
       // checkout notes can be set by the browser.
       const order = await service.fetchCourseOrder(payment.order_id);
+      if (!order) throw new Error('Payment order could not be verified; retry delivery.');
       const notes = (order && order.notes) || {};
-      if (notes.purpose !== 'typinghub_course') return res.json({ success: true, ignored: true });
+      if (notes.purpose !== 'typinghub_course') return await completed({ success: true, ignored: true });
       const result = await userController.finalizeCoursePurchase({
         userId: notes.userId,
         courseId: notes.courseId,
@@ -341,15 +352,15 @@ router.post('/webhooks/razorpay', async (req, res) => {
         trustedOrder: order
       });
       if (result.status >= 500) {
-        await service.releaseWebhook(eventId);
+        await service.releaseWebhook(eventId, leaseToken);
         return res.status(500).json(result.body);
       }
-      return res.json({ success: result.status < 400, ...result.body });
+      return await completed({ success: result.status < 400, ...result.body });
     }
     if (event === 'refund.processed') {
       const refund = req.body.payload && req.body.payload.refund && req.body.payload.refund.entity;
       if (refund && refund.payment_id) {
-        await service.applySaleRefund({
+        await service.recordRefundEvent({
           paymentId: refund.payment_id,
           amountPaise: refund.amount,
           reference: refund.id
@@ -363,12 +374,13 @@ router.post('/webhooks/razorpay', async (req, res) => {
           refundId: refund.id
         }));
       }
-      return res.json({ success: true });
+      return await completed({ success: true });
     }
-    return res.json({ success: true, ignored: true });
+    return await completed({ success: true, ignored: true });
   } catch (err) {
     console.error('course affiliate webhook error:', err);
-    await service.releaseWebhook(eventId);
+    try { await service.releaseWebhook(eventId, leaseToken); }
+    catch (releaseError) { console.error('Webhook lease release failed; it will expire for retry.'); }
     return res.status(500).json({ success: false, error: 'Webhook processing failed' });
   }
 });

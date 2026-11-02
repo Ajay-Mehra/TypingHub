@@ -40,8 +40,17 @@ jobs:
         run: node react-frontend/scripts/route-assets.test.js
       - name: Check Analytics loading and collection policy
         run: node react-frontend/scripts/analytics.test.js
+      - name: Check read-only affiliate audit isolation
+        run: node react-frontend/scripts/affiliate-read-audit.test.cjs
       - name: Check mobile layouts and typing interactions
         run: node react-frontend/scripts/mobile-regression.cjs
+      - name: Check compact mobile toolbar and access gates
+        run: node react-frontend/scripts/mobile-toolbar.test.cjs
+      - name: Check late ad responses and resize visibility
+        run: node react-frontend/scripts/ad-slot.test.cjs
+      - name: Check session bootstrap and course access
+        working-directory: react-frontend
+        run: npm test -- --watchAll=false --runInBand --runTestsByPath src/contexts/__tests__/AuthContext.test.tsx src/contexts/__tests__/CourseContext.test.tsx src/utils/__tests__/fetchInterceptor.test.ts
       - name: Check passage visibility during production startup
         run: node react-frontend/scripts/passage-startup.test.cjs
       # Ship the build that just passed every check, so the VPS does not spend

@@ -186,6 +186,7 @@ const DepartmentHome: React.FC = () => {
             </div>
 
             <div className="master-header-right">
+              {isSuperAdminUser(user) && <a href="/admin/affiliate-business?mode=read-only" className="th-admin-logout-btn">Read-only affiliate audit</a>}
               <button onClick={handleLogout} className="th-admin-logout-btn" title="Logout from Admin Dashboard">
                 <FontAwesomeIcon icon={faSignOutAlt} />
                 <span>Logout</span>

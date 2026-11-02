@@ -85,8 +85,8 @@ const AdSlot: React.FC<AdSlotProps> = ({ kind, className }) => {
     if (!host) return undefined;
     mountAdUnit(host, kind);
     // The top banner keeps its height reserved (AdSlot.css) so the page does
-    // not jump when the ad arrives. If AdSense never answers (ad blocker,
-    // blocked script), release that space instead of leaving a blank band.
+    // not jump when the ad arrives. A requested unit may answer late: only
+    // AdSense's explicit unfilled status can collapse it, never a timeout.
     if (kind !== 'top-banner') return undefined;
     if (!host.querySelector('ins.adsbygoogle')) {
       // Local dev never requests an ad, so the reserved band would stay
@@ -98,10 +98,7 @@ const AdSlot: React.FC<AdSlotProps> = ({ kind, className }) => {
       }
       return undefined;
     }
-    const timer = window.setTimeout(() => {
-      if (!host.querySelector('ins[data-ad-status]')) host.classList.add('is-released');
-    }, 10000);
-    return () => window.clearTimeout(timer);
+    return undefined;
   }, [kind]);
 
   return (

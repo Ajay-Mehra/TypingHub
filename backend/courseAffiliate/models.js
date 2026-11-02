@@ -210,7 +210,7 @@ const saleSchema = new mongoose.Schema({
   customerLabel: { type: String, default: '' },
   orderRef: { type: String, default: '' },
   idempotencyKey: { type: String, required: true },
-  razorpayPaymentId: { type: String, default: '' },
+  razorpayPaymentId: { type: String, default: '', index: true },
   razorpayOrderId: { type: String, default: '' },
   course: { type: mongoose.Schema.Types.ObjectId, ref: 'Course', default: null },
   courseId: { type: String, default: '' },
@@ -241,7 +241,10 @@ const saleSchema = new mongoose.Schema({
   reason: { type: String, default: '' },
   availableAt: { type: Date, default: null },
   purchasedAt: { type: Date, default: Date.now, index: true },
-  processedRefundIds: [{ type: String }]
+  processedRefundIds: [{ type: String }],
+  pendingRefund: { type: mongoose.Schema.Types.Mixed, default: null },
+  commissionReleasedAt: { type: Date, default: null },
+  allocatedPayoutIds: [{ type: mongoose.Schema.Types.ObjectId }]
 }, { timestamps: true });
 saleSchema.index(
   { idempotencyKey: 1 },
@@ -306,6 +309,9 @@ const payoutSchema = new mongoose.Schema({
   },
   requestedAt: { type: Date, default: Date.now },
   paidAt: { type: Date, default: null },
+  settlementVersion: { type: Number, default: 0 },
+  settlementCompleteAt: { type: Date, default: null },
+  allocationPlan: [{ saleId: mongoose.Schema.Types.ObjectId, amountPaise: Number }],
   utr: { type: String, default: '' },
   note: { type: String, default: '' },
   processedBy: { type: mongoose.Schema.Types.ObjectId, default: null },
@@ -397,8 +403,24 @@ notificationSchema.index({ affiliateId: 1, createdAt: -1 });
 
 const webhookSchema = new mongoose.Schema({
   eventId: { type: String, required: true, unique: true },
-  eventType: { type: String, default: '' }
+  eventType: { type: String, default: '' },
+  // Existing rows predate resumable delivery and remain completed. New claims
+  // explicitly enter processing; an abandoned lease can be reclaimed on retry.
+  status: { type: String, enum: ['processing', 'completed'], default: 'completed' },
+  leaseToken: { type: String, default: '' },
+  leaseExpiresAt: { type: Date, default: null },
+  completedAt: { type: Date, default: null }
 }, { timestamps: true });
+
+// Refunds can arrive before their captured-payment webhook. Store only the
+// signed event's identifiers/amount, never customer data or the full payload.
+const refundEventSchema = new mongoose.Schema({
+  reference: { type: String, required: true, unique: true },
+  paymentId: { type: String, required: true, index: true },
+  amountPaise: { type: Number, required: true },
+  appliedAt: { type: Date, default: null }
+}, { timestamps: true });
+refundEventSchema.index({ appliedAt: 1, paymentId: 1 });
 
 function model(name, schema) {
   return mongoose.models[name] || mongoose.model(name, schema);
@@ -424,5 +446,6 @@ module.exports = {
   CourseAffiliateAuditLog: model('CourseAffiliateAuditLog', auditSchema),
   CourseAffiliateFlag: model('CourseAffiliateFlag', flagSchema),
   CourseAffiliateNotification: model('CourseAffiliateNotification', notificationSchema),
-  CourseAffiliateWebhookEvent: model('CourseAffiliateWebhookEvent', webhookSchema)
+  CourseAffiliateWebhookEvent: model('CourseAffiliateWebhookEvent', webhookSchema),
+  CourseAffiliateRefundEvent: model('CourseAffiliateRefundEvent', refundEventSchema)
 };

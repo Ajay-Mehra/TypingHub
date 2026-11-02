@@ -161,6 +161,12 @@ window.fetch = async function (input: RequestInfo | URL, init?: RequestInit) {
     ? input
     : (input instanceof Request ? input.url : String(input));
 
+  // A read-only audit must surface expiry, never rotate a refresh token or
+  // redirect into an operational page. Server authorization is unchanged.
+  try {
+    if (new URL(urlString, window.location.origin).pathname.startsWith('/api/course-affiliates/read-only-audit/')) return response;
+  } catch { /* existing URL validation below handles malformed URLs */ }
+
   // A 401 from somebody else's API is none of our business, and retrying it
   // with our bearer token would leak the session to a third-party host.
   if (!isOwnApiRequest(urlString)) return response;

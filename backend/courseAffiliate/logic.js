@@ -334,9 +334,10 @@ function rangeMatch(range, field = 'purchasedAt') {
 function buildReferralUrl(origin, { code, courseId, campaign } = {}) {
   const base = String(origin || 'https://typinghub.in').replace(/\/$/, '');
   const slug = String(courseId || '');
-  const path = slug && COURSE_PAGE_SLUGS.has(slug) ? `/courses/${slug}` : '/typing-course';
+  const pageSlug = slug === 'supreme-court' ? 'junior-court-assistant' : slug;
+  const path = pageSlug && COURSE_PAGE_SLUGS.has(pageSlug) ? `/courses/${pageSlug}` : '/typing-course';
   const url = new URL(path, `${base}/`);
-  if (slug && !COURSE_PAGE_SLUGS.has(slug)) url.searchParams.set('course', slug);
+  if (slug && !COURSE_PAGE_SLUGS.has(pageSlug)) url.searchParams.set('course', slug);
   if (code) url.searchParams.set('ref', code);
   const camp = normalizeCampaign(campaign);
   if (camp) url.searchParams.set('campaign', camp);
@@ -358,7 +359,10 @@ function maskAccount(account) {
 
 function csvCell(value) {
   const raw = String(value == null ? '' : value);
-  const safe = /^[=+\-@]/.test(raw) ? `'${raw}` : raw;
+  // Actual numeric amounts remain numbers in spreadsheets (including refund
+  // debits). Text that could be interpreted as a formula stays escaped.
+  const numeric = typeof value === 'number' && Number.isFinite(value);
+  const safe = !numeric && /^[=+\-@]/.test(raw) ? `'${raw}` : raw;
   return `"${safe.replace(/"/g, '""')}"`;
 }
 

@@ -36,12 +36,14 @@
 .th-passage-choice:focus-visible { outline-offset: -2px !important; }
 .th-passage-empty { padding: 12px; border: 1px dashed #c5d2e4; border-radius: 5px; color: #52677f; }
 @media (max-width: 900px) {
-  .typing-test-container .test-header .th-passage-picker-button { width: 100%; max-width: none; min-height: 30px; }
-}
-@media (max-width: 600px) {
-  .typing-test-container .test-header .th-passage-picker-button { min-height: 44px; padding: 8px; font-size: 16px; }
+  .typing-test-container .test-header .th-passage-picker-button { width: 100%; max-width: none; min-height: 44px; padding: 8px; font-size: 16px; }
+  .th-passage-picker-button .th-passage-tag { font-size: 12px; }
+  .th-passage-library-close { width: 44px; height: 44px; }
+  .th-passage-library label { font-size: 12px; }
   .th-passage-library select, .th-passage-library input { height: 44px; font-size: 16px; }
   .th-passage-choice { min-height: 44px; }
+}
+@media (max-width: 600px) {
   .th-passage-filters { grid-template-columns: 1fr 1fr; }
   .th-passage-filters label:last-child { grid-column: 1 / -1; }
   .th-passage-filters label:nth-child(3) { grid-column: 1 / -1; }

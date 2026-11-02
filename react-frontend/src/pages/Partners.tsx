@@ -481,7 +481,7 @@ const Partners: React.FC = () => {
                   </li>
                   <li>
                     <FontAwesomeIcon icon={faCheckCircle} />
-                    <span>Automated monthly ledger statement and bank/UPI payout receipts.</span>
+                    <span>Monthly ledger statements in your dashboard, with bank/UPI payout receipts.</span>
                   </li>
                 </ul>
               </div>

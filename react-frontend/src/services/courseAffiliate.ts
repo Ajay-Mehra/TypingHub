@@ -18,6 +18,13 @@ export interface AffiliateCourseRow {
   studentDiscountPaise: number;
   commissionRateBps: number;
   estimatedCommissionPaise: number;
+  estimatedReferralCommissionPaise?: number | null;
+  estimatedCouponCommissionPaise?: number | null;
+  referralCommissionRateBps?: number;
+  couponCommissionRateBps?: number | null;
+  referralAllowed?: boolean;
+  couponAvailable?: boolean;
+  couponCode?: string;
   referralUrl: string;
 }
 
@@ -43,6 +50,7 @@ export interface AffiliateDashboardData {
     counters: { clicks: number; uniqueVisitors: number; registrations: number };
   };
   program: {
+    programEnabled?: boolean;
     affiliateCourseRequestsEnabled?: boolean;
     partnershipEmail: string;
     defaultCommissionBps: number;
@@ -52,7 +60,7 @@ export interface AffiliateDashboardData {
     termsVersion: string;
   };
   referralUrl: string;
-  coupon: { code: string; isActive: boolean; discountType: string; discountBps: number; discountPaise: number } | null;
+  coupon: { code: string; isActive: boolean; availabilityLabel?: string; discountType: string; discountBps: number; discountPaise: number } | null;
   balances: AffiliateBalances;
   salesCount: number;
   revenuePaise: number;

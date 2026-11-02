@@ -2980,6 +2980,21 @@
 /* ============================================================================
    8. MOTION / ACCESSIBILITY PREFERENCES
    ========================================================================== */
+/* Keep the slider compact while giving phone controls more vertical room. */
+@media (max-width: 900px) {
+  #home-page .hero-slider-arrow,
+  #home-page .hero-slider-toggle {
+    width: 32px;
+    height: 44px;
+    font-size: 12px;
+  }
+
+  #home-page .hero-slider-dots,
+  #home-page .hero-slider-dot {
+    height: 44px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #home-page .th-card,
   #home-page .th-btn {

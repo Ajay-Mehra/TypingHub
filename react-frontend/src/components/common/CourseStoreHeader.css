@@ -571,3 +571,84 @@
     font-size: 12px;
   }
 }
+
+/* Scope the reset to this store nav: global phone nav rules belong to the
+   primary navigation, not to the horizontal course categories. */
+@media (max-width: 900px) {
+  .course-store-header .csh-categories {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    flex: 1 1 100%;
+    width: 100%;
+    gap: 6px;
+    padding: 0;
+    scroll-padding-inline: 4px;
+  }
+
+  .course-store-header .csh-category-pill {
+    flex: 0 0 auto;
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .course-store-header .csh-certificate,
+  .course-store-header .csh-account-trigger {
+    min-height: 44px;
+  }
+
+  .course-store-header .csh-certificate {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+}
+
+@media (max-width: 600px) {
+  .course-store-header .csh-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .course-store-header .csh-search {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .course-store-header .csh-standards {
+    min-width: 0;
+  }
+
+  .course-store-header .csh-standards-text span,
+  .course-store-header .csh-subtext {
+    font-size: 12px;
+  }
+
+  .course-store-header .csh-standards-text strong,
+  .course-store-header .csh-maintext {
+    font-size: 12px;
+  }
+
+  .course-store-header .csh-account-trigger {
+    max-width: 175px;
+    padding-inline: 6px 8px;
+    gap: 6px;
+  }
+
+  .course-store-header .csh-account-copy {
+    min-width: 0;
+  }
+
+  .course-store-header .csh-subtext {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .course-store-header .csh-category-select,
+  .course-store-header .csh-search-input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
