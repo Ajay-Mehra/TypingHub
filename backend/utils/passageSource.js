@@ -1,4 +1,4 @@
-const PRACTICE_SOURCES = ['original-fictional', 'original-practice', 'official-judgment', 'previous-year-typing'];
+const PRACTICE_SOURCES = ['original-fictional', 'original-practice', 'official-judgment', 'previous-year-typing', 'licensed-excerpt'];
 
 // Only allow authority-hosted source links, never javascript URLs or arbitrary
 // user-controlled hosts. A source label records admin attribution; it is not
@@ -7,6 +7,17 @@ function passageSourceFields(item) {
   if (!item.practiceSource) return {};
   if (!PRACTICE_SOURCES.includes(item.practiceSource)) throw new Error('Unknown passage source type.');
   if (['original-fictional', 'original-practice'].includes(item.practiceSource)) return { practiceSource: item.practiceSource };
+  if(item.practiceSource==='licensed-excerpt'){
+    const s=item.source;
+    if(!s||s.license!=='CC-BY-SA-4.0'||!Array.isArray(s.attributions)||!s.attributions.length||s.attributions.length>16)throw new Error('Licensed excerpts require CC BY-SA attribution for each source.');
+    const attributions=s.attributions.map(a=>{
+      let u;try{u=new URL(a.url);}catch{throw new Error('Invalid excerpt source URL.');}
+      if(u.protocol!=='https:'||!['en.wikipedia.org','simple.wikipedia.org','hi.wikipedia.org'].includes(u.hostname)||u.username||u.password||u.port||u.pathname!=='/w/index.php'||!/^\d+$/.test(u.searchParams.get('oldid')||'')||[...u.searchParams.keys()].some(k=>k!=='oldid'))throw new Error('Use a permanent HTTPS Wikipedia revision link.');
+      if(typeof a.title!=='string'||!a.title.trim()||a.title.length>300||/[<>\x00-\x1f]/.test(a.title))throw new Error('Invalid excerpt title.');
+      return {url:u.href,title:a.title.trim(),attribution:'Wikipedia contributors',revision:u.searchParams.get('oldid')};
+    });
+    return {practiceSource:'licensed-excerpt',source:{url:attributions[0].url,title:attributions.map(a=>a.title).join(' / ').slice(0,300),license:'CC-BY-SA-4.0',note:'Reading excerpts adapted and normalised for keyboard practice. Not an examination paper. Original wording is available at the source revision.',attributions}};
+  }
   const source = item.source;
   if (!source || typeof source.url !== 'string') throw new Error('An attributed passage needs an official source link.');
   let url;

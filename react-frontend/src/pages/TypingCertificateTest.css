@@ -12,9 +12,8 @@
       its own responsive rules. It is not wrapped by anything here, so the zoom
       reset list in components/common/TypingEngine.css needs no new entry.
 
-   2. The candidate modal — the <OfficialCertificate> inside it is rasterised
-      as-is into the downloadable PDF/PNG, so it must be measured at its true
-      1000px design width with no zoom or transform layer above it.
+   2. The candidate modal — the preview uses its true 1000px design width for
+      PNG capture. PDF downloads the vector rendering of the stored record.
    ========================================================================== */
 
 /* ============================================================================

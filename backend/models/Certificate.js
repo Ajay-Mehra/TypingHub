@@ -11,6 +11,8 @@ const certificateSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  sourceAttemptId: {type:String},
+  criteria: {version:Number,minWpm:Number,minAccuracy:Number,minWords:Number,stageSeconds:Number},
   fatherName: {
     type: String,
     required: true
@@ -127,5 +129,6 @@ certificateSchema.index(
     partialFilterExpression: { certificateType: 'course_completion' }
   }
 );
+certificateSchema.index({sourceAttemptId:1},{unique:true,partialFilterExpression:{sourceAttemptId:{$type:'string'}},name:'certificate_source_attempt_unique'});
 
 module.exports = mongoose.model('Certificate', certificateSchema);

@@ -8,6 +8,17 @@ const passages = [
   { title: '3. Filing note', difficulty: 'medium' as const },
 ];
 
+test('daily collections stay inside the existing picker and expose accessible active states', () => {
+  const onScopeChange = jest.fn();
+  render(<PassageLibrary passages={passages} selectedIndex={0} disabled={false} onChange={jest.fn()}
+    dailyPractice={{scope:'today',day:'2026-11-03',total:51,onScopeChange}} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Open passage library' }));
+  expect(screen.getByRole('button', { name: 'Today’s practice' }).getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(screen.getByRole('button', { name: 'All passages (51)' }));
+  expect(onScopeChange).toHaveBeenCalledWith('all');
+  expect(screen.getByText(/selections rotate through the bank/)).toBeTruthy();
+});
+
 test('original general practice has a clear source label and reference-character count', () => {
   render(<PassageLibrary passages={[{title:'1. A public-service report',content:'A'.repeat(2000),difficulty:'easy',practiceSource:'original-practice'}]} selectedIndex={0} disabled={false} onChange={jest.fn()} />);
   fireEvent.click(screen.getByRole('button', { name: 'Open passage library' }));

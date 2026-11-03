@@ -31,7 +31,7 @@ const formatTestDate = (value: string) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? value
-    : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone:'Asia/Kolkata' });
 };
 
 interface CertificateData {
@@ -46,6 +46,7 @@ interface CertificateData {
   certificateType?: 'course_completion' | 'typing_test';
   courseName?: string;
   totalModules?: number;
+  criteria?: {version?:number;minWpm?:number;minAccuracy?:number;minWords?:number;stageSeconds?:number};
 }
 
 // Verification-specific FAQ. Deliberately different from the certificate page's
@@ -59,12 +60,12 @@ const verifyFaqs = [
   {
     topic: 'Two fields',
     q: 'Why is the candidate name required as well?',
-    a: 'The lookup is deliberately two-factor. A code on its own will not open a record, so a copied or forwarded code cannot be used to browse someone else\u2019s result.'
+    a: 'The lookup matches the verification code with the candidate name printed on the certificate. The QR code supplies both details so a recipient can check the corresponding record.'
   },
   {
     topic: 'No match',
     q: 'The code does not return a certificate. What now?',
-    a: 'Check for a leading or trailing space, confirm the name is spelt exactly as printed on the certificate, and make sure the full prefix was entered. If it still fails, the document was not issued by TypingHub.'
+    a: 'Check spaces, the candidate name and the full code prefix. If the service is temporarily unavailable, retry later. For a persistent mismatch, contact TypingHub support with the printed details; a failed lookup alone does not establish that a document is forged.'
   },
   {
     topic: 'Tampering',
@@ -297,7 +298,7 @@ const CertificateVerification: React.FC = () => {
               </div>
             </dl>
 
-            {/* Single source of truth — the same component that produced the PDF */}
+            {/* Single source of truth — the same certificate details used by the PDF */}
             <div className="cv-cert-stage">
               <OfficialCertificate
                 ref={certRef}
@@ -307,6 +308,7 @@ const CertificateVerification: React.FC = () => {
                 typingSpeed={certificate.typingSpeed}
                 accuracy={certificate.accuracy}
                 testDate={certificate.testDate}
+                criteria={certificate.criteria}
                 certificateId={certificate.certificateId}
                 verificationCode={verificationCode || certificate.verificationCode || ''}
                 certificateType={
@@ -339,7 +341,7 @@ const CertificateVerification: React.FC = () => {
                     });
                   } catch (e) {
                     console.error('PDF download error:', e);
-                    alert('Failed to generate PDF. Please try downloading PNG image.');
+                    alert(e instanceof Error ? e.message : 'PDF download failed. Please retry.');
                   } finally {
                     setDownloading(false);
                     setDownloadStatus('');
@@ -365,7 +367,7 @@ const CertificateVerification: React.FC = () => {
                       onProgress: (msg) => setDownloadStatus(msg)
                     });
                   } catch (e) {
-                    console.error('PNG download error:', e);
+                    alert(e instanceof Error ? e.message : 'PNG download failed. Please retry.');
                   } finally {
                     setDownloading(false);
                     setDownloadStatus('');

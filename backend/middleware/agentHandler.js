@@ -20,6 +20,8 @@ const { applyExamPageSnapshot } = require('../utils/examCrawlerHtml');
 const { applyProductSnapshot } = require('../utils/productCrawlerHtml');
 const { PUBLIC_PRODUCT_FILTER } = require('../utils/productCatalog');
 const { withRouteAssets } = require('../../react-frontend/scripts/route-assets');
+const { withGeneralPracticeHtml } = require('../utils/generalPractice');
+const {withNormalPracticeHtml}=require('../utils/normalPractice');
 const { keywordPageSlugs } = require('../../react-frontend/src/data/keywordPages/slugs');
 
 const REACT_BUILD_DIR = path.resolve(__dirname, '../../react-frontend/build');
@@ -488,6 +490,8 @@ const agentReadinessMiddleware = async (req, res, next) => {
       html = await withBlogArticleHtml(pathname, html);
       html = await withProductHtml(pathname, html);
       html = applyExamPageSnapshot(html, pathname);
+      html = await withGeneralPracticeHtml(html, pathname, res);
+      html = await withNormalPracticeHtml(html, pathname, res);
     } catch (error) {
       return sendLookupUnavailable(res);
     }

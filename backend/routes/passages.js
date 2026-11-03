@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const {normalPracticeRevision,exportNormalPractice}=require('../controllers/normalPracticeRevisionController');
 const {
   getAllPassages,
   getPassageById,
@@ -18,6 +19,8 @@ const { verifySuperAdmin, requireDepartment } = require('../middleware/authMiddl
 const { DEPARTMENTS } = require('../constants/adminDepartments');
 const { gateCoursePassages } = require('../middleware/coursePassageGate');
 const { coursePassageRevision } = require('../controllers/coursePassageRevisionController');
+const { generalPracticeRevision, exportGeneralPractice } = require('../controllers/generalPracticeRevisionController');
+const {certificatePassageRevision,exportCertificateBank} = require('../controllers/certificatePassageRevisionController');
 
 const passagesDept = DEPARTMENTS.PASSAGE_MANAGEMENT;
 
@@ -30,6 +33,12 @@ router.post('/assign', requireDepartment(passagesDept), assignPassage);
 router.post('/unassign', requireDepartment(passagesDept), unassignPassage);
 router.post('/bulk-import', requireDepartment(passagesDept), bulkImportPassages);
 router.post('/course-revision', requireDepartment(passagesDept), coursePassageRevision);
+router.post('/general-practice-revision', requireDepartment(passagesDept), generalPracticeRevision);
+router.get('/general-practice-revision', requireDepartment(passagesDept), exportGeneralPractice);
+router.post('/certificate-revision',requireDepartment(passagesDept),certificatePassageRevision);
+router.get('/certificate-revision',requireDepartment(passagesDept),exportCertificateBank);
+router.post('/normal-practice-revision/:slug',requireDepartment(passagesDept),normalPracticeRevision);
+router.get('/normal-practice-revision/:slug',requireDepartment(passagesDept),exportNormalPractice);
 router.post('/bulk-unassign', requireDepartment(passagesDept), bulkUnassignPassages);
 router.post('/bulk-rename', requireDepartment(passagesDept), bulkRenamePassages);
 router.post('/bulk-delete', verifySuperAdmin, bulkDeletePassages);

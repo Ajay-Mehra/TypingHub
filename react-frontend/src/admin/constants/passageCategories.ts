@@ -65,7 +65,6 @@ export const TEST_CATEGORIES: TestCategory[] = [
   { id: 'aiims-crc', name: 'AIIMS CRC & DEO Typing Test', group: 'Other' },
   { id: 'typing-test', name: 'General Typing Test', group: 'Other' },
   { id: 'certificate-test', name: 'Typing Certificate Test', group: 'Other' },
-  { id: 'create-test', name: 'Custom / Create Test', group: 'Other' },
   { id: 'agniveer-clerk', name: 'Agniveer Clerk Typing Test', group: 'Other' }
 ];
 

@@ -2,10 +2,8 @@ const crypto = require('crypto');
 const Certificate = require('../models/Certificate');
 const User = require('../models/User');
 const Course = require('../models/Course');
-const PDFDocument = require('pdfkit');
+const {generatePDFCertificate} = require('../utils/certificatePdf');
 const fs = require('fs');
-const path = require('path');
-const os = require('os');
 const { resolveEntitlement } = require('../middleware/courseAccessMiddleware');
 const CertificateAttempt = require('../models/CertificateAttempt');
 const certificateAttempts = require('../utils/certificateAttempts');
@@ -42,7 +40,7 @@ const newVerificationCode = (isCourse) =>
 
 /** Trims and length-caps a free-text field that is rendered into a PDF. */
 const cleanName = (value, label) => {
-  const text = String(value == null ? '' : value).trim().replace(/\s+/g, ' ');
+  const text = String(value == null ? '' : value).normalize('NFC').trim().replace(/\s+/g, ' ');
   if (!text) return { error: `${label} is required` };
   if (text.length > MAX_NAME_LENGTH) return { error: `${label} must be ${MAX_NAME_LENGTH} characters or fewer` };
   // Control characters would corrupt the PDF text stream.
@@ -150,90 +148,69 @@ const persistCertificate = async (payload, isCourse) => {
       });
     } catch (err) {
       lastError = err;
+      if(err.code===11000&&err.keyPattern?.sourceAttemptId)throw err;
       if (err.code !== 11000) throw err;
     }
   }
   throw lastError;
 };
 
-// Generate certificate (typing test)
-const generateCertificate = async (req, res) => {
-  let claimedAttempt = null;
-  try {
-    // Speed and accuracy come only from the three stages the server timed and
-    // scored on this attempt; whatever the request body claims is ignored.
-    let results = null;
-    if (req.body && req.body.certificateType !== 'course_completion') {
-      results = await certificateAttempts.certificateResults(req.body.attemptId);
-      if (results.error) return res.status(results.error.status).json(results.error.body);
-      req.body.typingSpeed = results.typingSpeed;
-      req.body.accuracy = results.accuracy;
-      req.body.testResults = results.testResults;
-    }
+const typingCertificateBody = cert => ({
+  id:cert.certificateId,certificateId:cert.certificateId,verificationCode:cert.verificationCode,
+  userName:cert.userName,fatherName:cert.fatherName,relationType:cert.relationType,
+  typingSpeed:cert.typingSpeed,accuracy:cert.accuracy,testDate:cert.testDate,criteria:cert.criteria,
+  downloadUrl:'/api/certificates/download/'+cert.certificateId,
+});
+const sameCandidate = (cert,payload) => ['userName','fatherName','relationType','mobileNumber','email'].every(key=>
+  String(cert[key]||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase()===String(payload[key]||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase());
 
-    const built = buildCertificatePayload(req);
-    if (built.error) {
-      return res.status(400).json({ success: false, message: built.error });
+// One durable credential per server-scored sitting, including lost responses.
+const generateCertificate = async (req,res) => {
+  let claimedAttempt=null,built=null;
+  const respond=(cert,status=200)=>res.status(status).json({success:true,message:'Certificate ready',certificate:typingCertificateBody(cert)});
+  try{
+    req.body=req.body||{};built=buildCertificatePayload(req);
+    if(built.error)return res.status(400).json({success:false,message:built.error});
+    if(built.isCourse)return res.status(400).json({success:false,message:'Use /api/certificates/course-generate for course completion certificates.'});
+    const attemptId=String(req.body.attemptId||'');
+    if(!/^[a-f0-9]{32}$/.test(attemptId))return res.status(400).json({success:false,message:'Complete the three-stage test before generating a certificate.'});
+    let stored=await Certificate.findOne({sourceAttemptId:attemptId});
+    if(stored){
+      if(!sameCandidate(stored,built.data))return res.status(409).json({success:false,message:'This sitting was issued with different candidate details. Use those same details to recover it.'});
+      if(stored.isActive===false)return res.status(410).json({success:false,message:'This certificate has been revoked.'});
+      return respond(stored);
     }
-
-    // Course-completion certificates must go through the entitlement check, so
-    // they cannot be minted by flipping certificateType on this endpoint.
-    if (built.isCourse) {
-      return res.status(400).json({
-        success: false,
-        message: 'Use /api/certificates/course-generate for course completion certificates.'
-      });
-    }
-
-    // Claim the attempt only once the details are valid, so a typo in the
-    // name does not lock it; the claim stops two clicks issuing two certificates.
-    if (results) {
-      claimedAttempt = await CertificateAttempt.findOneAndUpdate(
-        { _id: results.attempt._id, certificateId: null },
-        { $set: { certificateId: 'pending' } },
-        { new: true }
-      );
-      if (!claimedAttempt) {
-        return res.status(409).json({ success: false, message: 'A certificate has already been issued for this test.' });
+    let results=await certificateAttempts.certificateResults(attemptId);
+    if(results.error?.status===409){
+      const sitting=await CertificateAttempt.findOne({attemptId});
+      if(sitting?.certificateId&&sitting.certificateId!=='pending'){
+        stored=await Certificate.findOne({certificateId:sitting.certificateId});
+        if(stored&&sameCandidate(stored,built.data)&&stored.isActive!==false)return respond(stored);
+      }
+      const since=sitting?.issuanceStartedAt||sitting?.createdAt;
+      if(sitting?.certificateId==='pending'&&since&&Date.now()-new Date(since).getTime()>120000){
+        const reset=await CertificateAttempt.updateOne({_id:sitting._id,certificateId:'pending',issuanceStartedAt:sitting.issuanceStartedAt||{$exists:false}},{$set:{certificateId:null},$unset:{issuanceStartedAt:1}});
+        if(reset.modifiedCount===1)results=await certificateAttempts.certificateResults(attemptId);
       }
     }
-
-    // Bind the certificate to the signed-in account when there is one.
-    const ownerId = req.user
-      ? String(req.user._id)
-      : 'GUEST-' + crypto.randomBytes(8).toString('hex');
-
-    const savedCert = await persistCertificate({ ...built.data, userId: ownerId }, false);
-    if (claimedAttempt) {
-      await CertificateAttempt.updateOne({ _id: claimedAttempt._id }, { $set: { certificateId: savedCert.certificateId } });
-      claimedAttempt = null;
+    if(results.error)return res.status(results.error.status).json(results.error.body);
+    claimedAttempt=await CertificateAttempt.findOneAndUpdate({_id:results.attempt._id,certificateId:null},{$set:{certificateId:'pending',issuanceStartedAt:new Date()}},{new:true});
+    if(!claimedAttempt)return res.status(409).json({success:false,message:'Certificate generation is already in progress. Please retry shortly.'});
+    const ownerId=req.user?String(req.user._id):'GUEST-'+crypto.randomBytes(8).toString('hex');
+    const cert=await persistCertificate({...built.data,userId:ownerId,sourceAttemptId:attemptId,
+      typingSpeed:results.typingSpeed,accuracy:results.accuracy,testResults:results.testResults,criteria:results.criteria},false);
+    // If only this cross-reference write fails, the issued credential is already
+    // durable. Its unique sourceAttemptId makes a later retry recover the same ID.
+    await CertificateAttempt.updateOne({_id:claimedAttempt._id,certificateId:'pending'},{$set:{certificateId:cert.certificateId},$unset:{issuanceStartedAt:1}}).catch(()=>{});
+    claimedAttempt=null;return respond(cert,201);
+  }catch(error){
+    if(claimedAttempt)await CertificateAttempt.updateOne({_id:claimedAttempt._id,certificateId:'pending'},{$set:{certificateId:null},$unset:{issuanceStartedAt:1}}).catch(()=>{});
+    if(error.code===11000&&built&&!built.error){
+      const cert=await Certificate.findOne({sourceAttemptId:String(req.body.attemptId)}).catch(()=>null);
+      if(cert&&sameCandidate(cert,built.data)&&cert.isActive!==false)return respond(cert);
     }
-
-    res.status(201).json({
-      success: true,
-      message: 'Certificate generated successfully',
-      certificate: {
-        id: savedCert.certificateId,
-        certificateId: savedCert.certificateId,
-        verificationCode: savedCert.verificationCode,
-        userName: savedCert.userName,
-        fatherName: savedCert.fatherName,
-        relationType: savedCert.relationType,
-        typingSpeed: savedCert.typingSpeed,
-        accuracy: savedCert.accuracy,
-        testDate: savedCert.testDate,
-        downloadUrl: '/api/certificates/download/' + savedCert.certificateId
-      }
-    });
-  } catch (error) {
-    if (claimedAttempt) {
-      await CertificateAttempt.updateOne({ _id: claimedAttempt._id, certificateId: 'pending' }, { $set: { certificateId: null } }).catch(() => {});
-    }
-    console.error('Error generating certificate:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Error generating certificate'
-    });
+    console.error('Certificate issuance failed:',error.code||'database/validation failure');
+    return res.status(500).json({success:false,message:'Certificate could not be generated. Your passed sitting is retained; please retry.'});
   }
 };
 
@@ -404,15 +381,15 @@ const downloadCertificate = async (req, res) => {
     // and that directory is publicly served, exposing every holder's name.
     pdfPath = await generatePDFCertificate(certificate);
 
-    await Certificate.updateOne({ _id: certificate._id }, { $inc: { downloadCount: 1 } });
-
     res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Cache-Control','private, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Disposition', 'inline; filename="typing-certificate-' + certificate.certificateId + '.pdf"');
 
     res.sendFile(pdfPath, (err) => {
       // Always clean up, whether the transfer succeeded or the client aborted.
       fs.promises.unlink(pdfPath).catch(() => {});
+      if(!err)void Certificate.updateOne({_id:certificate._id},{$inc:{downloadCount:1}}).catch(()=>{});
       if (err && !res.headersSent) {
         res.status(500).json({ success: false, message: 'Error downloading certificate' });
       }
@@ -431,12 +408,13 @@ const downloadCertificate = async (req, res) => {
 
 // Verify certificate
 const verifyCertificate = async (req, res) => {
+  res.setHeader('Cache-Control','no-store');
   try {
     const verificationCode = String(req.params.verificationCode || '').trim().toUpperCase();
     // req.query values can be arrays or objects when the parameter is repeated;
     // calling .trim() on those threw and produced a 500.
     const rawName = typeof req.query.name === 'string' ? req.query.name : '';
-    const candidateName = rawName.trim().toLowerCase();
+    const candidateName = rawName.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
 
     if (!candidateName) {
       return res.status(400).json({
@@ -458,7 +436,7 @@ const verifyCertificate = async (req, res) => {
     // Same response for "no such code" and "name does not match", so this
     // endpoint cannot be used to confirm which codes exist.
     const matches = certificate
-      && certificate.userName.toLowerCase().trim() === candidateName;
+      && certificate.userName.normalize('NFC').toLowerCase().trim().replace(/\s+/g,' ') === candidateName;
 
     if (!matches) {
       return res.status(404).json({
@@ -491,6 +469,7 @@ const verifyCertificate = async (req, res) => {
         certificateId: certificate.certificateId,
         verificationCode: certificate.verificationCode,
         certificateType: isCourse ? 'course_completion' : 'typing_test',
+        criteria: certificate.criteria,
         courseName: isCourse ? (certificate.courseName || 'Complete Touch Typing Course') : undefined,
         totalModules: isCourse ? (certificate.totalModules || 30) : undefined,
         // A re-issued course certificate keeps its code; the numbers printed
@@ -543,6 +522,7 @@ const getUserCertificate = async (req, res) => {
         typingSpeed: certificate.typingSpeed,
         accuracy: certificate.accuracy,
         testDate: certificate.testDate,
+        criteria: certificate.criteria,
         downloadUrl: '/api/certificates/download/' + certificate.certificateId
       }
     });
@@ -562,324 +542,6 @@ const getUserCertificate = async (req, res) => {
  * Design: double border (navy + gold), logo at top, candidate name in large text,
  * performance stats box, footer credentials.
  */
-const generatePDFCertificate = async (certificate) => {
-  return new Promise((resolve, reject) => {
-    try {
-      // A4 Landscape: 841.89 x 595.28 pts
-      const W = 841.89;
-      const H = 595.28;
-
-      const doc = new PDFDocument({
-        size: 'A4',
-        layout: 'landscape',
-        margin: 0,
-        info: {
-          Title: `TypingHub Certificate - ${certificate.userName}`,
-          Author: 'TypingHub (typinghub.in)',
-          Subject: 'Typing Proficiency Certificate'
-        }
-      });
-
-      // Rendered into a private temp directory with a per-request unique name.
-      // Previously every render wrote to uploads/certificates/<id>.pdf, which is
-      // (a) inside the publicly served /uploads mount, so anyone could enumerate
-      // and read other people's certificates, and (b) a single shared path, so
-      // concurrent renders of the same certificate truncated each other's file.
-      // The caller deletes this file once the response has been sent.
-      const tmpDir = path.join(os.tmpdir(), 'typinghub-certificates');
-      if (!fs.existsSync(tmpDir)) {
-        fs.mkdirSync(tmpDir, { recursive: true });
-      }
-
-      const pdfPath = path.join(
-        tmpDir,
-        `${certificate.certificateId}-${crypto.randomBytes(6).toString('hex')}.pdf`
-      );
-      const stream = fs.createWriteStream(pdfPath);
-      doc.pipe(stream);
-
-      // ── Background ────────────────────────────────────────────────────
-      doc.rect(0, 0, W, H).fill('#FDFAF4');
-
-      // ── Outer navy border ─────────────────────────────────────────────
-      doc.rect(14, 14, W - 28, H - 28)
-         .lineWidth(5)
-         .strokeColor('#0f2552')
-         .stroke();
-
-      // ── Inner gold border ─────────────────────────────────────────────
-      doc.rect(22, 22, W - 44, H - 44)
-         .lineWidth(1.5)
-         .strokeColor('#C9A84C')
-         .stroke();
-
-      // ── Gold corner ornaments (simple L-brackets) ─────────────────────
-      const corners = [
-        [28, 28], [W - 28, 28], [28, H - 28], [W - 28, H - 28]
-      ];
-      const ornSize = 18;
-      corners.forEach(([cx, cy], i) => {
-        const dirX = i % 2 === 0 ? 1 : -1;
-        const dirY = i < 2 ? 1 : -1;
-        doc.moveTo(cx, cy + dirY * ornSize)
-           .lineTo(cx, cy)
-           .lineTo(cx + dirX * ornSize, cy)
-           .lineWidth(2)
-           .strokeColor('#C9A84C')
-           .stroke();
-      });
-
-      // ── Logo image ────────────────────────────────────────────────────
-      // Prefer a real-PNG copy in backend/assets; fall back gracefully on format errors
-      const logoPaths = [
-        path.join(__dirname, '..', 'assets', 'Main_LOGO_real.png'),
-        path.join(__dirname, '..', 'assets', 'Main_LOGO.png'),
-        path.join(__dirname, '..', '..', 'react-frontend', 'public', 'images', 'Main_LOGO.png')
-      ];
-      const logoSize = 60;
-      const logoX = (W - logoSize) / 2;
-      const logoY = 34;
-
-      let logoInserted = false;
-      for (const lp of logoPaths) {
-        if (fs.existsSync(lp) && !logoInserted) {
-          try {
-            doc.image(lp, logoX, logoY, {
-              width: logoSize,
-              height: logoSize,
-              fit: [logoSize, logoSize],
-              align: 'center',
-              valign: 'center'
-            });
-            logoInserted = true;
-          } catch (_imgErr) {
-            // File exists but format not supported by pdfkit — try next path
-          }
-        }
-      }
-
-      // ── Brand name & logo layout ──────────────────────────────────────
-      doc.font('Helvetica-Bold')
-         .fontSize(10.5)
-         .fillColor('#0f2552')
-         .text('TYPING HUB ASSESSMENT PLATFORM', 0, logoY + logoSize + 8, { align: 'center', characterSpacing: 1.5 });
-
-      const isCourse = certificate.certificateType === 'course_completion' ||
-        (certificate.verificationCode && certificate.verificationCode.startsWith('CC-')) ||
-        (certificate.certificateId && certificate.certificateId.startsWith('COURSE-CERT-'));
-
-      const certTitle = isCourse ? 'CERTIFICATE OF COURSE COMPLETION' : 'CERTIFICATE OF PROFICIENCY';
-      const certSubtitle = isCourse 
-        ? 'In Professional Touch Typing & Keyboard Operations Mastery' 
-        : 'In Professional Keyboard Operation & Speed Assessment';
-      const certDesc = isCourse
-        ? `for successfully completing all ${certificate.totalModules || 30} structured milestone modules, mastering QWERTY touch-typing finger discipline, and achieving verified professional speed & accuracy standards.`
-        : 'for successfully passing the online typing evaluation test and demonstrating professional proficiency in keyboard operations.';
-
-      // ── Title & Subtitle ──────────────────────────────────────────────
-      const titleY = logoY + logoSize + 28;
-      doc.font('Times-Bold')
-         .fontSize(23)
-         .fillColor('#c9a84c')
-         .text(certTitle, 0, titleY, { align: 'center' });
-
-      doc.font('Times-Italic')
-         .fontSize(11)
-         .fillColor('#555555')
-         .text(certSubtitle, 0, titleY + 28, { align: 'center' });
-
-      doc.font('Times-Italic')
-         .fontSize(11)
-         .fillColor('#666666')
-         .text('This is proudly certified and presented to', 0, titleY + 50, { align: 'center' });
-
-      // ── Candidate Name ────────────────────────────────────────────────
-      const nameY = titleY + 68;
-      doc.font('Times-Bold')
-         .fontSize(28)
-         .fillColor('#0f2552')
-         .text(certificate.userName, 0, nameY, { align: 'center' });
-
-      // Gold line below name
-      doc.moveTo(W / 2 - 70, nameY + 30)
-         .lineTo(W / 2 + 70, nameY + 30)
-         .lineWidth(1)
-         .strokeColor('#c9a84c')
-         .stroke();
-
-      // Father's Name
-      doc.font('Times-Roman')
-         .fontSize(12)
-         .fillColor('#444444')
-         // relationType was collected from the candidate and then ignored here,
-         // so every D/o, W/o and C/o certificate was printed as "S/o".
-         .text(`${certificate.relationType || 'S/o'} Shri ${certificate.fatherName || 'N/A'}`, 0, nameY + 36, { align: 'center' });
-
-      // Description
-      doc.font('Helvetica')
-         .fontSize(10)
-         .fillColor('#555555')
-         .text(
-           certDesc,
-           80, nameY + 54, { align: 'center', width: W - 160 }
-         );
-
-      // ── Stats box ─────────────────────────────────────────────────────
-      const boxY = nameY + 86;
-      if (isCourse) {
-        const boxW = 540;
-        const boxX = (W - boxW) / 2;
-        const boxH = 36;
-        const colW = boxW / 3;
-
-        // Double gold borders box
-        doc.rect(boxX, boxY, boxW, boxH)
-           .lineWidth(2.5)
-           .strokeColor('#c9a84c')
-           .fillAndStroke('#FFFFFF', '#c9a84c');
-            
-        doc.rect(boxX + 2, boxY + 2, boxW - 4, boxH - 4)
-           .lineWidth(0.8)
-           .strokeColor('#c9a84c')
-           .stroke();
-
-        // Dividers
-        doc.moveTo(boxX + colW, boxY + 4).lineTo(boxX + colW, boxY + boxH - 4).lineWidth(1).strokeColor('#c9a84c').stroke();
-        doc.moveTo(boxX + colW * 2, boxY + 4).lineTo(boxX + colW * 2, boxY + boxH - 4).lineWidth(1).strokeColor('#c9a84c').stroke();
-
-        // Box 1: Modules Completed
-        doc.font('Helvetica').fontSize(10).fillColor('#555555').text('Modules:', boxX + 12, boxY + 13);
-        doc.font('Helvetica-Bold').fontSize(12).fillColor('#0f2552').text(`${certificate.totalModules || 30} / ${certificate.totalModules || 30}`, boxX + 62, boxY + 12);
-
-        // Box 2: Graduation Speed
-        doc.font('Helvetica').fontSize(10).fillColor('#555555').text('Grad Speed:', boxX + colW + 12, boxY + 13);
-        doc.font('Helvetica-Bold').fontSize(12).fillColor('#0f2552').text(`${certificate.typingSpeed} WPM`, boxX + colW + 74, boxY + 12);
-
-        // Box 3: Accuracy
-        doc.font('Helvetica').fontSize(10).fillColor('#555555').text('Accuracy:', boxX + colW * 2 + 16, boxY + 13);
-        doc.font('Helvetica-Bold').fontSize(12).fillColor('#0f2552').text(`${certificate.accuracy}%`, boxX + colW * 2 + 68, boxY + 12);
-      } else {
-        const boxW = 380;
-        const boxX = (W - boxW) / 2;
-        const boxH = 36;
-
-        // Double gold borders box
-        doc.rect(boxX, boxY, boxW, boxH)
-           .lineWidth(2.5)
-           .strokeColor('#c9a84c')
-           .fillAndStroke('#FFFFFF', '#c9a84c');
-            
-        doc.rect(boxX + 2, boxY + 2, boxW - 4, boxH - 4)
-           .lineWidth(0.8)
-           .strokeColor('#c9a84c')
-           .stroke();
-
-        // Center divider
-        doc.moveTo(boxX + boxW / 2, boxY + 4)
-           .lineTo(boxX + boxW / 2, boxY + boxH - 4)
-           .lineWidth(1)
-           .strokeColor('#c9a84c')
-           .stroke();
-
-        // Speed text
-        doc.font('Helvetica')
-           .fontSize(11.5)
-           .fillColor('#555555')
-           .text('Average Speed:', boxX + 24, boxY + 12);
-        doc.font('Helvetica-Bold')
-           .fontSize(13.5)
-           .fillColor('#0f2552')
-           .text(`${certificate.typingSpeed} WPM`, boxX + 115, boxY + 11);
-
-        // Accuracy text
-        doc.font('Helvetica')
-           .fontSize(11.5)
-           .fillColor('#555555')
-           .text('Accuracy:', boxX + boxW / 2 + 24, boxY + 12);
-        doc.font('Helvetica-Bold')
-           .fontSize(13.5)
-           .fillColor('#0f2552')
-           .text(`${certificate.accuracy}%`, boxX + boxW / 2 + 90, boxY + 11);
-      }
-
-      // ── Footer ────────────────────────────────────────────────────────
-      const footerY = boxY + 56;
-      const formattedDate = new Date(certificate.testDate).toLocaleDateString('en-IN', {
-        day: '2-digit', month: 'long', year: 'numeric'
-      });
-
-      // Left credentials
-      const leftX = 48;
-      doc.font('Helvetica-Bold').fontSize(8).fillColor('#111111').text('Certificate ID: ', leftX, footerY, { continued: true }).font('Helvetica').fillColor('#333333').text(certificate.certificateId);
-      doc.font('Helvetica-Bold').fontSize(8).fillColor('#111111').text('Verification Code: ', leftX, footerY + 11, { continued: true }).font('Helvetica').fillColor('#d97706').text(certificate.verificationCode);
-      doc.font('Helvetica-Bold').fontSize(8).fillColor('#111111').text('Date of Issue: ', leftX, footerY + 22, { continued: true }).font('Helvetica').fillColor('#444444').text(formattedDate);
-      doc.font('Helvetica-Bold').fontSize(8).fillColor('#111111').text('Verify Online: ', leftX, footerY + 33, { continued: true }).font('Helvetica').fillColor('#2563eb').text('typinghub.in/certificate-verification');
-
-      // Middle Wax Seal
-      const sealX = W / 2;
-      const sealY = footerY + 18;
-      const sealR = 29;
-
-      // 3D Red wax circles
-      doc.circle(sealX, sealY, sealR).fillColor('#b91c1c').fill();
-      doc.circle(sealX + 1, sealY + 1, sealR - 2).fillColor('#991b1b').fill();
-      
-      // Dashed inner border
-      doc.circle(sealX, sealY, sealR - 4)
-         .lineWidth(1)
-         .strokeColor('rgba(255, 255, 255, 0.25)')
-         .dash(2, { space: 2 })
-         .stroke();
-      doc.undash();
-
-      // Seal text
-      doc.font('Helvetica-Bold')
-         .fontSize(5)
-         .fillColor('#ffffff')
-         .text('★', sealX - 25, sealY - 14, { width: 50, align: 'center' })
-         .fontSize(7)
-         .text('TYPING HUB', sealX - 25, sealY - 4, { width: 50, align: 'center' })
-         .fontSize(5.5)
-         .text('2026', sealX - 25, sealY + 6, { width: 50, align: 'center' });
-
-      // Right signature column
-      const sigX = W - 208;
-      doc.font('Times-BoldItalic')
-         .fontSize(19)
-         .fillColor('#0f2552')
-         .text('Ajay Mehra', sigX, footerY - 2, { width: 160, align: 'center' });
-
-      // Signature line
-      doc.moveTo(sigX + 30, footerY + 18)
-         .lineTo(sigX + 130, footerY + 18)
-         .lineWidth(0.8)
-         .strokeColor('#333333')
-         .stroke();
-
-      // Signee Info
-      doc.font('Helvetica-Bold')
-         .fontSize(8)
-         .fillColor('#111111')
-         .text('Ajay Mehra', sigX, footerY + 22, { width: 160, align: 'center' });
-      doc.font('Helvetica')
-         .fontSize(7)
-         .fillColor('#555555')
-         .text('Authorized Signatory', sigX, footerY + 31, { width: 160, align: 'center' });
-      doc.font('Helvetica')
-         .fontSize(6.5)
-         .fillColor('#777777')
-         .text('Typing Hub Team', sigX, footerY + 39, { width: 160, align: 'center' });
-
-      doc.end();
-
-      stream.on('finish', () => resolve(pdfPath));
-      stream.on('error', reject);
-
-    } catch (error) {
-      reject(error);
-    }
-  });
-};
 
 module.exports = {
   generateCertificate,

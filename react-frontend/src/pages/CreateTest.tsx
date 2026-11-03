@@ -454,12 +454,16 @@ const CreateTest = () => {
       alert('Cannot save an empty passage.');
       return;
     }
-    localStorage.setItem('createTest.savedPassage', text);
-    alert('Passage saved successfully to browser storage.');
+    try {
+      localStorage.setItem('createTest.savedPassage', text);
+      alert('Passage saved successfully to browser storage.');
+    } catch { alert('Browser storage is unavailable or full. Copy your passage to keep it.'); }
   };
 
   const handleLoad = () => {
-    const text = localStorage.getItem('createTest.savedPassage') || '';
+    let text='';
+    try { text = localStorage.getItem('createTest.savedPassage') || ''; }
+    catch { alert('Browser storage is unavailable. Paste your passage to continue.'); return; }
     if (!text) {
       alert('No saved passage found in browser storage.');
       return;

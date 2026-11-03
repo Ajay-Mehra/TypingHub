@@ -9,6 +9,7 @@ const mongoose = require('mongoose');
 const stageSchema = new mongoose.Schema({
   stage: { type: Number, required: true, min: 1, max: 3 },
   passageId: { type: mongoose.Schema.Types.ObjectId, ref: 'Passage', required: true },
+  passageHash: String,
   startedAt: { type: Date, required: true },
   finishedAt: { type: Date, default: null },
   netSpeed: { type: Number, default: 0 },
@@ -22,8 +23,12 @@ const stageSchema = new mongoose.Schema({
 const certificateAttemptSchema = new mongoose.Schema({
   attemptId: { type: String, required: true, unique: true },
   user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  protocolVersion: {type:Number,default:1},
+  ruleProfile: {version:Number,minWpm:Number,minAccuracy:Number,minWords:Number,stageSeconds:Number},
+  selectedPassages: [{_id:false,stage:Number,sourceIds:[mongoose.Schema.Types.ObjectId],content:String,contentHash:String,bankRevision:String}],
   stages: { type: [stageSchema], default: [] },
   certificateId: { type: String, default: null },
+  issuanceStartedAt: Date,
   createdAt: { type: Date, default: Date.now, expires: 3 * 24 * 60 * 60 }
 });
 

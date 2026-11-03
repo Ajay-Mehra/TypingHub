@@ -45,6 +45,9 @@ async function main() {
     const pending = new Set();
     const createPage = async () => {
       const target = await browser.newPage();
+      // Real font files still load; avoid Chromium's cached-font/interception
+      // bookkeeping carrying unfinished requests across hard navigations.
+      await target.setCacheEnabled(false);
       target.on('pageerror', err => failures.push(err.message));
       await target.setRequestInterception(true);
       target.on('request', req => {
@@ -53,7 +56,8 @@ async function main() {
           const headers = { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Allow-Headers': req.headers()['access-control-request-headers'] || 'content-type', 'Access-Control-Allow-Methods': 'GET, OPTIONS' };
           if (req.method() === 'OPTIONS') return req.respond({ status: 204, headers });
           let body = {}, status = 200;
-          if (url.pathname.includes('/passages/')) body = [{ id: 1, title: 'Practice passage', content: passage }];
+          if (url.pathname.includes('/passages/')) body = [{ id: 1, title: 'Practice passage', content: passage,
+            ...(decodeURIComponent(url.pathname).endsWith('/General Daily Practice') ? {legacyGeneralPractice:true} : {}) }];
           else if (url.pathname === '/api/courses') { body = courseStatus === 200 ? [course, cglCourse] : { message: 'Unavailable' }; status = courseStatus; }
           else if (url.pathname === '/api/live-exams') body = sscLiveSchedule;
           else if (url.pathname.includes('/coupons/')) body = [];
@@ -74,6 +78,14 @@ async function main() {
     };
     let page = await createPage();
     const go = async route => {
+      // A hard navigation is a new fixture. Dispose the old document so
+      // cancelled certificate/font loads cannot remain in Puppeteer's idle
+      // accounting. In-app CTA navigation below is still tested on one page.
+      const viewport = page.viewport();
+      await page.close();
+      pending.clear();
+      page = await createPage();
+      if (viewport) await page.setViewport(viewport);
       try {
         await page.goto(origin + route, { waitUntil: 'networkidle0' });
         // Home starts its bundle only after the first contentful paint, which can

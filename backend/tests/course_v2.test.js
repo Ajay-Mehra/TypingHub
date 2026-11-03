@@ -30,6 +30,8 @@ const q = (value) => {
 
 const makeRes = () => {
   const res = { statusCode: 200, body: null };
+  res.headers = {};
+  res.setHeader = (key, value) => { res.headers[key] = value; };
   res.status = (code) => { res.statusCode = code; return res; };
   res.json = (body) => { res.body = body; return res; };
   return res;

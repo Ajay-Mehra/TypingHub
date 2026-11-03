@@ -37,6 +37,9 @@ async function runCertificateAttemptTests(assert) {
   try {
     const created = await attempts.createAttempt();
     const id = created.body.attemptId;
+    // A restored pre-upgrade row has no persisted rule profile. New sittings
+    // (including old browser transport) use 30/95 and have separate v2 tests.
+    store.get(id).ruleProfile=undefined;
     assert(created.status === 201 && /^[a-f0-9]{32}$/.test(id), 'A test session gets a random id');
 
     const t0 = new Date('2026-10-10T10:00:00Z');
@@ -90,6 +93,7 @@ async function runCertificateAttemptTests(assert) {
       { _id: 'n1', title: '1. First', content: passageText }
     );
     const ordered = (await attempts.createAttempt()).body.attemptId;
+    store.get(ordered).ruleProfile=undefined;
     await attempts.startStage({ attemptId: ordered, stage: 1, now: t0 });
     assert(store.get(ordered).stages[0].passageId === 'n1', 'Stage 1 uses the passage the browser lists first ("1. ", English only)');
     await attempts.finishStage({ attemptId: ordered, stage: 1, typedText: typedWords(400), now: at(601) });

@@ -853,6 +853,9 @@ const ViewPassages: React.FC<ViewPassagesProps> = ({
 
           <div className="view-passages-top-actions">
             <CourseRevisionImport onApplied={fetchPassages} />
+            <CourseRevisionImport mode="general" onApplied={fetchPassages} />
+            <CourseRevisionImport mode="certificate" onApplied={fetchPassages} />
+            <CourseRevisionImport mode="normal" onApplied={fetchPassages} />
             <button
               type="button"
               onClick={() => setShowImportModal(true)}

@@ -1,4 +1,5 @@
 const fs = require('fs');
+const { GENERAL_PRACTICE_CATEGORY, GENERAL_PRACTICE_BANK, dailyPassages, practiceDay } = require('../src/utils/generalPracticeSchedule');
 const http = require('http');
 const path = require('path');
 const puppeteer = require('puppeteer');
@@ -227,6 +228,7 @@ const prerenderApiData = (pathname) => {
 // later renders the same passage at the same size. Course categories answer
 // 401/403 and stay empty, as before (the page then shows its built-in passage).
 const passageLists = new Map();
+const {normalPracticeByCategory} = require('../src/data/normalPracticeProfiles');
 const deniedPassageCategories = new Set();
 const loadFreePassages = (pathname) => {
   if (!passageLists.has(pathname)) {
@@ -240,7 +242,19 @@ const loadFreePassages = (pathname) => {
           }
           if (!response.ok) continue;
           const data = await response.json();
-          if (Array.isArray(data)) return data;
+          if (Array.isArray(data)) {
+            const normal = normalPracticeByCategory[decodeURIComponent(pathname.split('/').pop())];
+            if(normal && data.length===0){
+              const categories=normal.numeric?['Number Typing Test']:normal.languages.map(language=>language==='hindi'?'Hindi Typing Test':'Typing Test');
+              const legacy=(await Promise.all(categories.map(category=>loadFreePassages('/api/passages/test/'+encodeURIComponent(category))))).flat();
+              return legacy.map(p=>({...p,legacyNormalPractice:true}));
+            }
+            if (decodeURIComponent(pathname.split('/').pop()) === GENERAL_PRACTICE_CATEGORY && data.length === 0) {
+              const legacy = await loadFreePassages('/api/passages/test/Typing%20Test');
+              return legacy.map(p => ({ ...p, legacyGeneralPractice: true }));
+            }
+            return data;
+          }
         } catch (error) { console.warn(`[Prerender] Could not load passages ${pathname} from ${origin}: ${error.message}`); }
       }
       return [];
@@ -256,9 +270,17 @@ const interceptPrerenderRequest = async (request, origin) => {
       'Access-Control-Allow-Headers': request.headers()['access-control-request-headers'] || 'content-type',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
     if (request.method() === 'OPTIONS') return request.respond({ status: 204, headers });
-    const body = request.method() === 'GET' && url.pathname.startsWith('/api/passages/test/')
+    let body = request.method() === 'GET' && url.pathname.startsWith('/api/passages/test/')
       ? await loadFreePassages(url.pathname)
       : prerenderApiData(url.pathname);
+    // Static capture never creates a real assessment. Its reference passage is
+    // public data; this sentinel is not an attempt ID accepted by the backend.
+    if(request.method()==='POST'&&url.pathname==='/api/certificates/attempts')body={success:true,attemptId:'public-prerender-reference',protocolVersion:2};
+    if(request.method()==='POST'&&/^\/api\/certificates\/attempts\/public-prerender-reference\/stages\/\d\/prepare$/.test(url.pathname)){
+      const list=await loadFreePassages('/api/passages/test/Certificate%20Test');
+      const content=list[0]?.content||'';
+      body={success:true,stage:1,content,contentHash:require('crypto').createHash('sha256').update(content).digest('hex'),rules:{minWpm:30,minAccuracy:95},completed:[],protocolVersion:2};
+    }
     return request.respond({ status: 200, headers, contentType: 'application/json', body: JSON.stringify(body) });
   }
   return isAllowedPrerenderRequest(request.url(), origin) ? request.continue() : request.abort();
@@ -669,16 +691,11 @@ const prerenderHomepage = async () => {
 
       // A browser-created React tree does not contain the comment markers
       // emitted by ReactDOMServer for successful Suspense boundaries. Restore
-      // those standard markers for the App, navigation, Home, footer and
-      // Home's empty lazy-modal boundaries. The smaller boundaries let React
-      // hydrate a tapped menu without blocking on the entire homepage.
+      // those standard markers for App and Home's empty lazy-modal boundary.
+      // Header/Home/Footer are eager imports, without extra Suspense islands:
+      // passive provider updates must not interrupt their initial hydration.
       root.prepend(document.createComment('$'));
       root.append(document.createComment('/$'));
-      for (const island of [root.querySelector('header'), home, root.querySelector('footer')]) {
-        if (!island) throw new Error('Missing homepage hydration boundary');
-        island.before(document.createComment('$'));
-        island.after(document.createComment('/$'));
-      }
       home.append(document.createComment('$'), document.createComment('/$'));
 
       return {
@@ -1153,14 +1170,26 @@ const prerenderCrawlerPages = async (pageDefs) => {
       // request finishes, making that later paint the mobile LCP again.
       // Anonymous requests only; paid courses and custom input are excluded.
       if (!pageDef.route.startsWith('courses/') && pageDef.route !== 'custom-typing-test' && capture.passageFetches.length) {
-        const loadedCategories = await Promise.all([...new Set(capture.passageFetches)].map(async pathname => ({
-          category: decodeURIComponent(pathname.slice('/api/passages/test/'.length)),
-          passages: (await loadFreePassages(pathname)).slice(0, 100).map(p => ({
+        const loadedCategories = await Promise.all([...new Set(capture.passageFetches)].map(async pathname => {
+          const category = decodeURIComponent(pathname.slice('/api/passages/test/'.length));
+          const list = await loadFreePassages(pathname);
+          const rows = category === GENERAL_PRACTICE_CATEGORY && list.some(p => p.practiceBank === GENERAL_PRACTICE_BANK)
+            ? ['english', 'hindi'].flatMap(language => dailyPassages(list.filter(p => p.language === language), practiceDay())) : list.slice(0, 100);
+          return { category, passages: rows.map(p => ({
             content: p.content,
             ...(typeof p.title === 'string' ? { title: p.title } : {}),
-            ...(typeof p.id === 'number' ? { id: p.id } : {})
+            ...(typeof p.id === 'number' ? { id: p.id } : {}),
+            ...(p.contentHash ? { contentHash: p.contentHash } : {}),
+            ...(p.difficulty ? { difficulty: p.difficulty } : {}),
+            ...(p.language ? { language: p.language } : {}),
+            ...(p.practiceBank ? { practiceBank: p.practiceBank } : {}),
+            ...(p.practiceRoute ? { practiceRoute: p.practiceRoute } : {}),
+            ...(p.legacyGeneralPractice ? { legacyGeneralPractice: true } : {}),
+            ...(p.legacyNormalPractice ? { legacyNormalPractice: true } : {}),
+            ...(['original-practice','original-fictional','licensed-excerpt'].includes(p.practiceSource) ? { practiceSource: p.practiceSource } : {}),
+            ...(p.practiceSource==='licensed-excerpt' ? { source: p.source } : {}),
           }))
-        })));
+        }; }));
         const categories = withVisiblePassageFallback(pageDef.route, loadedCategories, snapshot.visiblePassage, [...deniedPassageCategories]);
         const json = JSON.stringify({ route: `/${pageDef.route}`, categories })
           .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');

@@ -393,14 +393,14 @@ const App = () => {
                     <div className="app">
                       {/* A first menu tap hydrates navigation on its own,
                           rather than synchronously hydrating the whole Home. */}
-                      <Suspense fallback={null}><Header /></Suspense>
+                      <Header />
                       <main>
                         <TrailingSlashNormalizer />
                         <ScrollToTop />
                         <RouteAnalyticsTracker />
                         <CourseReferralCapture />
                         <Routes>
-                          <Route path="/" element={<Suspense fallback={null}><Home /></Suspense>} />
+                          <Route path="/" element={<Home />} />
                           <Route path="/typing-test" element={<TypingTest />} />
                           <Route path="/hindi-typing-test" element={<HindiTypingTest />} />
                           {keywordPageSlugs.map((slug: string) => (
@@ -585,7 +585,7 @@ const App = () => {
                           <Route path="*" element={<NotFound />} />
                         </Routes>
                       </main>
-                      <Suspense fallback={null}><Footer /></Suspense>
+                      <Footer />
                       <ScrollToTopButton />
                     </div>
                   </CompetitionProvider>

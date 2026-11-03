@@ -1,3 +1,4 @@
+import {PassageDetails} from '../utils/passagePresentation';
 export interface Passage {
   _id: string;
   title: string;
@@ -8,8 +9,8 @@ export interface Passage {
   contentCreatedAt?: string;
   contentUpdatedAt?: string;
   contentHash?: string;
-  practiceSource?: 'original-fictional' | 'original-practice' | 'official-judgment' | 'previous-year-typing';
-  source?: { url: string; title: string; pages: string; exam?: string; testDate?: string; note?: string };
+  practiceSource?: PassageDetails['practiceSource'];
+  source?: PassageDetails['source'];
   assignedTo?: string[];
   testType?: string;
   testTypes?: string[];

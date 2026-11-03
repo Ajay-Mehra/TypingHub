@@ -2,6 +2,7 @@ import React, { forwardRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import './OfficialCertificate.css';
 import { loadCertificateFonts } from '../../utils/certificateFonts';
+import {formatRelation,formatIssueDate,verificationUrl,criteriaLabel,CertificateCriteria} from '../../utils/certificatePresentation';
 
 const CERT_WIDTH = 1000;
 const CERT_HEIGHT = 707;
@@ -18,47 +19,8 @@ export interface OfficialCertificateProps {
   certificateType?: 'course_completion' | 'typing_test';
   courseName?: string;
   totalModules?: number;
+  criteria?: CertificateCriteria;
 }
-
-/** "D/o Shri Rajendra Sharma" from whatever the candidate typed. */
-const formatRelation = (fatherName: string | undefined, relationType: string): string => {
-  const raw = (fatherName || '').trim();
-  if (!raw) return '';
-  const prefixMatch = raw.match(/^(s\/o|d\/o|w\/o|c\/o|son of|daughter of|wife of|care of)[\s.:,-]*(.*)$/i);
-  if (prefixMatch) {
-    const p = prefixMatch[1].toUpperCase();
-    const rest = prefixMatch[2].trim();
-    const prefix = p.startsWith('D') ? 'D/o' : p.startsWith('W') ? 'W/o' : p.startsWith('C') ? 'C/o' : 'S/o';
-    const honorific = rest.match(/^(shri|smt|mr|mrs|late|dr|ms)[\s.:,-]*(.*)$/i);
-    if (honorific) {
-      const h = honorific[1].charAt(0).toUpperCase() + honorific[1].slice(1).toLowerCase();
-      return `${prefix} ${h} ${honorific[2].trim()}`;
-    }
-    return `${prefix} Shri ${rest}`;
-  }
-  const honorific = raw.match(/^(shri|smt|late|dr|mr|mrs|ms)[\s.:,-]*(.*)$/i);
-  if (honorific) {
-    const h = honorific[1].charAt(0).toUpperCase() + honorific[1].slice(1).toLowerCase();
-    const rel = relationType && relationType !== 'S/o' ? relationType : (h === 'Smt' || h === 'Mrs') ? 'W/o' : 'S/o';
-    return `${rel} ${h} ${honorific[2].trim()}`;
-  }
-  return `${relationType} Shri ${raw}`;
-};
-
-/** Long names step down in size so they never run past the border. */
-const nameFontSize = (name: string): number => {
-  const length = name.length;
-  if (length <= 20) return 44;
-  if (length <= 28) return 38;
-  if (length <= 36) return 32;
-  return 27;
-};
-
-const formatIssueDate = (value: string | Date): string => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-};
 
 /**
  * TypingHub certificate (typing test or course completion), drawn in the
@@ -82,7 +44,8 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
   verificationCode,
   certificateType = 'typing_test',
   courseName = 'Complete Typing Course',
-  totalModules = 30
+  totalModules = 30,
+  criteria
 }, ref) => {
   // Only the signature uses a decorative (handwriting) font.
   React.useEffect(() => { void loadCertificateFonts(); }, []);
@@ -108,14 +71,28 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
 
   const isCourse = certificateType === 'course_completion';
   const name = (userName || '').trim();
+  const [nameSize,setNameSize]=React.useState(30);
+  React.useLayoutEffect(()=>{
+    if(typeof CanvasRenderingContext2D==='undefined')return;
+    let cancelled=false;
+    const fit=()=>{
+      if(cancelled)return;
+      const context=document.createElement('canvas').getContext('2d');if(!context)return;
+      context.font='800 44px Montserrat, Inter, sans-serif';
+      const width=Math.max(1,context.measureText(name).width),single=Math.floor(44*820/width);
+      setNameSize(single>=24?Math.min(44,single):Math.max(14,Math.min(24,Math.floor(44*820*1.8/width))));
+    };
+    fit();if(document.fonts)void document.fonts.ready.then(fit);
+    return()=>{cancelled=true;};
+  },[name]);
   const relation = formatRelation(fatherName, relationType);
   const issueDate = formatIssueDate(testDate);
-  const verifyUrl = `https://typinghub.in/certificate-verification?code=${encodeURIComponent(verificationCode)}&name=${encodeURIComponent(name)}`;
+  const verifyUrl = verificationUrl(verificationCode,name);
 
   return (
     <div ref={frameRef} className="oc-frame" style={{ height: CERT_HEIGHT * scale }}>
       <div className="oc-scaler" style={{ transform: scale < 1 ? `scale(${scale})` : undefined }}>
-        <div ref={ref} className="official-certificate-root">
+        <div ref={ref} className="official-certificate-root" data-certificate-id={certificateId}>
           <div className="oc-border" aria-hidden="true" />
           <div className="oc-ribbon oc-ribbon--top" aria-hidden="true" />
           <div className="oc-ribbon oc-ribbon--bottom" aria-hidden="true" />
@@ -136,9 +113,9 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
             <h2 className="oc-title">{isCourse ? 'Certificate of Course Completion' : 'Certificate of Typing Proficiency'}</h2>
 
             <p className="oc-lead">This certificate is awarded to</p>
-            <div className="oc-name" style={{ fontSize: `${nameFontSize(name)}px` }}>{name}</div>
+            <div className="oc-name" style={{ fontSize: `${nameSize}px` }}>{name}</div>
             <div className="oc-name-rule" aria-hidden="true" />
-            {relation && <div className="oc-relation">{relation}</div>}
+            {relation && <div className="oc-relation" style={{fontSize:relation.length>60?12:relation.length>40?14:16}}>{relation}</div>}
 
             <p className="oc-desc">
               {isCourse
@@ -146,6 +123,7 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
                 : 'for completing the TypingHub three-stage English typing assessment (3 × 10 minutes).'}
             </p>
 
+            {criteriaLabel(criteria)&&<p className="oc-criteria">{criteriaLabel(criteria)}</p>}
             <div className="oc-stats">
               {isCourse && (
                 <div className="oc-stat">
@@ -154,11 +132,11 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
                 </div>
               )}
               <div className="oc-stat oc-stat--primary">
-                <span className="oc-stat-label">{isCourse ? 'Final net speed' : 'Net speed'}</span>
+                <span className="oc-stat-label">{isCourse ? 'Final net speed' : 'Average net speed'}</span>
                 <span className="oc-stat-value">{typingSpeed} <small>WPM</small></span>
               </div>
               <div className="oc-stat">
-                <span className="oc-stat-label">Accuracy</span>
+                <span className="oc-stat-label">Character accuracy</span>
                 <span className="oc-stat-value">{accuracy}<small>%</small></span>
               </div>
               <div className="oc-stat">
@@ -170,7 +148,7 @@ export const OfficialCertificate = forwardRef<HTMLDivElement, OfficialCertificat
             <div className="oc-footer">
               <div className="oc-verify">
                 <div className="oc-qr">
-                  <QRCodeSVG value={verifyUrl} size={74} level="M" includeMargin={false} fgColor="#0f172a" />
+                  <QRCodeSVG value={verifyUrl} size={84} level="M" includeMargin={true} fgColor="#0f172a" />
                 </div>
                 <dl className="oc-meta">
                   <div><dt>Certificate ID</dt><dd>{certificateId}</dd></div>

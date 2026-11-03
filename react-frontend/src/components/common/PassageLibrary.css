@@ -35,6 +35,11 @@
 .th-passage-choice:hover { background: #f3f7fd; }
 .th-passage-choice:focus-visible { outline-offset: -2px !important; }
 .th-passage-empty { padding: 12px; border: 1px dashed #c5d2e4; border-radius: 5px; color: #52677f; }
+.th-practice-scope { margin-bottom: 12px; }
+.th-practice-scope [role='group'] { display: flex; flex-wrap: wrap; gap: 6px; }
+.th-practice-scope button { min-height: 44px; padding: 6px 10px; border: 1px solid #c5d2e4; border-radius: 5px; background: #fff; color: #1e3a8a; font: inherit; cursor: pointer; }
+.th-practice-scope button[aria-pressed='true'] { border-color: #2563eb; background: #eef4ff; font-weight: 700; }
+.th-practice-scope p { font-size: 12px; line-height: 1.6; color: #52677f; }
 @media (max-width: 900px) {
   .typing-test-container .test-header .th-passage-picker-button { width: 100%; max-width: none; min-height: 44px; padding: 8px; font-size: 16px; }
   .th-passage-picker-button .th-passage-tag { font-size: 12px; }

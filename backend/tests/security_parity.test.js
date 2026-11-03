@@ -246,6 +246,9 @@ async function runCertificateStageWindowTests(assert) {
     const at = (sec) => new Date(t0.getTime() + sec * 1000);
     const finishAfter = async (seconds) => {
       const id = (await attempts.createAttempt()).body.attemptId;
+      // This fixture exercises pre-upgrade timing, independently of the new
+      // 30/95 standard covered in certificate_assessment_v2.test.js.
+      store.get(id).ruleProfile = undefined;
       await attempts.startStage({ attemptId: id, stage: 1, now: t0 });
       return attempts.finishStage({ attemptId: id, stage: 1, typedText: typed, now: at(seconds) });
     };

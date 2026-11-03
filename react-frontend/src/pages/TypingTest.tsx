@@ -54,7 +54,8 @@ import './TypingTest.css';
   const config = {
   testName: 'Free Typing Test',
   timeLimit: 600,
-  passageCategory: 'Typing Test', // Updated to match backend category
+  passageCategory: 'General Daily Practice',
+  dailyPractice: true,
   hindiMinWpm: 25,
     qualificationCriteria: {
       minWpm: 25,

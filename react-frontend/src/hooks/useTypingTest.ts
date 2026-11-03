@@ -8,6 +8,7 @@ import { ForensicReport, PassageHighlight, SscTypingStats } from '../typing/alig
 import { applyHindiKey, HindiLayout, isDevanagariText } from '../typing/hindiKeymaps';
 import { readInitialPassages } from '../utils/initialPassages';
 import { PassageDetails } from '../utils/passagePresentation';
+import { GENERAL_PRACTICE_BANK, dailyPassages, practiceDay, millisecondsToNextDay } from '../utils/generalPracticeSchedule';
 
 export type TypingLanguage = 'english' | 'hindi';
 interface PassageItem extends PassageDetails {
@@ -20,6 +21,11 @@ interface TestConfig {
   testName: string;
   timeLimit: number;
   passageCategory: string;
+  dailyPractice?: boolean;
+  normalPractice?: string;
+  practiceLanguages?: TypingLanguage[];
+  startDisabled?: boolean;
+  beforeStart?: () => Promise<boolean>;
   qualificationCriteria: {
     minWpm: number;
     minAccuracy: number;
@@ -172,6 +178,15 @@ export const useTypingTest = (config: TestConfig) => {
     const initial = readInitialPassages(HINDI_FALLBACK_CATEGORY);
     return initial.length ? initial : null;
   });
+  const [practiceScope, setPracticeScope] = useState<'today' | 'all'>('today');
+  const [practiceDate, setPracticeDate] = useState(practiceDay);
+  const generalCacheRef = useRef(allPassages);
+  const generalPublishedRef = useRef(allPassages.some(p => p.practiceBank === GENERAL_PRACTICE_BANK));
+  const legacyGeneral = !!config.dailyPractice && allPassages.some(p => p.legacyGeneralPractice);
+  const dailyPracticeActive = !!config.dailyPractice && allPassages.some(p => p.practiceBank === GENERAL_PRACTICE_BANK);
+  const exclusiveGeneral = !!config.dailyPractice && !legacyGeneral;
+  const normalPublishedRef=useRef(allPassages.some(p=>p.practiceBank==='normal-practice-v1'));
+  const exclusiveNormal=!!config.normalPractice&&!allPassages.some(p=>p.legacyNormalPractice);
   const [language, setLanguage] = useState<TypingLanguage>(config.defaultLanguage === 'hindi' ? 'hindi' : 'english');
   const [hindiLayout, setHindiLayout] = useState<HindiLayout>(() => defaultHindiLayout(config.hindiLayout));
   const hindiEnabled = typeof config.hindiMinWpm === 'number';
@@ -179,6 +194,10 @@ export const useTypingTest = (config: TestConfig) => {
   const [selectedPassageIndex, setSelectedPassageIndex] = useState(config.initialPassageIndex ?? 0);
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [isStarting,setIsStarting] = useState(false);
+  const startingRef = useRef(false);
+  const startMountedRef = useRef(true);
+  useEffect(()=>{startMountedRef.current=true;return()=>{startMountedRef.current=false;};},[]);
   const [timeLeft, setTimeLeft] = useState(config.timeLimit);
   const [selectedDuration, setSelectedDuration] = useState(config.timeLimit);
   const [startTime, setStartTime] = useState<number | null>(null);
@@ -192,7 +211,7 @@ export const useTypingTest = (config: TestConfig) => {
   const [backspaceEnabled, setBackspaceEnabled] = useState(!config.disableBackspace);
   // Course passages need a session (401) and a purchase (403); the page then
   // explains that instead of offering a sample passage.
-  const [passageAccess, setPassageAccess] = useState<'ok' | 'signin' | 'locked'>('ok');
+  const [passageAccess, setPassageAccess] = useState<'ok' | 'signin' | 'locked' | 'unavailable'>('ok');
 
   const timerIntervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const idleIntervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
@@ -232,7 +251,7 @@ export const useTypingTest = (config: TestConfig) => {
 
   // English list hides Hindi passages; the Hindi list uses the exam's own Hindi
   // passages, else the shared Hindi set, else a built-in one.
-  const passages = useMemo<PassageItem[]>(() => {
+  const languagePassages = useMemo<PassageItem[]>(() => {
     // A page's own passage (Create Test, live exams, competitions) is shown as
     // given, whatever its script.
     if (config.customPassage) return allPassages;
@@ -242,16 +261,36 @@ export const useTypingTest = (config: TestConfig) => {
       // While the list is still loading there is nothing to start on yet.
       if (!allPassages.length) return [];
       const english = byTitleNumber(allPassages.filter((p) => !isDevanagariText(p.content)));
-      return english.length > 0 ? english : [DEFAULT_PASSAGE];
+      return english.length > 0 ? english : exclusiveGeneral||exclusiveNormal ? [] : [DEFAULT_PASSAGE];
     }
     // Numbered titles in order ("हिंदी 2" before "हिंदी 10").
     const own = allPassages
       .filter((p) => isDevanagariText(p.content))
       .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'hi', { numeric: true }));
     if (own.length > 0) return own;
+    if (exclusiveGeneral||exclusiveNormal) return [];
     if (hindiFallback && hindiFallback.length > 0) return hindiFallback;
     return [DEFAULT_HINDI_PASSAGE];
-  }, [allPassages, hindiFallback, isHindi, config.customPassage, passageAccess]);
+  }, [allPassages, hindiFallback, isHindi, config.customPassage, passageAccess, exclusiveGeneral,exclusiveNormal]);
+  const passages = useMemo(() => dailyPracticeActive && practiceScope === 'today'
+    ? dailyPassages(languagePassages, practiceDate) : languagePassages,
+  [languagePassages, dailyPracticeActive, practiceScope, practiceDate]);
+  const generalSelectionRef = useRef({ hash: '', isHindi, scope: practiceScope });
+  generalSelectionRef.current = { hash: passages[selectedPassageIndex]?.contentHash || '', isHindi, scope: practiceScope };
+
+  useEffect(() => {
+    if (!dailyPracticeActive || isRunning || isSubmitted || submittingRef.current) return;
+    const refresh = () => setPracticeDate(practiceDay());
+    refresh();
+    const timer = window.setTimeout(refresh, millisecondsToNextDay() + 50);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [dailyPracticeActive, isRunning, isSubmitted, practiceDate]);
 
   const criteria = useMemo(
     () => (isHindi
@@ -547,15 +586,45 @@ export const useTypingTest = (config: TestConfig) => {
       }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
+      if(config.normalPractice){
+        if(!Array.isArray(data)||!data.length||data.some(p=>!p||typeof p.content!=='string'||!p.content.trim()||typeof p.title!=='string'))throw Error('Route bank unavailable');
+        const published=data.every(p=>p.practiceBank==='normal-practice-v1'&&p.practiceRoute===config.normalPractice);
+        const legacy=data.every(p=>p.legacyNormalPractice===true&&!p.practiceBank);
+        if((!published&&!legacy)||(normalPublishedRef.current&&!published))throw Error('Route publication unavailable');
+        if(published)normalPublishedRef.current=true;
+        generalCacheRef.current=data;
+      }
+      if (config.dailyPractice) {
+        if (!Array.isArray(data) || !data.length || data.some(p => !p || typeof p.content !== 'string' || !p.content.trim() || typeof p.title !== 'string')) throw new Error('Practice bank unavailable');
+        const published = data.every(p => p.practiceBank === GENERAL_PRACTICE_BANK);
+        const legacy = data.every(p => p.legacyGeneralPractice === true && !p.practiceBank);
+        if ((!published && !legacy) || (generalPublishedRef.current && !published)) throw new Error('Practice publication unavailable');
+        if (published) generalPublishedRef.current = true;
+        const selected = generalSelectionRef.current;
+        if (published && selected.scope === 'all' && selected.hash) {
+          const list = selected.isHindi
+            ? data.filter(p => isDevanagariText(p.content)).sort((a, b) => a.title.localeCompare(b.title, 'hi', {numeric:true}))
+            : byTitleNumber(data.filter(p => !isDevanagariText(p.content)));
+          const index = list.findIndex(p => p.contentHash === selected.hash);
+          if (index >= 0) setSelectedPassageIndex(index);
+        }
+      }
       setPassageAccess('ok');
+      if (config.dailyPractice) generalCacheRef.current = data;
       setAllPassages(data?.length > 0 ? data : [DEFAULT_PASSAGE]);
     } catch {
       if (signal?.aborted) return;
+      if (config.dailyPractice||config.normalPractice) {
+        const own = generalCacheRef.current;
+        setAllPassages(own);
+        setPassageAccess(own.length ? 'ok' : 'unavailable');
+        return;
+      }
       setPassageAccess('ok');
       const initial = readInitialPassages(config.passageCategory);
       setAllPassages(initial.length ? initial : [DEFAULT_PASSAGE]);
     }
-  }, [config.passageCategory, config.customPassage]);
+  }, [config.passageCategory, config.customPassage, config.dailyPractice,config.normalPractice]);
 
   const displayPassage = useCallback(() => {
     const content = getPassageContent();
@@ -565,7 +634,8 @@ export const useTypingTest = (config: TestConfig) => {
   }, [getPassageContent, buildPassageDom]);
 
   const startTest = useCallback(() => {
-    if (isRunning || submittingRef.current || !getPassageContent()) return;
+    if (config.startDisabled || startingRef.current || isRunning || submittingRef.current || !getPassageContent()) return;
+    const begin = () => {
     resetCounters();
     const now = Date.now();
     setIsRunning(true);
@@ -584,8 +654,25 @@ export const useTypingTest = (config: TestConfig) => {
       typingAreaRef.current.disabled = false;
       typingAreaRef.current.focus();
     }
-
-  }, [isRunning, resetCounters, selectedDuration, buildPassageDom, getPassageContent]);
+    };
+    if(!config.beforeStart){
+      startingRef.current=true;
+      try{begin();}finally{startingRef.current=false;}
+      return;
+    }
+    const authorise=config.beforeStart;
+    startingRef.current=true;setIsStarting(true);
+    const generation=liveScoreRef.current.generation;
+    void(async()=>{
+      let allowed=false;
+      try{allowed=await authorise();}catch{allowed=false;}
+      if(!startMountedRef.current){startingRef.current=false;return;}
+      // begin() focuses the textarea synchronously. Keep the latch through
+      // that focus event: its old render still has isRunning=false.
+      try{if(allowed&&generation===liveScoreRef.current.generation)begin();}
+      finally{startingRef.current=false;setIsStarting(false);}
+    })();
+  }, [isRunning, resetCounters, selectedDuration, buildPassageDom, getPassageContent, config.startDisabled, config.beforeStart]);
 
   const pauseTest = useCallback(() => {
     if (!isRunning || isPaused) return;
@@ -716,15 +803,27 @@ export const useTypingTest = (config: TestConfig) => {
 
   const handlePassageChange = (selection: React.ChangeEvent<HTMLSelectElement> | number) => {
     const index = typeof selection === 'number' ? selection : parseInt(selection.target.value, 10);
-    if (!isRunning && Number.isInteger(index) && index >= 0 && index < passages.length) {
+    if (!isRunning && !isStarting && !submittingRef.current && !((config.normalPractice || config.dailyPractice) && isSubmitted) && Number.isInteger(index) && index >= 0 && index < passages.length) {
       setSelectedPassageIndex(index);
       resetCounters();
     }
   };
 
+  const handlePracticeScopeChange = (scope: 'today' | 'all') => {
+    if (isRunning || submittingRef.current || !dailyPracticeActive || scope === practiceScope) return;
+    const current = passages[selectedPassageIndex];
+    const next = scope === 'today' ? dailyPassages(languagePassages, practiceDate) : languagePassages;
+    const index = current ? next.findIndex(p => p.contentHash === current.contentHash) : -1;
+    setPracticeScope(scope);
+    setSelectedPassageIndex(Math.max(0, index));
+    setIsSubmitted(false);
+    resetCounters();
+  };
+
   const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    if (isRunning || !hindiEnabled) return;
+    if (isRunning || isStarting || submittingRef.current || ((config.normalPractice || config.dailyPractice) && isSubmitted) || !hindiEnabled) return;
     const next: TypingLanguage = e.target.value === 'hindi' ? 'hindi' : 'english';
+    if(config.practiceLanguages&&!config.practiceLanguages.includes(next))return;
     setLanguage(next);
     setSelectedPassageIndex(next === 'english' ? config.initialPassageIndex ?? 0 : 0);
     pendingIRef.current = false;
@@ -901,6 +1000,7 @@ export const useTypingTest = (config: TestConfig) => {
   // Load the shared Hindi passages the first time Hindi is chosen on an exam
   // whose own category has none in Hindi.
   useEffect(() => {
+    if (exclusiveGeneral||exclusiveNormal) return;
     if (!isHindi || hindiFallback !== null) return;
     if (allPassages.some((p) => isDevanagariText(p.content))) return;
     let cancelled = false;
@@ -923,7 +1023,7 @@ export const useTypingTest = (config: TestConfig) => {
       }
     })();
     return () => { cancelled = true; };
-  }, [isHindi, hindiFallback, allPassages]);
+  }, [isHindi, hindiFallback, allPassages, exclusiveGeneral,exclusiveNormal]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -941,11 +1041,11 @@ export const useTypingTest = (config: TestConfig) => {
 
   useLayoutEffect(() => {
     // The running attempt keeps its passage until it ends.
-    if (isRunningRef.current && runPassageRef.current !== null) return;
+    if ((isRunningRef.current || ((config.dailyPractice||config.normalPractice) && (isSubmitted || submittingRef.current))) && runPassageRef.current !== null) return;
     runPassageRef.current = null;
     if (passages.length > 0) displayPassage();
     else buildPassageDom('');
-  }, [passages, selectedPassageIndex, displayPassage, buildPassageDom]);
+  }, [passages, selectedPassageIndex, displayPassage, buildPassageDom, config.dailyPractice,config.normalPractice, isSubmitted]);
 
   useEffect(() => {
     if (!isRunning || isPaused) {
@@ -1022,10 +1122,12 @@ export const useTypingTest = (config: TestConfig) => {
 
   return {
     passages,
+    dailyPractice: dailyPracticeActive ? { scope: practiceScope, day: practiceDate, total: languagePassages.length, onScopeChange: handlePracticeScopeChange } : undefined,
     passageAccess,
     reloadPassages: fetchPassages,
     selectedPassageIndex,
     isRunning,
+    isStarting,
     isPaused,
     isSubmitted,
     timeLeft,

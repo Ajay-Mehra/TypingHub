@@ -33,14 +33,21 @@ import './TypingCertificateTest.css';
 // The server times and scores every stage (see backend/utils/certificateAttempts.js);
 // the certificate is issued only from the three stages it recorded.
 const ATTEMPT_KEY = 'certAttemptId';
-const postJson = async (url: string, body?: unknown) => {
+const postJson = async (url: string, body?: unknown, signal?: AbortSignal) => {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  if (signal?.aborted) abort();
+  signal?.addEventListener('abort', abort, {once:true});
+  const timeout = setTimeout(abort, 30000);
+  try {
   const response = await fetch(url, {
-    method: 'POST',
+    method: 'POST', signal: controller.signal,
     headers: { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
   const data = await response.json().catch(() => ({}));
   return { ok: response.ok, status: response.status, data };
+  } finally { clearTimeout(timeout); signal?.removeEventListener('abort', abort); }
 };
 
 interface TestResultStage {
@@ -142,13 +149,18 @@ const TypingCertificateTest = () => {
   const [scoringStage, setScoringStage] = useState<boolean>(false);
   const attemptIdRef = useRef<string | null>(null);
   const attemptCreatedAtRef = useRef<number>(0);
-  // True until the server accepts a stage on a sitting restored from storage.
-  const resumedRef = useRef<boolean>(false);
   const stageStartRef = useRef<Promise<boolean> | null>(null);
+  const creationRef = useRef<Promise<string | null> | null>(null);
+  const [preparedStage,setPreparedStage] = useState<{stage:number;content:string;contentHash:string;rules:{minWpm:number;minAccuracy:number}} | null>(null);
+  const [prepareError,setPrepareError] = useState('');
+  const [prepareRetry,setPrepareRetry] = useState(0);
+  const [assessmentCriteria,setAssessmentCriteria] = useState({minWpm:30,minAccuracy:95});
 
   const ensureAttempt = async (): Promise<string | null> => {
     if (attemptIdRef.current) return attemptIdRef.current;
-    const { ok, data } = await postJson('/api/certificates/attempts');
+    if(creationRef.current)return creationRef.current;
+    creationRef.current=(async()=>{
+    const { ok, data } = await postJson('/api/certificates/attempts',{protocolVersion:2});
     if (!ok || !data.attemptId) return null;
     attemptIdRef.current = data.attemptId;
     attemptCreatedAtRef.current = Date.now();
@@ -156,41 +168,21 @@ const TypingCertificateTest = () => {
     // A fresh sitting starts with no passed stages.
     writeSitting({ attemptId: data.attemptId, createdAt: attemptCreatedAtRef.current, stages: [] });
     return data.attemptId;
+    })();
+    try{return await creationRef.current;}finally{creationRef.current=null;}
   };
 
-  // Called by the typing engine when the stage timer starts (or restarts).
-  const handleStageStart = () => {
-    stageStartRef.current = (async () => {
-      try {
-        if (stage === 1 && stageResults.length === 0) {
-          // A fresh Stage 1 is a fresh sitting.
-          attemptIdRef.current = null;
-        }
-        const id = await ensureAttempt();
-        if (!id) return false;
-        const { ok, status } = await postJson(`/api/certificates/attempts/${id}/stages/${stage}/start`);
-        if (ok) {
-          resumedRef.current = false;
-        } else if (resumedRef.current && (status === 404 || status === 409)) {
-          // The resumed sitting is gone on the server (expired, or already
-          // used), so this stage can never be recorded on it. Begin again
-          // instead of failing the same stage on every retake.
-          resumedRef.current = false;
-          attemptIdRef.current = null;
-          try {
-            localStorage.removeItem(PROGRESS_KEY);
-            localStorage.removeItem('testsCompleted');
-          } catch { /* private mode */ }
-          setStageResults([]);
-          setStage(1);
-          setStageFailed(true);
-          setStageNotification('Your saved progress could not be found. Please start again from Stage 1.');
-        }
-        return ok;
-      } catch {
-        return false;
-      }
+  // The server confirms the exact prepared text before the browser clock runs.
+  const handleStageStart = (): Promise<boolean> => {
+    stageStartRef.current=(async()=>{
+      if(!preparedStage||preparedStage.stage!==stage||!attemptIdRef.current)return false;
+      try{
+        const {ok,data}=await postJson(`/api/certificates/attempts/${attemptIdRef.current}/stages/${stage}/start`,{contentHash:preparedStage.contentHash});
+        if(!ok){setPrepareError(data.message||'The stage could not start. Please retry.');return false;}
+        setPrepareError('');return true;
+      }catch{setPrepareError('Connection problem. The timer has not started; please retry.');return false;}
     })();
+    return stageStartRef.current;
   };
   
   // Form modal state
@@ -215,6 +207,7 @@ const TypingCertificateTest = () => {
     accuracy: number;
     /** Issue date recorded by the server; the verification page shows this one. */
     testDate?: string;
+    criteria?: {version?:number;minWpm?:number;minAccuracy?:number;minWords?:number;stageSeconds?:number};
   } | null>(null);
 
   // Resume this browser's unfinished sitting, and offer the details form when
@@ -233,10 +226,11 @@ const TypingCertificateTest = () => {
 
     const sitting = readSitting();
     if (sitting) {
+      attemptIdRef.current=sitting.attemptId;
+      attemptCreatedAtRef.current=sitting.createdAt;
       if (sitting.stages.length > 0 && sitting.stages.length < 3) {
         attemptIdRef.current = sitting.attemptId;
         attemptCreatedAtRef.current = sitting.createdAt;
-        resumedRef.current = true;
         setStageResults(sitting.stages);
         setStage(sitting.stages.length + 1);
       } else if (sitting.stages.length === 3 && !isDismissed) {
@@ -257,15 +251,53 @@ const TypingCertificateTest = () => {
     } catch { /* private mode */ }
   }, []);
 
+  useEffect(()=>{
+    const controller=new AbortController();let cancelled=false;
+    setPreparedStage(null);setPrepareError('');
+    void(async()=>{
+      try{
+        const id=await ensureAttempt();
+        if(cancelled)return;
+        if(!id)throw new Error('Certificate assessment is temporarily unavailable. Retry preparation.');
+        const {ok,status,data}=await postJson(`/api/certificates/attempts/${id}/stages/${stage}/prepare`,undefined,controller.signal);
+        if(cancelled)return;
+        if(!ok){
+          if(status===404){
+            attemptIdRef.current=null;
+            try{localStorage.removeItem(PROGRESS_KEY);localStorage.removeItem(ATTEMPT_KEY);}catch{}
+            setStageResults([]);setStage(1);setPrepareRetry(v=>v+1);return;
+          }
+          throw new Error(data.message||'The stage passage could not be prepared.');
+        }
+        const completed:TestResultStage[]=Array.isArray(data.completed)?data.completed:[];
+        if(typeof data.rules?.minWpm==='number'&&typeof data.rules?.minAccuracy==='number')setAssessmentCriteria(data.rules);
+        setStageResults(completed);
+        writeSitting({attemptId:id,createdAt:attemptCreatedAtRef.current,stages:completed});
+        if(data.complete){
+          let dismissed=false;try{dismissed=sessionStorage.getItem('certModalDismissed')==='true';}catch{}
+          if(!dismissed)setShowCandidateModal(true);
+          return;
+        }
+        if(typeof data.content!=='string'||!data.content||typeof data.contentHash!=='string')throw new Error('The prepared passage is incomplete. Please retry.');
+        if(data.stage!==stage){setStage(data.stage);return;}
+        setPreparedStage({stage,content:data.content,contentHash:data.contentHash,rules:data.rules});
+      }catch(error){if(!cancelled)setPrepareError(error instanceof Error?error.message:'Could not prepare the assessment.');}
+    })();
+    return()=>{cancelled=true;controller.abort();};
+  },[stage,prepareRetry]); // ensureAttempt uses stable refs; never refetch on each keystroke.
+
   // Build config per stage — initialPassageIndex ensures each stage uses its own passage
   const config = {
     testName: `TypingHub Certificate Assessment — Stage ${stage} of 3`,
     timeLimit: 600, // 10 minutes
     passageCategory: 'Certificate Test',
-    initialPassageIndex: stage - 1, // Stage 1 → passage 0, Stage 2 → passage 1, Stage 3 → passage 2
+    startDisabled: !preparedStage || preparedStage.stage!==stage || scoringStage || stageResults.some(s=>s.stage===stage),
+    beforeStart: handleStageStart,
+    customPassage: preparedStage?.stage===stage ? preparedStage.content : undefined,
+    initialPassageIndex: preparedStage?.stage===stage ? 0 : stage - 1,
     qualificationCriteria: {
-      minWpm: 20,
-      minAccuracy: 75
+      minWpm: assessmentCriteria.minWpm,
+      minAccuracy: assessmentCriteria.minAccuracy
     }
   };
 
@@ -332,12 +364,16 @@ const TypingCertificateTest = () => {
 
   // Close modal and reset generated certificate state
   const handleCloseModal = (e?: React.MouseEvent) => {
+    if (submitting || downloading) return;
     if (e) {
       e.preventDefault();
       e.stopPropagation();
     }
-    sessionStorage.setItem('certModalDismissed', 'true');
+    try { sessionStorage.setItem('certModalDismissed', 'true'); } catch { /* private mode */ }
     setShowCandidateModal(false);
+    if(generatedCertificate){
+      setStageResults([]);setPreparedStage(null);setStage(1);setPrepareRetry(v=>v+1);
+    }
     setGeneratedCertificate(null);
     setFormError(null);
   };
@@ -455,7 +491,7 @@ const TypingCertificateTest = () => {
           Left outside every wrapper on this page: it carries its own zoom and
           responsive rules and is shared with four other pages. */}
       <TypingEngine
-        key={stage}
+        key={`${stage}-${preparedStage?.stage===stage?preparedStage.contentHash:'reference'}`}
         config={config}
         hideDurationSelector={true}
         hidePassageSelector={true}
@@ -466,17 +502,24 @@ const TypingCertificateTest = () => {
         // one-minute sprints with the passage on screen could be certified as
         // a sustained 10-minute speed.
         hidePauseRestart={true}
-        onStart={handleStageStart}
         onTestComplete={handleTestComplete}
       />
+      {prepareError && <p className="cert-scoring-note" role="alert">{prepareError} <button type="button" onClick={()=>setPrepareRetry(v=>v+1)}>Retry preparation</button></p>}
+      {!preparedStage&&!prepareError&&stageResults.length<3&&<p className="cert-scoring-note" role="status">Preparing your assessment passage…</p>}
+      {stageResults.length===3&&!generatedCertificate&&<div className="cert-scoring-note">
+        <button type="button" onClick={()=>setShowCandidateModal(true)}>Generate certificate</button>{' '}
+        <button type="button" onClick={()=>{
+          attemptIdRef.current=null;stageStartRef.current=null;setStageResults([]);setPreparedStage(null);setStage(1);setPrepareRetry(v=>v+1);
+          try{localStorage.removeItem(PROGRESS_KEY);localStorage.removeItem(ATTEMPT_KEY);sessionStorage.removeItem('certModalDismissed');}catch{}
+        }}>Start a new assessment</button>
+      </div>}
       {scoringStage && (
         <p className="cert-scoring-note" role="status">Checking your stage result…</p>
       )}
 
       {/* ── Candidate data modal ───────────────────────────────────────────
-          Rendered outside the zoomed page wrapper on purpose: the certificate
-          inside it is rasterised as-is into the PDF/PNG, so it must be measured
-          at its true 1000px design width with no zoom layer above it. */}
+          The preview stays outside the zoomed test wrapper. PNG captures its
+          full-size layout; PDF downloads the server-rendered stored record. */}
       {showCandidateModal && (
         <div
           className="cert-modal-overlay"
@@ -493,6 +536,7 @@ const TypingCertificateTest = () => {
             <button
               type="button"
               className="cert-modal-close"
+              disabled={submitting || downloading}
               onClick={handleCloseModal}
               aria-label="Close modal"
               title="Close"
@@ -507,7 +551,7 @@ const TypingCertificateTest = () => {
                     <FontAwesomeIcon icon={faCheckCircle} />
                   </span>
                   <h2 id="cert-modal-title">Congratulations! All 3 Tests Completed</h2>
-                  <p>Enter candidate details to generate your official verified certificate.</p>
+                  <p>Enter candidate details for your verifiable TypingHub certificate.</p>
                 </div>
 
                 {formError && (
@@ -526,6 +570,7 @@ const TypingCertificateTest = () => {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Rahul Sharma"
+                      maxLength={80}
                       required
                     />
                   </div>
@@ -553,6 +598,7 @@ const TypingCertificateTest = () => {
                         value={fatherName}
                         onChange={(e) => setFatherName(e.target.value)}
                         placeholder="e.g. Suresh Sharma"
+                        maxLength={80}
                         required
                       />
                     </div>
@@ -600,6 +646,7 @@ const TypingCertificateTest = () => {
                     typingSpeed={generatedCertificate?.typingSpeed || 0}
                     accuracy={generatedCertificate?.accuracy || 0}
                     testDate={generatedCertificate?.testDate || new Date()}
+                    criteria={generatedCertificate?.criteria}
                     certificateId={generatedCertificate?.id || 'CERT-PREVIEW'}
                     verificationCode={generatedCertificate?.verificationCode || 'VC-PREVIEW'}
                   />
@@ -620,7 +667,7 @@ const TypingCertificateTest = () => {
                           format: 'pdf'
                         });
                       } catch (e) {
-                        console.error('PDF error:', e);
+                        setFormError(e instanceof Error ? e.message : 'PDF download failed. Please retry.');
                       } finally {
                         setDownloading(false);
                       }
@@ -644,7 +691,7 @@ const TypingCertificateTest = () => {
                           format: 'png'
                         });
                       } catch (e) {
-                        console.error('PNG error:', e);
+                        setFormError(e instanceof Error ? e.message : 'PNG download failed. Please retry.');
                       } finally {
                         setDownloading(false);
                       }
@@ -664,6 +711,7 @@ const TypingCertificateTest = () => {
                     Verify Online
                   </a>
                 </div>
+                {formError && <p className="cert-modal-error" role="alert">{formError}</p>}
               </div>
             )}
           </div>
@@ -682,6 +730,8 @@ const TypingCertificateTest = () => {
             badge={stageResults.length >= 3 ? 'All stages cleared' : `Stage ${stage} of 3`}
           />
           <CertProgressPanel
+            minWpm={assessmentCriteria.minWpm}
+            minAccuracy={assessmentCriteria.minAccuracy}
             label="Stage"
             done={[1, 2, 3].map(num => stageResults.some(r => r.stage === num))}
             current={stage}
@@ -708,7 +758,7 @@ const TypingCertificateTest = () => {
               <span className="th-pill">Pass Mark</span>
               <h3>Passing Criteria</h3>
               <p>
-                A stage counts only when net speed reaches 20 WPM, accuracy reaches 75% and at
+                A stage counts only when net speed reaches {assessmentCriteria.minWpm} WPM, character accuracy reaches {assessmentCriteria.minAccuracy}% and at
                 least 150 words are typed. Miss any one and that stage is repeated.
               </p>
             </div>

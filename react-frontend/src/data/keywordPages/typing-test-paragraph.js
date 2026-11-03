@@ -1,18 +1,14 @@
-// Typing test paragraph keyword page: the free English practice passages in
-// full, so they can be read, printed or typed, with their length at each
-// speed and what makes an exam passage different. The passages are the
-// site's own free "Typing Test" category (passages/english-free.json, copied
-// from the live set on 15 Oct 2026); exam facts come from the exam pages.
-const passages = require('./passages/english-free.json');
+// Text and duration rows come from this route's current bank at runtime.
+const passages = [];
 
 module.exports = {
   slug: 'typing-test-paragraph',
   title: 'Typing Test Paragraphs – English Passages for SSC & RRB | TypingHub',
-  description: 'Six English typing test paragraphs of 220 to 260 words on the economy, Digital India, the Constitution and AI. Read or print them, then type each one timed.',
+  description: 'English typing practice paragraphs with measured character lengths, timed practice and source credits. Select a paragraph to type that exact text in the test.',
   h1: 'Typing Test Paragraphs in English',
-  sub: 'The six free practice passages used on this site, shown in full. Each is the length of a 7 to 10 minute run at exam speed, written in the plain, figure-bearing prose that SSC, railway and court passages use.',
-  badge: '6 Passages',
-  snippet: 'Six English Typing Passages',
+  sub: 'Select a reading paragraph below to load that exact text into the test. Compare its measured length and estimated practice time, and open its source credits.',
+  badge: 'Reading practice',
+  snippet: 'English Typing Passages',
   engine: {
     testName: 'Typing Test Paragraph Practice',
     timeLimit: 600,
@@ -27,22 +23,18 @@ module.exports = {
       id: 'para-lengths',
       icon: 'chart',
       title: 'How Long Each Paragraph Takes',
-      sub: 'Minutes to finish = words ÷ WPM. A 240-word passage is a complete 10-minute run at 24 WPM and about 7 minutes at 35 WPM, so a faster typist starts a second passage.',
-      badge: 'Words ÷ WPM',
-      headers: ['Paragraph', 'Words', 'At 25 WPM', 'At 30 WPM', 'At 35 WPM', 'At 40 WPM'],
-      rows: passages.map((p) => {
-        const w = p.content.trim().split(/\s+/).length;
-        const at = (s) => `${Math.round((w / s) * 10) / 10} min`;
-        return { cells: [p.title, String(w), at(25), at(30), at(35), at(40)] };
-      }),
+      sub: 'Estimated minutes = characters including spaces ÷ 5 ÷ WPM, consistent with the typing engine. A finite passage can finish before the selected clock.',
+      badge: 'Characters ÷ 5 ÷ WPM',
+      headers: ['Paragraph', 'Characters', 'At 25 WPM', 'At 30 WPM', 'At 35 WPM', 'At 40 WPM'],
+      rows: [],
     },
     {
       type: 'passages',
       id: 'para-list',
       icon: 'pen',
-      title: 'Six English Typing Passages',
+      title: 'English Typing Passages',
       sub: 'Read them, print them, or type them in the test above. Use the Passage menu on the test to pick one by name.',
-      badge: '220–260 words',
+      badge: 'Measured lengths',
       lang: 'en',
       items: passages,
     },
@@ -51,7 +43,7 @@ module.exports = {
       id: 'para-exam',
       icon: 'keyboard',
       title: 'What an Exam Passage Looks Like',
-      sub: 'Practice paragraphs on this site follow the pattern of SSC, railway and court passages. Knowing the pattern removes the surprise on the day.',
+      sub: 'These are general reading drills. Exam-specific pages use separate texts, targets and evaluation settings.',
       badge: 'Pattern',
       cards: [
         {
@@ -59,28 +51,28 @@ module.exports = {
           icon: 'pen',
           pill: 'Register',
           title: 'Plain, formal English',
-          text: 'Passages read like a report or an editorial: government schemes, the economy, science, civic life. Short sentences, no slang, few rare words.',
+          text: 'Reading passages cover varied subjects. Use the computed difficulty tags to practise simple sentences as well as longer vocabulary and technical descriptions.',
         },
         {
           color: 'green',
           icon: 'chart',
           pill: 'Figures',
           title: 'Numbers, dates and abbreviations',
-          text: 'Years, percentages, amounts and acronyms such as GDP, UPI or NITI Aayog appear in most passages. A wrong digit is a full mistake, so slow down on them.',
+          text: 'Some reading texts naturally contain figures and abbreviations. Copy them carefully; use the separate numeric bank for concentrated arithmetic and unit-entry drills.',
         },
         {
           color: 'orange',
           icon: 'table',
           pill: 'Punctuation',
           title: 'Commas, full stops and capitals matter',
-          text: 'A missed comma or a wrong capital is a half mistake under SSC rules and a full word under court rules. Type punctuation as deliberately as letters.',
+          text: 'Type punctuation and capitals carefully and inspect the marked report. Each exam page can apply its own evaluation profile; these reading drills do not predict an official result.',
         },
         {
           color: 'purple',
           icon: 'clock',
           pill: 'Length',
-          title: 'Longer than you can finish',
-          text: 'Exam passages are set so that a candidate at the target speed does not run out of text. If you finish early here, the test offers the next passage; in the hall, keep typing until time is called.',
+          title: 'Finite reference text',
+          text: 'The reference text is finite. Finishing it ends that run; Restart clears the attempt so you can choose another passage. Passages are not automatically repeated or joined.',
         },
       ],
     },
@@ -117,8 +109,8 @@ module.exports = {
         'Second run: Backspace off. Railway and CAPF tests lock it; the score without corrections is the honest one.',
         'Third run: copy the paragraph into the Create Test page with your own duration, or into a document and type from paper.',
         'Drill the mistakes: the report lists them by word. Type each missed word ten times before the next run.',
-        'Change paragraphs daily. Retyping one text inflates the score through memory; six passages give a week of rotation.',
-        'Once all six sit above target, move to the exam page for your notification, which uses that exam\'s own passages and rule.',
+        'Rotate through the passage library so memorising one text does not inflate your practice speed.',
+        'Once your practice results meet your target, move to the exam page for your notification, which uses that exam\'s own passages and rule.',
       ],
     },
   ],
@@ -131,22 +123,22 @@ module.exports = {
     {
       topic: 'Length',
       q: 'How long should a typing test paragraph be?',
-      a: 'Longer than the candidate can finish at the target speed. For a 10-minute test at 35 WPM that is more than 350 words. The six passages here run 220 to 260 words; the test offers the next one when you finish early.',
+      a: 'Use characters including spaces divided by five, then divide by your target WPM. For example, 1,750 reference characters take ten minutes at 35 gross WPM without corrections. The table uses each current passage, not a fixed word-count claim.',
     },
     {
       topic: 'SSC',
       q: 'Are these the actual SSC typing test passages?',
-      a: 'No. SSC does not publish its passages and this site does not claim exam papers. These follow the same register, length and figure density, which is what practice needs.',
+      a: 'These reading-practice excerpts are not authenticated SSC or other previous-year examination papers. Open each passage\'s source credits and use the exam-specific page for its separate practice rules.',
     },
     {
       topic: 'Hindi',
       q: 'Are there Hindi typing paragraphs too?',
-      a: 'Yes. The Hindi typing paragraph page shows the ten free Devanagari passages in full, and the test above switches to them when you choose Hindi in the Language menu.',
+      a: 'Yes. The Hindi typing paragraph page has its own Devanagari bank. This page practises English; use the Hindi page for Hindi text and keyboard choices.',
     },
     {
       topic: 'PDF',
       q: 'Can I download the paragraphs as a PDF?',
-      a: 'Use your browser\'s Print option on this page and choose Save as PDF. The passages print as plain text with their titles, which is enough for paper practice.',
+      a: 'Open the source credits before printing, or use Download reading text and credits. Keep the attribution and licence with any licensed excerpts you print or redistribute.',
     },
     {
       topic: 'Own text',
@@ -155,11 +147,11 @@ module.exports = {
     },
   ],
   related: [
-    { path: '/hindi-typing-paragraph', title: 'Hindi Typing Paragraphs', text: 'Ten Devanagari passages in full.' },
-    { path: '/typing-test', title: 'Typing Test', text: 'These passages on a 1 to 15 minute clock.' },
+    { path: '/hindi-typing-paragraph', title: 'Hindi Typing Paragraphs', text: 'A separate Devanagari reading bank.' },
+    { path: '/typing-test', title: 'Typing Test', text: 'A separate daily practice collection.' },
     { path: '/create-test', title: 'Create Your Own Test', text: 'Paste any paragraph and set the time.' },
     { path: '/10-minute-typing-test', title: '10 Minute Typing Test', text: 'The length most exams use.' },
-    { path: '/number-typing-test', title: 'Number Typing Test', text: 'Figures, dates and amounts only.' },
+    { path: '/number-typing-test', title: 'Number Typing Test', text: 'Arithmetic and numeric entry drills.' },
     { path: '/english-typing-test', title: 'English Typing Test', text: 'Full and half mistakes explained.' },
     { path: '/35-wpm-typing-test', title: '35 WPM Typing Test', text: 'The exams that ask for 35 WPM.' },
     { path: '/wpm-calculator', title: 'WPM Calculator', text: 'Net WPM from words, minutes and mistakes.' },

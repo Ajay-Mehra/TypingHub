@@ -26,7 +26,15 @@ const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.woff
     if(file!==build&&!file.startsWith(build+path.sep)){res.writeHead(400);return res.end();}
     if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
     if(!fs.existsSync(file))file=path.join(build,'spa-shell.html');
-    res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);
+    res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
+    if(pathname==='/typing-test'){
+      // This suite checks the pre-publication toolbar. The separate daily-bank
+      // suite exercises the published picker, bilingual bank and HTML handoff.
+      const initial={route:'/typing-test',categories:[{category:'General Daily Practice',passages:passages.map(p=>({...p,legacyGeneralPractice:true}))}]};
+      const html=fs.readFileSync(file,'utf8').replace(/<script\b(?=[^>]*\bid="th-initial-passages")[^>]*>[\s\S]*?<\/script>/g,'');
+      return res.end(html.replace('</body>',`<script id="th-initial-passages" type="application/json">${JSON.stringify(initial)}</script></body>`));
+    }
+    fs.createReadStream(file).pipe(res);
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const origin=`http://127.0.0.1:${server.address().port}`;
@@ -45,7 +53,7 @@ const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.woff
         if(req.method()==='OPTIONS')return req.respond({status:204,headers});
         if(req.method()!=='GET'){writes.push(url.pathname);return req.abort();}
         let body=[];
-        if(url.pathname.includes('/passages/'))body=passages;
+        if(url.pathname.includes('/passages/'))body=decodeURIComponent(url.pathname).endsWith('/General Daily Practice')?passages.map(p=>({...p,legacyGeneralPractice:true})):passages;
         else if(url.pathname==='/api/courses')body=courses;
         else if(url.pathname.endsWith('/auth/check-auth'))body={success:true,user:signedIn?fixtureUser:null};
         else if(url.pathname.endsWith('/purchased-courses'))body=purchased?[{courseId:'wbpsc-clerkship',purchasedAt:'2026-11-01',expiresAt:'2099-01-01'}]:[];

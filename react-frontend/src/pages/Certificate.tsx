@@ -142,7 +142,7 @@ const Certificate: React.FC = () => {
       step: "02",
       icon: faBullseye,
       title: "Qualify Benchmark",
-      desc: "Achieve at least 20 WPM speed, 75% accuracy, and minimum 150 typed words to pass each 10-minute session."
+      desc: "Achieve at least 30 net WPM speed, 95% character accuracy, and minimum 150 typed words to pass each 10-minute session."
     },
     {
       step: "03",
@@ -159,7 +159,7 @@ const Certificate: React.FC = () => {
   ];
 
   const benchmarks = [
-    { level: "Beginner", wpm: "20 – 30 WPM", accuracy: "75%+", target: "Clears the certificate. Most clerk typing tests ask 25–35 WPM, so keep building speed." },
+    { level: "Foundation", wpm: "30+ net WPM", accuracy: "95%+", target: "The TypingHub certificate baseline. Government recruitment tests have their own speed and scoring rules." },
     { level: "Intermediate", wpm: "30 – 45 WPM", accuracy: "85%+", target: "Around the speed asked in SSC CHSL (35 WPM English) and many court assistant tests." },
     { level: "Advanced", wpm: "45+ WPM", accuracy: "95%+", target: "A safe margin over most clerk and assistant tests, including 40 WPM court posts." }
   ];

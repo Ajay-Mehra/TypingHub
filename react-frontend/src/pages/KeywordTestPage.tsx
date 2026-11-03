@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -31,6 +31,10 @@ import './KeywordTestPage.css';
 import { keywordPages } from '../data/keywordPages';
 import { krutiToUnicode, krutiUnsupportedChars, unicodeToKruti } from '../typing/krutidevConvert';
 import { SSC_TYPING, computeGrossWpm, computeNetWpm } from '../typing/sscFormulas';
+import { normalPracticeConfig } from '../utils/normalPracticeConfig';
+import { PassageDetails } from '../utils/passagePresentation';
+import PassageAttribution from '../components/common/PassageAttribution';
+const { normalPracticeBySlug } = require('../data/normalPracticeProfiles') as typeof import('../data/normalPracticeProfiles');
 
 
 const ICONS: Record<string, IconDefinition> = {
@@ -100,7 +104,7 @@ const KdphCalculator: React.FC = () => {
   const [wpm, setWpm] = useState('35');
   const [keys, setKeys] = useState('2000');
   const [minutes, setMinutes] = useState('15');
-  const num = (v: string) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const num = (v: string) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
   const fromKeys = num(minutes) > 0 ? num(keys) / 5 / num(minutes) : 0;
   return (
     <div className="th-grid tt-layout-grid kw-calc">
@@ -179,17 +183,19 @@ const NetWpmCalculator: React.FC<{ id: string }> = ({ id }) => {
 };
 
 /** Practice passages shown in full so each can be read, printed or copied. */
-const PassageLibrary: React.FC<{ items: PassageItem[]; lang?: string; practiceLabel?: string }> = ({ items, lang, practiceLabel }) => (
+const PassageLibrary: React.FC<{ items: PassageDetails[]; lang?: string; practiceLabel?: string; locked: boolean; onSelect: (hash:string)=>void }> = ({ items, lang, practiceLabel, locked, onSelect }) => (
   <div className="kw-passages">
     {items.map((p, i) => {
-      const wordCount = p.content.trim().split(/\s+/).length;
-      const minutesAt30 = Math.round((wordCount / 30) * 10) / 10;
+      const content = p.content || '';
+      const wordCount = content.trim().split(/\s+/).length;
+      const minutesAt30 = Math.round((content.length / 5 / 30) * 10) / 10;
       return (
         <article className="th-card kw-passage" key={p.title} lang={lang}>
-          <h3>{`${i + 1}. ${p.title}`}</h3>
-          <p className="kw-passage-meta" lang="en">{`${wordCount} words · ${p.content.length.toLocaleString('en-IN')} characters · about ${minutesAt30} min at 30 WPM`}</p>
-          <p className="kw-passage-text">{p.content}</p>
-          <a className="th-btn th-btn--secondary th-btn--sm" href="#top" lang="en">{practiceLabel || 'Type it in the test above'}</a>
+          <h3>{`${i + 1}. ${(p.title || 'Passage').replace(/^\d+\.\s*/, '')}`}</h3>
+          <p className="kw-passage-meta" lang="en">{`${wordCount} words · ${content.length.toLocaleString('en-IN')} characters · about ${minutesAt30} min at 30 WPM`}</p>
+          <p className="kw-passage-text">{content}</p>
+          <button type="button" className="th-btn th-btn--secondary th-btn--sm" disabled={locked || !p.contentHash} onClick={()=>p.contentHash && onSelect(p.contentHash)} lang="en">{practiceLabel || 'Type it in the test above'}</button>
+          <PassageAttribution passage={p}/>
         </article>
       );
     })}
@@ -310,7 +316,10 @@ const KrutiConverter: React.FC<{ id: string; initialDirection: KrutiDirection }>
   );
 };
 
-const renderSection = (s: Section, key: number) => {
+const renderSection = (input: Section, key: number, library?: React.ReactNode, bankRows?: PassageDetails[]) => {
+  const s: Section = input.type==='table' && /^(?:hpara|para)-lengths$/.test(input.id) && bankRows
+    ? {...input,rows:bankRows.map(p=>({cells:[p.title||'Passage',String(p.content?.length||0),...(input.firstColumnLang==='hi'?[20,25,30]:[25,30,35,40]).map(speed=>`${Math.round((p.content?.length||0)/5/speed*10)/10} min`)]}))}
+    : input;
   if (s.type === 'note') {
     return (
       <div className="tt-info-note" key={key}>
@@ -392,7 +401,7 @@ const renderSection = (s: Section, key: number) => {
     return (
       <section className="tt-section" aria-labelledby={s.id} key={key}>
         {head}
-        <PassageLibrary items={s.items} lang={s.lang} practiceLabel={s.practiceLabel} />
+        {library}
       </section>
     );
   }
@@ -406,12 +415,23 @@ const renderSection = (s: Section, key: number) => {
 
 const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
   const page = (keywordPages as KeywordPage[]).find((p) => p.slug === slug) as KeywordPage;
+  const [bank, setBank] = useState<{rows: PassageDetails[]; language:'english'|'hindi'; locked:boolean}>({rows:[],language:'english',locked:false});
+  const [request, setRequest] = useState({hash:'',id:0});
+  const receivePassages = useCallback((rows:PassageDetails[],language:'english'|'hindi',locked:boolean)=>setBank({rows,language,locked}),[]);
+  const selectParagraph = (hash:string) => {
+    if(bank.locked)return;
+    setRequest(previous=>({hash,id:previous.id+1}));
+    // The page's CSS zoom/overflow ancestor can consume scrollIntoView without
+    // moving the document. The workspace is the first page section.
+    requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'smooth'}));
+  };
+  const library = <PassageLibrary items={bank.rows} lang={bank.language==='hindi'?'hi':'en'} locked={bank.locked} onSelect={selectParagraph}/>;
   const url = `https://typinghub.in/${page.slug}`;
   const config = useMemo(() => {
     if (!page.engine) return null;
     const { fixedDuration, ...rest } = page.engine;
-    return rest;
-  }, [page]);
+    return normalPracticeConfig(slug, rest);
+  }, [page,slug]);
   const structuredData = [
     {
       '@context': 'https://schema.org',
@@ -462,7 +482,9 @@ const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
         ))}
       </Helmet>
 
-      {config && <TypingEngine config={config} hideDurationSelector={!!page.engine?.fixedDuration} />}
+      {config && <TypingEngine key={slug} config={config} hideDurationSelector={!!page.engine?.fixedDuration}
+        onPassagesChange={normalPracticeBySlug[slug]?.paragraphLibrary ? receivePassages : undefined}
+        requestedPassageHash={request.hash} requestedPassageRequestId={request.id}/>}
 
       <div className="typing-test-info-section">
         <div className="tt-inner">
@@ -471,8 +493,8 @@ const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
           </section>
 
           {page.sections.map((s, i) => (i === 1
-            ? <React.Fragment key="ad-1"><AdSlot kind="display" />{renderSection(s, i)}</React.Fragment>
-            : renderSection(s, i)))}
+            ? <React.Fragment key="ad-1"><AdSlot kind="display" />{renderSection(s, i,library,bank.rows)}</React.Fragment>
+            : renderSection(s, i,library,bank.rows)))}
 
           {page.faqs.length > 0 && <AdSlot kind="display" />}
           {page.faqs.length > 0 && (
@@ -506,4 +528,5 @@ const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
   );
 };
 
-export default KeywordTestPage;
+const IsolatedKeywordTestPage: React.FC<{slug:string}> = ({slug}) => <KeywordTestPage key={slug} slug={slug}/>;
+export default IsolatedKeywordTestPage;

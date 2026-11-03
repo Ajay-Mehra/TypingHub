@@ -4,6 +4,10 @@ const cache = require('../utils/cache');
 const { publicError } = require('../utils/safeError');
 const { decoratePassage } = require('../utils/passageMetadata');
 const { passageSourceFields } = require('../utils/passageSource');
+const { isGeneralCategory, isReservedPassage:isGeneralPassage, loadGeneralPractice } = require('../utils/generalPractice');
+const {isReservedPassage:isCertificatePassage,CATEGORY:CERTIFICATE_BANK_CATEGORY} = require('../utils/certificateBank');
+const {isReservedPassage:isNormalPassage,normalPracticeByCategory,loadBank,normalPracticeProfiles}=require('../utils/normalPractice');
+const isReservedPassage = p => isGeneralPassage(p) || isCertificatePassage(p) || isNormalPassage(p);
 
 // Validation helper functions
 const validateTitle = (title) => {
@@ -93,7 +97,6 @@ const getValidCategories = () => [
   'Junior Court Assistant', 'junior-court-assistant', 'Junior Court Assistant DEST',
   'Superintendent', 'superintendent', 'Superintendent Typing Test',
   'Certificate Test', 'certificate-test', 'Typing Certificate Test',
-  'Create Test', 'create-test', 'Custom / Create Test',
   'Typing Test', 'typing-test', 'General Typing Test',
   'Number Typing Test', 'number-typing-test',
   'UP Police', 'up-police', 'UP Police Typing Test', 'UP Police ASI / Clerk', 'UP Police Computer Operator',
@@ -402,6 +405,7 @@ const getPassageById = async (req, res) => {
 const createPassage = async (req, res) => {
   try {
     const { title, content, testTypes } = req.body;
+    if(Array.isArray(testTypes)&&testTypes.some(c=>normalPracticeByCategory[c]))return res.status(409).json({message:'Use the reviewed normal-practice revision for this bank.'});
     let sourceFields;
     try { sourceFields = passageSourceFields(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
 
@@ -461,6 +465,7 @@ const updatePassage = async (req, res) => {
   try {
     const { id } = req.params;
     const { title, content, testTypes } = req.body;
+    if(Array.isArray(testTypes)&&testTypes.some(c=>normalPracticeByCategory[c]))return res.status(409).json({message:'Use the reviewed normal-practice revision for this bank.'});
 
     if (!id || typeof id !== 'string') {
       return res.status(400).json({ message: 'Valid passage ID is required' });
@@ -483,6 +488,7 @@ const updatePassage = async (req, res) => {
     if (!passage) {
       return res.status(404).json({ message: 'Passage not found' });
     }
+    if (isReservedPassage(passage)) return res.status(409).json({ message: 'Use the matching bank revision to change this protected passage safely.' });
 
     const existingPassage = await Passage.findOne({
       title: { $regex: new RegExp(`^${escapeRegex(sanitizedTitle)}$`, 'i') },
@@ -525,6 +531,7 @@ const deletePassage = async (req, res) => {
     if (!passage) {
       return res.status(404).json({ message: 'Passage not found' });
     }
+    if (isReservedPassage(passage)) return res.status(409).json({ message: 'Retire this passage through its reviewed bank revision first.' });
     await passage.deleteOne();
     cache.invalidatePattern(/^passages:/);
     res.status(200).json({ message: 'Passage deleted successfully' });
@@ -542,6 +549,16 @@ const getPassagesByTestType = async (req, res) => {
       return res.status(400).json({ message: 'Valid test type is required' });
     }
     const sanitizedTestType = sanitizeInput(testType);
+    if(['create-test','Create Test','Custom / Create Test'].includes(sanitizedTestType))return res.status(410).json({message:'Custom typing uses the candidate’s own text, not an assignable passage bank.'});
+    if(normalPracticeByCategory[sanitizedTestType]){
+      const bank=await loadBank(normalPracticeByCategory[sanitizedTestType]);
+      res.set('Cache-Control','public, max-age=60, must-revalidate');return res.status(200).json(bank.passages);
+    }
+    if (isGeneralCategory(sanitizedTestType)) {
+      const bank = await loadGeneralPractice();
+      res.set('Cache-Control', 'public, max-age=60, must-revalidate');
+      return res.status(200).json(bank.passages);
+    }
 
     // Course passages are the paid product. gateCoursePassages runs first and
     // records the course it let this request open; anything else is served as
@@ -568,6 +585,7 @@ const getPassagesByTestType = async (req, res) => {
     // A free category never returns a course passage, however the request was
     // spelled: MongoDB's case-insensitive regex can match a course category
     // that the checks above read as free.
+    passages = passages.filter(p => !isReservedPassage(p));
     if (!courseId) {
       const memo = new Map();
       passages = passages.filter((p) => !isCoursePassage(p, memo));
@@ -607,6 +625,7 @@ const assignPassage = async (req, res) => {
     if (!passage) {
       return res.status(404).json({ message: 'Passage not found' });
     }
+    if (isReservedPassage(passage)) return res.status(409).json({ message: 'Published practice-bank passages cannot be shared with another test or course.' });
 
     const newCategories = sanitizedCategories.filter(cat => !passage.testTypes.includes(cat));
     if (newCategories.length > 0) {
@@ -647,6 +666,8 @@ const unassignPassage = async (req, res) => {
     if (!passage) {
       return res.status(404).json({ message: 'Passage not found' });
     }
+
+    if (isReservedPassage(passage)) return res.status(409).json({ message: 'Retire protected bank passages through their reviewed revision.' });
 
     const originalLength = passage.testTypes.length;
     passage.testTypes = passage.testTypes.filter(cat => !sanitizedCategories.includes(cat));
@@ -692,6 +713,12 @@ const bulkImportPassages = async (req, res) => {
         message: 'Cannot import more than 1000 passages at once.'
       });
     }
+
+    const protectedCategories = new Set(['General Daily Practice', CERTIFICATE_BANK_CATEGORY, ...normalPracticeProfiles.map(p=>p.category)]);
+    const requested = [...(Array.isArray(defaultCategories) ? defaultCategories : []), ...passages.flatMap(p=>[
+      ...(Array.isArray(p?.testTypes)?p.testTypes:[]), ...(Array.isArray(p?.categories)?p.categories:[]), p?.testType,
+    ])];
+    if (requested.some(c=>typeof c==='string' && protectedCategories.has(sanitizeInput(c)))) return res.status(409).json({success:false,message:'Use the matching reviewed bank revision; regular import cannot assign protected bank categories.'});
 
     const results = {
       success: 0,
@@ -831,6 +858,8 @@ const bulkDeletePassages = async (req, res) => {
       return res.status(400).json({ message: 'No valid passage IDs supplied' });
     }
 
+    const reserved = await Passage.find({ _id: { $in: ids }, testTypes: {$in:['General Daily Practice',CERTIFICATE_BANK_CATEGORY,...normalPracticeProfiles.map(p=>p.category)]} }).select('_id').lean();
+    if (reserved.length) return res.status(409).json({ message: 'The selection includes protected practice-bank passages. Retire them through their matching revision first.' });
     const result = await Passage.deleteMany({ _id: { $in: ids } });
     cache.invalidatePattern(/^passages:/);
     res.status(200).json({
@@ -868,6 +897,8 @@ const bulkUnassignPassages = async (req, res) => {
     if (invalid.length) {
       return res.status(400).json({ message: 'Invalid categories', invalid });
     }
+    const selected = await Passage.find({ _id: { $in: ids } }).select('testTypes').lean();
+    if (selected.some(isReservedPassage)) return res.status(409).json({ message: 'The selection includes protected bank passages; use their reviewed revision.' });
     const result = await Passage.updateMany({ _id: { $in: ids } }, { $pull: { testTypes: { $in: cats } } });
     cache.invalidatePattern(/^passages:/);
     res.status(200).json({ message: `${result.modifiedCount} passage(s) updated`, updated: result.modifiedCount });
@@ -906,7 +937,8 @@ const bulkRenamePassages = async (req, res) => {
     }
 
     const ids = items.map(item => item.id);
-    const found = await Passage.find({ _id: { $in: ids } }).select('_id title').lean();
+    const found = await Passage.find({ _id: { $in: ids } }).select('_id title testTypes').lean();
+    if (found.some(isReservedPassage)) return res.status(409).json({ message: 'Rename protected bank passages through their matching reviewed revision.' });
     if (found.length !== items.length) {
       const known = new Set(found.map(p => String(p._id)));
       return res.status(404).json({ message: 'Passages not found', missing: ids.filter(id => !known.has(id)) });
@@ -946,6 +978,7 @@ const bulkRenamePassages = async (req, res) => {
 };
 
 module.exports = {
+  isCoursePassage,
   coursePassageCourseId,
   passageFilterForCategory,
   sanitizeInput,

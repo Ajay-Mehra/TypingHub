@@ -2,6 +2,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DIFFICULTY_LABELS, SOURCE_LABELS, PassageDetails, passageFreshness, passageOptionLabel, passageChoiceOrder } from '../../utils/passagePresentation';
 import './PassageLibrary.css';
+import PassageAttribution from './PassageAttribution';
 
 interface Props {
   passages: PassageDetails[];
@@ -9,6 +10,7 @@ interface Props {
   disabled: boolean;
   onChange: (index: number) => void;
   children?: React.ReactNode;
+  dailyPractice?: { scope: 'today' | 'all'; day: string; total: number; onScopeChange: (scope: 'today' | 'all') => void };
 }
 
 const passageTitle = (passage: PassageDetails, index: number) => `${index + 1}. ${(passage.title || 'Passage').replace(/^\d+\.\s*/, '')}`;
@@ -20,7 +22,7 @@ const PassageTags: React.FC<{ passage?: PassageDetails; now: number }> = ({ pass
   </span>;
 };
 
-const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, onChange, children }) => {
+const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, onChange, children, dailyPractice }) => {
   const [open, setOpen] = useState(false);
   const dialogId = useId();
   const dialogRef = useRef<HTMLElement>(null);
@@ -70,7 +72,7 @@ const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, on
 
   return <>
     <div className="selector-group selector-group--shrink th-passage-picker">
-      <span className="selector-label">Passage</span>
+      <span className="selector-label">{dailyPractice ? 'Daily practice' : 'Passage'}</span>
       <button type="button" ref={triggerRef} className="th-passage-picker-button" disabled={disabled}
         aria-label="Open passage library" aria-haspopup="dialog" aria-expanded={open && !disabled} aria-controls={open ? dialogId : undefined}
         title={selected ? passageOptionLabel(selected, selectedIndex, now) : 'Choose a passage'} onClick={() => setOpen(true)}>
@@ -87,6 +89,13 @@ const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, on
         </div>
         <div className="th-passage-library-body">
           {children}
+          {dailyPractice && <div className="th-practice-scope">
+            <div role="group" aria-label="Practice passage collection">
+              <button type="button" aria-pressed={dailyPractice.scope === 'today'} disabled={disabled} onClick={() => { setDifficulty(''); setFreshness(''); setQuery(''); setSourceType(''); dailyPractice.onScopeChange('today'); }}>Today’s practice</button>
+              <button type="button" aria-pressed={dailyPractice.scope === 'all'} disabled={disabled} onClick={() => { setDifficulty(''); setFreshness(''); setQuery(''); setSourceType(''); dailyPractice.onScopeChange('all'); }}>All passages ({dailyPractice.total})</button>
+            </div>
+            <p>Daily Practice — refreshed every day · {dailyPractice.day} (India time). One Easy, Medium and Hard passage per language; selections rotate through the bank.</p>
+          </div>}
         <div className="th-passage-filters">
           <label>Difficulty<select value={difficulty} onChange={e => setDifficulty(e.target.value)} disabled={disabled}>
             <option value="">All levels</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
@@ -113,7 +122,8 @@ const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, on
         {selected?.content && <p className="th-passage-library-note">Selected passage: {selected.content.length.toLocaleString('en-IN')} characters including spaces. This reference length is different from the number of physical keys you press while correcting mistakes.</p>}
         {selected?.practiceSource === 'original-practice' && <p className="th-passage-library-note">Original practice passage, prepared for training. It is not an authenticated previous-year examination paper.</p>}
         {selected?.practiceSource === 'original-fictional' && <p className="th-passage-library-note">Original practice scenario: its case numbers, parties and facts are fictional. It is not a past examination paper or a reported judgment.</p>}
-        {selected?.source && <p className="th-passage-library-note">
+        <PassageAttribution passage={selected}/>
+        {selected?.source && selected.practiceSource!=='licensed-excerpt' && <p className="th-passage-library-note">
           <a href={selected.source.url} target="_blank" rel="noopener noreferrer">Official source · PDF page {selected.source.pages}</a>
           {` · ${selected.source.title}${selected.source.exam ? ` · ${selected.source.exam}` : ''}${selected.source.testDate ? ` · ${selected.source.testDate}` : ''}. ${selected.source.note || ''}`}
         </p>}

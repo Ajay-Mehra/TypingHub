@@ -1,19 +1,14 @@
-// Hindi typing paragraph keyword page: the ten free Devanagari practice
-// passages in full, their length at each Hindi speed, and the exams whose
-// Hindi papers they prepare for. Passages are the site's own "Hindi Typing
-// Test" category (passages/hindi-free.json, from backend/data/
-// hindiTypingPassages.js); exam rules come from src/pages/HindiTypingTest.tsx
-// and src/data/examUniqueCopy.js.
-const passages = require('./passages/hindi-free.json');
+// Text and duration rows come from this route's current bank at runtime.
+const passages = [];
 
 module.exports = {
   slug: 'hindi-typing-paragraph',
   title: 'Hindi Typing Paragraph – हिंदी टाइपिंग पैराग्राफ | TypingHub',
-  description: 'Ten Hindi typing paragraphs of 240 to 270 words in Unicode. Read or print them, then type each on Remington GAIL, Kruti Dev or Inscript in a timed test.',
+  description: 'Hindi typing paragraphs in Unicode with measured character lengths, source credits and exact paragraph selection. Practise with your chosen Hindi keyboard layout.',
   h1: 'Hindi Typing Paragraph – हिंदी टाइपिंग पैराग्राफ',
-  sub: 'दस निःशुल्क हिंदी अभ्यास अनुच्छेद, पूरे पाठ के साथ। Each is the length of a 10-minute run at 25 WPM, in the plain official Hindi that SSC, railway and court passages use. The test above opens in Hindi.',
-  badge: '10 Passages',
-  snippet: 'Ten Hindi Typing Passages',
+  sub: 'हिंदी अभ्यास अनुच्छेद चुनकर वही पाठ ऊपर टेस्ट में टाइप करें। Each paragraph shows its reference length, estimated practice time and source credits. The test opens in Hindi.',
+  badge: 'Reading practice',
+  snippet: 'Hindi Typing Passages',
   engine: {
     testName: 'Hindi Typing Paragraph Practice',
     timeLimit: 600,
@@ -29,21 +24,17 @@ module.exports = {
       id: 'hpara-lengths',
       icon: 'chart',
       title: 'How Long Each Paragraph Takes',
-      sub: 'Minutes to finish = words ÷ WPM. Hindi targets are lower than English because matras and the halant are extra characters; at 25 WPM a 260-word passage is a complete 10-minute run.',
-      badge: 'Words ÷ WPM',
-      headers: ['Paragraph', 'Words', 'At 20 WPM', 'At 25 WPM', 'At 30 WPM'],
+      sub: 'Estimated minutes = Unicode characters including spaces ÷ 5 ÷ WPM, as in this engine. Hindi matras and conjuncts affect this reference count; it is not a count of physical keyboard presses.',
+      badge: 'Characters ÷ 5 ÷ WPM',
+      headers: ['Paragraph', 'Characters', 'At 20 WPM', 'At 25 WPM', 'At 30 WPM'],
       firstColumnLang: 'hi',
-      rows: passages.map((p) => {
-        const w = p.content.trim().split(/\s+/).length;
-        const at = (s) => `${Math.round((w / s) * 10) / 10} min`;
-        return { cells: [p.title, String(w), at(20), at(25), at(30)] };
-      }),
+      rows: [],
     },
     {
       type: 'passages',
       id: 'hpara-list',
       icon: 'pen',
-      title: 'Ten Hindi Typing Passages',
+      title: 'Hindi Typing Passages',
       sub: 'Unicode text, so it reads in any browser without a font. Type them in the test above on Remington GAIL (the Kruti Dev keys), Kruti Dev 010 or Inscript with your keyboard left on English.',
       badge: 'Unicode',
       lang: 'hi',
@@ -55,7 +46,7 @@ module.exports = {
       id: 'hpara-exams',
       icon: 'table',
       title: 'Hindi Papers These Paragraphs Prepare For',
-      sub: 'From the notices read for this site. Each exam page has three Hindi passages of its own on top of these ten.',
+      sub: 'Use the separate exam page and your current recruitment notice for the relevant language, duration and assessment rules.',
       badge: '8 Exams',
       headers: ['Exam', 'Hindi target', 'Layout the notice names', 'Time'],
       rows: [
@@ -74,7 +65,7 @@ module.exports = {
       id: 'hpara-pattern',
       icon: 'language',
       title: 'What Makes a Hindi Exam Passage',
-      sub: 'The ten paragraphs follow the register of official Hindi so that nothing in the hall reads unfamiliar.',
+      sub: 'Practise natural Hindi vocabulary, matras and conjuncts at the computed training levels. These general reading texts do not reproduce an examination paper.',
       badge: 'Pattern',
       cards: [
         {
@@ -82,7 +73,7 @@ module.exports = {
           icon: 'pen',
           pill: 'Register',
           title: 'Official, not literary',
-          text: 'Passages read like a government circular or a newspaper editorial: schemes, institutions, civic duties. Few Sanskritised rare words, no dialect, no poetry.',
+          text: 'The reading bank covers varied subjects. Computed levels reflect vocabulary, punctuation, matras and conjuncts; these are general practice texts with source credits.',
         },
         {
           color: 'green',
@@ -103,7 +94,7 @@ module.exports = {
           icon: 'font',
           pill: 'Unicode',
           title: 'Mangal and Kruti Dev show the same text',
-          text: 'These paragraphs are Unicode, which a Mangal console records. A Kruti Dev exam displays the same words in a legacy font; the keys you press on the Kruti Dev layout here are the same ones.',
+          text: 'The text stays Unicode when you change the keyboard mapping. Remington GAIL, Kruti Dev and Inscript have their own mappings; no proprietary font file is downloaded.',
         },
       ],
     },
@@ -122,9 +113,9 @@ module.exports = {
         'First run on the layout your exam names, Backspace on, 10 minutes. Note the net WPM and the mistake list.',
         'Drill the conjuncts you missed: type each word ten times before the next run.',
         'Second run with Backspace off if your exam is RRB NTPC or CAPF, where correction is locked.',
-        'Print a paragraph and type from paper once a week; most Hindi papers hand you the passage printed.',
-        'Rotate the ten passages daily so memory does not inflate the score.',
-        'Once all ten sit above target, move to your exam page, which adds that exam\'s own three Hindi passages and judges by its rule.',
+        'For paper-based practice, print a paragraph with its source credits and type from the sheet.',
+        'Rotate the passages so memory does not inflate your practice score.',
+        'Once your practice results meet your target, move to the separate exam page and practise its own passages and evaluation settings.',
       ],
     },
   ],
@@ -132,7 +123,7 @@ module.exports = {
     {
       topic: 'Free',
       q: 'Are these Hindi typing paragraphs free?',
-      a: 'Yes. They are the ten free Hindi passages of this site, shown in full here and loaded in the test above. No sign-in is needed to read, print or type them.',
+      a: 'Yes. The current Hindi reading bank is shown below and uses the same texts as this page\'s engine. No sign-in is needed to read or practise. Keep the source credits when reusing licensed excerpts.',
     },
     {
       topic: 'Font',
@@ -142,12 +133,12 @@ module.exports = {
     {
       topic: 'Length',
       q: 'How many words should a Hindi typing paragraph have?',
-      a: 'More than the candidate can finish at the target speed. At 25 WPM over 10 minutes that is 250 words, which is why these run 240 to 270 words. RRB NTPC states at least 250 words; MP High Court about 350.',
+      a: 'Use the displayed reference-character count divided by five and by your target WPM. For example, 1,250 Unicode characters take ten minutes at 25 gross WPM without corrections; actual physical key presses can differ.',
     },
     {
       topic: 'Exam',
       q: 'Are these the SSC or RRB Hindi passages?',
-      a: 'No. Boards do not publish their passages and this site does not claim exam papers. The paragraphs follow the same official register, length and conjunct density.',
+      a: 'These are general reading-practice excerpts with source credits, not authenticated SSC, RRB or other previous-year typing papers.',
     },
     {
       topic: 'Layout',
@@ -157,7 +148,7 @@ module.exports = {
     {
       topic: 'PDF',
       q: 'Can I get the Hindi paragraphs as a PDF?',
-      a: 'Use Print in your browser and choose Save as PDF. The Devanagari prints as it displays, with each passage titled, which is enough for paper practice.',
+      a: 'Open source credits before printing, or download the reading text with credits. Retain the attribution and licence when printing or redistributing licensed excerpts.',
     },
   ],
   related: [
@@ -166,7 +157,7 @@ module.exports = {
     { path: '/kruti-dev-typing-test', title: 'Kruti Dev Typing Test', text: 'Kruti Dev 010 keys with the chart.' },
     { path: '/mangal-typing-test', title: 'Mangal Typing Test', text: 'Inscript keys for Mangal exams.' },
     { path: '/remington-gail-typing-test', title: 'Remington GAIL Typing Test', text: 'The typewriter layout CPCT and courts name.' },
-    { path: '/typing-test-paragraph', title: 'English Typing Paragraphs', text: 'Six English passages in full.' },
+    { path: '/typing-test-paragraph', title: 'English Typing Paragraphs', text: 'A separate English reading bank.' },
     { path: '/rrb-ntpc-test', title: 'RRB NTPC Typing Test', text: '30 WPM English, 25 Hindi, no Backspace.' },
     { path: '/ssc-chsl-test', title: 'SSC CHSL Typing Test', text: '35 WPM English, 30 WPM Hindi.' },
     { path: '/kruti-dev-to-unicode-converter', title: 'Kruti Dev to Unicode Converter', text: 'Turn Kruti Dev text into Unicode Hindi.' },

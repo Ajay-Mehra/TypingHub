@@ -44,7 +44,7 @@ async function runTests() {
   let passed = 0;
   let failed = 0;
 
-  for (const run of [runPassageMetadataTests, runCoursePassageRevisionTests]) {
+  for (const run of [runPassageMetadataTests, runCoursePassageRevisionTests, require('./general_practice.test').runGeneralPracticeTests, require('./certificate_assessment_v2.test').runCertificateAssessmentV2Tests, require('./normal_practice.test').runNormalPracticeTests]) {
     try { await run(); passed++; }
     catch (error) { failed++; console.error(error); }
   }

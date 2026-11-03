@@ -34,7 +34,8 @@ const passageSchema = new mongoose.Schema({
   contentCreatedAt: Date,
   contentUpdatedAt: Date,
   practiceSource: { type: String, enum: PRACTICE_SOURCES },
-  source: { url: String, title: String, pages: String, exam: String, testDate: String, note: String },
+  source: { url: String, title: String, pages: String, exam: String, testDate: String, note: String, license:String,
+    attributions:[{_id:false,url:String,title:String,attribution:String,revision:String}] },
 }, {
   timestamps: true,
 });

@@ -21,6 +21,7 @@ import TypingEngine from '../components/common/TypingEngine';
 import SectionHead from '../components/common/SectionHead';
 import FaqList from '../components/common/FaqList';
 import { isDevanagariText } from '../typing/hindiKeymaps';
+import { customTestPayload } from '../utils/customTestPayload';
 import '../styles/th-system.css';
 import './CreateTest.css';
 
@@ -73,31 +74,15 @@ const CustomTypingTest: React.FC = () => {
 
   const customData = useMemo<CustomTestPayload>(() => {
     // 1. Try React Router location state
-    if (location.state && typeof location.state === 'object') {
-      const s = location.state as Partial<CustomTestPayload>;
-      if (s.passage) {
-        return {
-          passage: s.passage,
-          duration: s.duration || 300,
-          isHindi: s.isHindi || isDevanagariText(s.passage),
-          hindiKeyboard: s.hindiKeyboard || 'remington',
-        };
-      }
-    }
+    const state=customTestPayload(location.state);
+    if(state)return state;
 
     // 2. Fallback to sessionStorage
     try {
       const saved = sessionStorage.getItem('th_custom_test');
       if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && parsed.passage) {
-          return {
-            passage: parsed.passage,
-            duration: parsed.duration || 300,
-            isHindi: parsed.isHindi || isDevanagariText(parsed.passage),
-            hindiKeyboard: parsed.hindiKeyboard || 'remington',
-          };
-        }
+        const parsed = customTestPayload(JSON.parse(saved));
+        if(parsed)return parsed;
       }
     } catch {
       /* ignore */

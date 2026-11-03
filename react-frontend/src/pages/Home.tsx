@@ -296,11 +296,11 @@ const HERO_SLIDES: HeroSlideData[] = [
     eyebrowText: 'TypingHub Certificate Test',
     titleLead: 'Free Typing Certificate with ',
     titleHighlight: 'QR Verification',
-    lead: 'Pass three 10-minute stages (20 net WPM, 75% accuracy, 150+ words each) to get a free PDF certificate checkable by QR code.',
+    lead: 'Pass three 10-minute stages (30 net WPM, 95% character accuracy, 150+ words each) to get a free PDF certificate checkable by QR code.',
     hindi: 'निःशुल्क टाइपिंग प्रमाणपत्र, क्यूआर सत्यापन सहित',
     facts: [
       { label: '3 × 10-Minute Stages', icon: faStopwatch },
-      { label: '20 WPM · 75% · 150 Words', icon: faKeyboard },
+      { label: '30 WPM · 95% · 150 Words', icon: faKeyboard },
       { label: 'QR Verification', icon: faQrcode }
     ],
     freeLabel: 'Free PDF',
@@ -1673,7 +1673,7 @@ const Home: React.FC = () => {
               <span className="cert-stage-pill pill-green">Stage 2 · Benchmarks</span>
             </div>
             <h3 className="cert-step-title">Qualification Criteria</h3>
-            <p className="cert-step-desc">Achieve a minimum speed of <strong>20 WPM</strong>, <strong>75% accuracy</strong> and <strong>150 typed words</strong> per session.</p>
+            <p className="cert-step-desc">Achieve a minimum speed of <strong>30 net WPM</strong>, <strong>95% character accuracy</strong> and <strong>150 typed words</strong> per session.</p>
           </div>
 
           <div className="th-card cert-step-card-clean">

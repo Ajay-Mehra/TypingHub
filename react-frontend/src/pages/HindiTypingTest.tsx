@@ -19,10 +19,11 @@ import FaqList from '../components/common/FaqList';
 import '../styles/th-system.css';
 import './TypingTest.css';
 import AdSlot from '../components/common/AdSlot';
+import { normalPracticeConfig } from '../utils/normalPracticeConfig';
 
 // Same engine as /typing-test, opened in Hindi. English passages stay one
 // Language switch away, as in the exams that offer both.
-const config = {
+const config = normalPracticeConfig('hindi-typing-test', {
   testName: 'Hindi Typing Test',
   timeLimit: 600,
   passageCategory: 'Typing Test',
@@ -32,7 +33,7 @@ const config = {
     minWpm: 30,
     minAccuracy: 85,
   },
-};
+});
 
 // Hindi rules by exam, from the notices checked on 10 Oct 2026. "Claim" rows
 // rest on published coverage, not an official instruction sheet.
@@ -154,7 +155,7 @@ const HindiTypingTest = () => (
       ))}
     </Helmet>
 
-    <TypingEngine config={config} />
+    <TypingEngine key="hindi-typing-test" config={config} />
 
     <div className="typing-test-info-section">
       <div className="tt-inner">

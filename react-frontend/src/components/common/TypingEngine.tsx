@@ -29,6 +29,8 @@ import TypingReportModal from './TypingReportModal';
 import { accuracyBucket, currentPagePath, trackEvent, wpmBucket } from '../../utils/analytics';
 import AdSlot from './AdSlot';
 import PassageLibrary from './PassageLibrary';
+import PassageAttribution from './PassageAttribution';
+import {PassageDetails} from '../../utils/passagePresentation';
 import { passageOptionLabel } from '../../utils/passagePresentation';
 import './TypingEngine.css';
 
@@ -54,6 +56,11 @@ export interface TypingEngineConfig {
   testName: string;
   timeLimit: number;
   passageCategory: string;
+  dailyPractice?: boolean;
+  normalPractice?: string;
+  practiceLanguages?: ('english'|'hindi')[];
+  startDisabled?: boolean;
+  beforeStart?: () => Promise<boolean>;
   qualificationCriteria: {
     minWpm: number;
     minAccuracy: number;
@@ -100,6 +107,9 @@ export interface TypingEngineProps {
   /** Hides the ad banner below the test (courses, competition). */
   hideBelowTestAd?: boolean;
   onRunningChange?: (running: boolean) => void;
+  onPassagesChange?: (rows:PassageDetails[],language:'english'|'hindi',running:boolean)=>void;
+  requestedPassageHash?: string;
+  requestedPassageRequestId?: number;
 }
 
 interface TypingEngineCoreProps extends TypingEngineProps {
@@ -121,6 +131,9 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
   onTestComplete,
   hideBelowTestAd,
   onRunningChange,
+  onPassagesChange,
+  requestedPassageHash,
+  requestedPassageRequestId = 0,
   practiceTargetControl,
 }) => {
   const [showReportModal, setShowReportModal] = useState(false);
@@ -140,10 +153,12 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
 
   const {
     passages,
+    dailyPractice,
     passageAccess,
     reloadPassages,
     selectedPassageIndex,
     isRunning,
+    isStarting,
     isPaused,
     isSubmitted,
     timeLeft,
@@ -187,6 +202,18 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
   useEffect(() => { onRunningChange?.(isRunning); }, [isRunning, onRunningChange]);
   const passageChangeRef = useRef(handlePassageChange);
   passageChangeRef.current = handlePassageChange;
+  useEffect(()=>{onPassagesChange?.(passages,language,isRunning || isStarting || isSubmitted);},[passages,language,isRunning,isStarting,isSubmitted,onPassagesChange]);
+  const consumedPassageRequest = useRef<string | undefined>(undefined);
+  useEffect(()=>{
+    if(!requestedPassageHash) { consumedPassageRequest.current = undefined; return; }
+    const request = `${requestedPassageRequestId}:${requestedPassageHash}`;
+    if(consumedPassageRequest.current===request||isRunning||isStarting||isSubmitted)return;
+    const index=passages.findIndex(p=>p.contentHash===requestedPassageHash);
+    if(index>=0) {
+      consumedPassageRequest.current=request;
+      if(index!==selectedPassageIndex)passageChangeRef.current(index);
+    }
+  },[requestedPassageHash,requestedPassageRequestId,passages,isRunning,isStarting,isSubmitted,selectedPassageIndex]);
   const selectPassage = useCallback(
     (selection: React.ChangeEvent<HTMLSelectElement> | number) => {
       if (typeof selection !== 'number' && selection.target.value === '__unlock_course__') {
@@ -408,7 +435,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
                 {ICON_SETTINGS} Settings{hindiEnabled && <span className="test-mobile-language"> · {isHindi ? 'हिंदी' : 'English'}</span>}
               </button>
               <div className="test-header-left">
-                {hindiEnabled && (
+                {hindiEnabled && config.practiceLanguages?.length!==1 && (
                   <div id={`${mobileSettingsId}-language`} className="selector-group selector-group--mobile-setting">
                     <label htmlFor="typing-language" className="selector-label">
                       {ICON_LANGUAGE} Language
@@ -444,8 +471,8 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
                   </div>
                 )}
 
-                {!hidePassageSelector && ((config.showPassageLibrary || practiceTargetControl) && passageAccess === 'ok' ? (
-                  <PassageLibrary passages={passages} selectedIndex={selectedPassageIndex} disabled={isRunning} onChange={selectPassage}>
+                {!hidePassageSelector && ((config.showPassageLibrary || practiceTargetControl || dailyPractice) && passageAccess === 'ok' ? (
+                  <PassageLibrary passages={passages} selectedIndex={selectedPassageIndex} disabled={isRunning || isStarting || (!!config.normalPractice && isSubmitted)} onChange={selectPassage} dailyPractice={dailyPractice}>
                     {practiceTargetControl}
                   </PassageLibrary>
                 ) : (
@@ -571,7 +598,12 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
             >
               {passageAccess !== 'ok' && (
                 <div className="passage-access-note" role="status">
-                  {passageAccess === 'signin' ? (
+                  {passageAccess === 'unavailable' ? (
+                    <>
+                      <p>Practice passages are temporarily unavailable. Please try again.</p>
+                      <button type="button" className="btn btn-primary" onClick={() => reloadPassages()}>Retry passages</button>
+                    </>
+                  ) : passageAccess === 'signin' ? (
                     <>
                       <p>These passages are part of a paid course. Sign in with the account you bought it on to open them.</p>
                       <button type="button" className="btn btn-primary" onClick={() => setShowSignIn(true)}>
@@ -641,9 +673,9 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
               <button
                 className="btn btn-primary"
                 onClick={startTest}
-                disabled={isRunning}
+                disabled={isRunning || isStarting || config.startDisabled}
               >
-                {ICON_PLAY} Start
+                {ICON_PLAY} {isStarting ? 'Starting…' : 'Start'}
               </button>
 
               {isRunning && !isPaused && !hidePauseRestart && (
@@ -755,6 +787,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
           </div>
         </div>
 
+        <PassageAttribution passage={passages[selectedPassageIndex]}/>
         {!hideBelowTestAd && <AdSlot kind="below-test" />}
       </div>
 

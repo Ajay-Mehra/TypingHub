@@ -327,6 +327,14 @@ async function main() {
   app.use(frontendRedirects);
   app.use(createFrontendAssets(buildDir));
   app.use(agentReadinessMiddleware);
+  // This routing fixture has no DB. Bank integrity and live HTML replacement
+  // are exercised by separate isolated Mongo publication tests.
+  const Passage = require('../models/Passage');
+  const GeneralPublication = require('../models/GeneralPracticePublication');
+  const NormalPublication = require('../models/NormalPracticePublication');
+  const bankReads = { find: Passage.find, general: GeneralPublication.findById, normal: NormalPublication.findById };
+  Passage.find = () => ({ sort(){return this;}, lean: async () => [] });
+  GeneralPublication.findById = NormalPublication.findById = () => ({ lean: async () => null });
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
@@ -509,6 +517,9 @@ async function main() {
   } finally {
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
+    Passage.find = bankReads.find;
+    GeneralPublication.findById = bankReads.general;
+    NormalPublication.findById = bankReads.normal;
   }
 }
 

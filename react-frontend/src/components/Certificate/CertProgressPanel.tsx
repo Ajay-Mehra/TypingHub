@@ -12,12 +12,14 @@ interface CertProgressPanelProps {
   current: number;
   /** One line under the progress bar */
   note: string;
+  minWpm?: number;
+  minAccuracy?: number;
 }
 
-const PASS_MARK = [
+const passMarks = (minWpm: number, minAccuracy: number) => [
   { icon: faClock, value: '10 min', label: 'Each session' },
-  { icon: faGaugeHigh, value: '20+ WPM', label: 'Net speed' },
-  { icon: faBullseye, value: '75%', label: 'Accuracy' },
+  { icon: faGaugeHigh, value: `${minWpm}+ WPM`, label: 'Net speed' },
+  { icon: faBullseye, value: `${minAccuracy}%`, label: 'Character accuracy' },
   { icon: faFileLines, value: '150', label: 'Words typed' },
 ];
 
@@ -25,7 +27,7 @@ const PASS_MARK = [
  * Three-step certificate progress beside the pass mark, shared by the
  * certificate test and the certificate page so both heroes read the same way.
  */
-const CertProgressPanel: React.FC<CertProgressPanelProps> = ({ label, done, current, note }) => {
+const CertProgressPanel: React.FC<CertProgressPanelProps> = ({ label, done, current, note, minWpm = 30, minAccuracy = 95 }) => {
   const cleared = done.filter(Boolean).length;
   return (
     <div className="th-cert-panel">
@@ -55,7 +57,7 @@ const CertProgressPanel: React.FC<CertProgressPanelProps> = ({ label, done, curr
       <div className="th-cert-passmark">
         <span className="th-cert-passmark-title">Pass mark per {label.toLowerCase()}</span>
         <ul>
-          {PASS_MARK.map((item) => (
+          {passMarks(minWpm, minAccuracy).map((item) => (
             <li key={item.label}>
               <FontAwesomeIcon icon={item.icon} aria-hidden="true" />
               <strong>{item.value}</strong>

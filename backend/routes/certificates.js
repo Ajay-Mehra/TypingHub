@@ -64,12 +64,15 @@ const stageLimiter = rateLimit({
 });
 const certificateAttempts = require('../utils/certificateAttempts');
 const sendResult = (res) => (result) => res.status(result.status).json(result.body);
-const stageNumber = (req) => Number.parseInt(req.params.stage, 10);
+const stageNumber = (req) => Number(req.params.stage);
 router.post('/attempts', attemptLimiter, attachUserIfPresent, (req, res, next) => {
-  certificateAttempts.createAttempt({ userId: req.user ? req.user._id : null }).then(sendResult(res)).catch(next);
+  certificateAttempts.createAttempt({ userId: req.user ? req.user._id : null,protocolVersion:req.body?.protocolVersion }).then(sendResult(res)).catch(next);
+});
+router.post('/attempts/:attemptId/stages/:stage/prepare',stageLimiter,(req,res,next)=>{
+  certificateAttempts.prepareStage({attemptId:req.params.attemptId,stage:stageNumber(req)}).then(sendResult(res)).catch(next);
 });
 router.post('/attempts/:attemptId/stages/:stage/start', stageLimiter, (req, res, next) => {
-  certificateAttempts.startStage({ attemptId: req.params.attemptId, stage: stageNumber(req) }).then(sendResult(res)).catch(next);
+  certificateAttempts.startStage({ attemptId: req.params.attemptId, stage: stageNumber(req),expectedContentHash:req.body?.contentHash }).then(sendResult(res)).catch(next);
 });
 router.post('/attempts/:attemptId/stages/:stage/finish', stageLimiter, (req, res, next) => {
   const { typedText, backspaces, idleTime } = req.body || {};
