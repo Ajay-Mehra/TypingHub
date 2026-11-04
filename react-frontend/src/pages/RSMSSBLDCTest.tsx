@@ -8,6 +8,7 @@ const config = {
   testName: 'RSMSSB LDC',
   timeLimit: 600,
   passageCategory: 'RSMSSB LDC',
+  showPassageLibrary: true,
   hindiMinWpm: 25,
   // RSSB tests Hindi in DevLys 010, the Kruti Dev key layout.
   hindiLayout: 'krutidev' as const,

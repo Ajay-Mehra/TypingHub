@@ -46,6 +46,7 @@ export interface CoursePageLayoutProps {
   lockBackspaceSetting?: boolean;
   /** The exam also has a Hindi typing test (see TypingEngineConfig). */
   hindiMinWpm?: number;
+  hindiMinAccuracy?: TypingEngineConfig['hindiMinAccuracy'];
   hindiLayout?: 'remington' | 'krutidev' | 'inscript';
   defaultLanguage?: 'english' | 'hindi';
   evaluation?: TypingEngineConfig['evaluation'];
@@ -68,6 +69,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   disableBackspace,
   lockBackspaceSetting,
   hindiMinWpm,
+  hindiMinAccuracy,
   hindiLayout,
   defaultLanguage,
   evaluation,
@@ -235,6 +237,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
     disableBackspace,
     lockBackspaceSetting,
     hindiMinWpm,
+    hindiMinAccuracy,
     hindiLayout,
     defaultLanguage,
     evaluation,

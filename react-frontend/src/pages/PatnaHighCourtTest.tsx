@@ -8,10 +8,11 @@ const config = {
   testName: 'Patna High Court',
   timeLimit: 600,
   passageCategory: 'Patna High Court',
+  showPassageLibrary: true,
   hindiMinWpm: 30,
   hindiLayout: 'remington' as const,
   qualificationCriteria: { minWpm: 40, minAccuracy: 95 },
-  // The court's own FAQ gives 85% accuracy for the Hindi test.
+  // PHC/02/2026 Annexure I gives 85% as the Hindi minimum.
   hindiMinAccuracy: 85,
   // The page's speed and accuracy are TypingHub practice targets.
   evaluation: { practiceTarget: true },
@@ -21,7 +22,7 @@ const PatnaHighCourtTest: React.FC = () => (
   <div id="patna-high-court-test-page">
     <Helmet>
       <title>Patna High Court Typing Test 2026 — Free Computer Operator &amp; Typist Mock | TypingHub</title>
-      <meta name="description" content="Free Patna High Court typing practice for Assistant and Computer Operator aspirants: 10-minute legal-text sessions with WPM and accuracy reports." />
+      <meta name="description" content="Free 10-minute English and Hindi typing practice for the Patna High Court Computer Operator-cum-Typist post, with WPM and accuracy reports." />
       <link rel="canonical" href="https://typinghub.in/patna-high-court-test" />
     </Helmet>
     <TypingEngine config={config} hideDurationSelector={true} />

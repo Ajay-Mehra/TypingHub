@@ -7,8 +7,8 @@ export const rsmssbLdcData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['rsmssb-ldc-test'],
   overview: [
-    "<strong>RSSB (formerly RSMSSB) Clerk Grade-II / Junior Assistant typing practice</strong> helps build Hindi and English speed. Under RSSB’s Phase-II instructions of 12 December 2024, there are four 10-minute papers of 25 marks each: Hindi speed, English speed, Hindi efficiency and English efficiency. Each needs a minimum of 9 marks, and the candidate must clear all four.",
-    "The speed papers use a 500-word English and a 400-word Hindi passage. Each correct word earns 0.05 marks in English and 0.0625 in Hindi. Hindi is typed in DevLys 010, and Backspace works only until Space or Enter is pressed for the next word. The efficiency papers are in MS Word 2013 and MS Excel 2013. The practice tool here runs one 10-minute typing attempt with a 28 WPM and 85% accuracy target; it does not run or mark a complete Phase-II examination. Published coverage gives the 2026 written result as 28 September 2026; RSSB has not announced the typing test date."
+    "<strong>RSSB Clerk Grade-II / Junior Assistant typing practice</strong> covers the Hindi and English speed papers. The board’s 2026 Phase-II instructions schedule the computer tests for 21–24, 26, 28 and 29 December 2026. Check the admit card for your assigned date.",
+    "Phase II has four 10-minute papers worth 25 marks each, with a minimum of 9 marks per paper before any applicable relaxation. English speed uses 500 words at 0.05 marks per correct word. Hindi speed uses 400 words at 0.0625 marks per correct word and the DevLys 010 font. In each speed paper, Space or Enter locks the previous word. Hindi efficiency uses Word 2013 and English efficiency uses Excel 2013. TypingHub reports one speed practice attempt at a time."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',

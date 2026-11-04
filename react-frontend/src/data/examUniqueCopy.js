@@ -97,7 +97,7 @@ const examUniqueCopy = {
     whatDiffers: [
       'Bihar Police practice here runs 10-minute English and Hindi sessions. BPSSC and CSBC advertisements set their own speed and accuracy, so take the official figure from your notice.',
       'Hindi practice can use Mangal or Kruti Dev fonts. Which layout the hall uses is a notice detail, so confirm it before you train one keyboard for weeks.',
-      'Steno ASI, DEO, and police clerk notices differ. Confirm whether your advertisement is qualifying only or carries skill-test marks.'
+      'BPSSC Steno ASI Advt 01/2024 required 300 words in 10 minutes in each language, with at most 5% mistakes in Hindi and 10% in English. Hindi shorthand, transcription and computer knowledge were separate parts.'
     ],
     uniqueFaqs: [
       { tag: "HINDI", q: "Can I practise the Bihar Police Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Confirm the Hindi font and layout in your BPSSC notice." },
@@ -193,7 +193,7 @@ const examUniqueCopy = {
   'rsmssb-ldc-test': {
     "heading": "RSMSSB LDC Test",
     "pageTitle": "RSMSSB LDC Typing Test 2026 — Free Hindi (Kruti Dev) & English Speed Mock | TypingHub",
-    "description": "RSSB Clerk Grade-II / Junior Assistant typing practice in Hindi and English. The 2024 rules set four 10-minute papers of 25 marks each, with a minimum of 9 marks in each.",
+    "description": "RSSB Clerk Grade-II / Junior Assistant typing practice in Hindi and English. The 2026 Phase-II instructions set four 10-minute papers worth 25 marks each.",
     "whatDiffers": [
       "RSSB scores words, not WPM: each correct word earns 0.05 marks in English (500-word passage) and 0.0625 in Hindi (400 words), and each 10-minute paper needs 9 of 25 marks, about 180 correct English or 144 correct Hindi words.",
       "Hindi is typed in DevLys 010 on the standard typewriter keyboard, the font is locked, and Backspace stops working once you press Space or Enter for the next word.",
@@ -203,7 +203,7 @@ const examUniqueCopy = {
       { tag: "HINDI", q: "Can I practise the RSMSSB LDC Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets a 25 WPM Hindi practice target, opens on the Kruti Dev 010 layout, which uses the same typewriter keys as DevLys 010, and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. RSSB uses DevLys 010; wrong matras earn no marks." },
       { tag: "SPEED", q: "What typing speed do I need for RSSB LDC?", a: "The RSSB instructions of 12 December 2024 set no WPM bar. Each correct word earns 0.05 marks in English or 0.0625 in Hindi, and each paper needs at least 9 of 25 marks: about 180 correct English words or 144 correct Hindi words in 10 minutes. SC/ST candidates get up to 5% relaxation in the minimum." },
       { tag: "BACKSPACE", q: "Can I use Backspace in the RSSB typing test?", a: "In the speed test, only until you press Space or Enter for the next word; after that the word is locked. In the efficiency test Backspace and Ctrl+Z work (RSSB instructions, 12 December 2024)." },
-      { tag: "DATE", q: "When is the RSSB LDC 2026 typing test?", a: "Published coverage gives the written exam as 5 July 2026 and the result as 28 September 2026. RSSB has not announced the Phase-II typing test date; check rssb.rajasthan.gov.in." },
+      { tag: "DATE", q: "When is the RSSB LDC 2026 typing test?", a: "RSSB’s Phase-II instructions dated 22 October 2026 schedule tests for 21–24, 26, 28 and 29 December 2026. Check the board’s notice and your admit card for your assigned date." },
     ]
   },
   'upsssc-junior-assistant-test': {
@@ -316,12 +316,12 @@ const examUniqueCopy = {
     "pageTitle": "Rajasthan High Court LDC Typing Test in Hindi & English — Free RHC Practice | TypingHub",
     "description": "Rajasthan High Court typing practice on legal text with a 5-minute practice timer. Check the post-specific typing and efficiency scheme.",
     "whatDiffers": [
-      "The 5-minute timer here is a short practice session, not a statement of the full recruitment-test duration.",
-      "JJA, JA, Clerk and district-court advertisements need to be checked separately for languages, layout and marks.",
-      "If your notice includes efficiency tasks, prepare those separately from typing speed."
+      "The 2022 joint JJA, JA and Clerk Grade-II recruitment used separate five-minute Hindi and English speed sessions at 8,000 key depressions per hour.",
+      "The January 2026 follow-up for that cycle allowed retyping the passage if time remained and limited Backspace to the current word.",
+      "Practise the separate 10-minute word-processing efficiency paper in addition to typing speed."
     ],
     "uniqueFaqs": [
-      { tag: "HINDI", q: "Can I practise the Rajasthan High Court Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The court has used Kruti Dev 010, which is typed on the same Remington keys." },
+      { tag: "HINDI", q: "Can I practise the Rajasthan High Court Hindi typing test here?", a: "Choose Hindi to open the Kruti Dev 010 practice layout. Keep the system keyboard on English while TypingHub maps those keys to Unicode Hindi. The court’s 2022 joint recruitment specified the Kruti Dev 010 font for its Hindi speed test." },
     ]
   },
   'punjab-haryana-high-court-test': {

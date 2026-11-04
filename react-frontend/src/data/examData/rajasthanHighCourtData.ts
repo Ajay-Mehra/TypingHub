@@ -8,7 +8,7 @@ export const rajasthanHighCourtData: ExamInfoData = {
   ...examUniqueCopy['rajasthan-high-court-test'],
   overview: [
     "<strong>Rajasthan High Court typing practice</strong> on this page uses short 5-minute sessions on legal text. Clerical recruitments such as Junior Judicial Assistant / Clerk Grade-II have included a computer-based typing component, but the duration, languages, Hindi font and keyboard layout, marks and any computer-efficiency component are set by each advertisement.",
-    "Confirm your post and recruitment year before choosing a practice pattern. The 25 WPM and 85% accuracy figures on this tool are TypingHub practice targets, not official qualifying standards, and TypingHub does not reproduce the official marking system."
+    "The 2022 joint JJA, JA and Clerk Grade-II recruitment used five minutes of Hindi speed and five minutes of English speed at a minimum of 8,000 key depressions per hour. It specified Kruti Dev 010 for Hindi and Calibri for English. Its January 2026 follow-up instructions allowed retyping from the beginning if time remained and limited Backspace to the current word. The 10-minute word-processing efficiency paper was separate. This tool reports one practice attempt at a time."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',

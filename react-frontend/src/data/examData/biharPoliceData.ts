@@ -8,7 +8,7 @@ export const biharPoliceData: ExamInfoData = {
   ...examUniqueCopy['bihar-police-test'],
   overview: [
     '<strong>Bihar Police typing practice</strong> should begin with the exact post name. Posts such as Steno Assistant Sub-Inspector, data-entry and clerical cadres are recruited through different advertisements (for example by BPSSC or CSBC), and one timer, speed or accuracy threshold cannot represent every post.',
-    'This page uses a 10-minute session with a 30 WPM and 90% accuracy setting. These are TypingHub practice targets, not official qualifying standards. Durations, languages, Hindi font and keyboard layout, speed and accuracy rules and marks vary by advertisement — check your notification.'
+    'For Steno ASI Advt 01/2024, BPSSC required at least 300 words in 10 minutes in each language. The maximum error rates were 5% in Hindi and 10% in English. Hindi shorthand, transcription and the computer knowledge test were assessed separately. TypingHub reports a 10-minute practice session using 30 WPM and 90% accuracy as feedback targets.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',

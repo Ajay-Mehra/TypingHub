@@ -8,10 +8,12 @@ const config = {
   testName: 'DSSSB JJA',
   timeLimit: 600,
   passageCategory: 'DSSSB JJA',
+  showPassageLibrary: true,
   qualificationCriteria: {
     minWpm: 40,
     minAccuracy: 95
-  }
+  },
+  evaluation: { practiceTarget: true }
 };
 
 const PAGE_TITLE = 'DSSSB JJA Typing Test — Free 40 WPM Practice | TypingHub';

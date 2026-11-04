@@ -8,6 +8,7 @@ const config = {
   testName: 'Rajasthan High Court',
   timeLimit: 300,
   passageCategory: 'Rajasthan High Court',
+  showPassageLibrary: true,
   hindiMinWpm: 25,
   // The court tests Hindi in Kruti Dev 010.
   hindiLayout: 'krutidev' as const,

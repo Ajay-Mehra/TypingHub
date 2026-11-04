@@ -8,6 +8,7 @@ const config = {
   testName: 'Bihar Police Typing Test',
   timeLimit: 600,
   passageCategory: 'Bihar Police',
+  showPassageLibrary: true,
   hindiMinWpm: 30,
   qualificationCriteria: {
     minWpm: 30,
