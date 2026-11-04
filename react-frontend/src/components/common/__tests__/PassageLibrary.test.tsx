@@ -4,8 +4,8 @@ import PassageLibrary from '../PassageLibrary';
 
 const passages = [
   { title: '1. Foundation', difficulty: 'easy' as const },
-  { title: '2. Contract record', difficulty: 'hard' as const, contentCreatedAt: new Date().toISOString(), practiceSource: 'original-fictional' as const },
-  { title: '3. Filing note', difficulty: 'medium' as const },
+  { title: '2. Free Sample - Contract record', difficulty: 'hard' as const, contentCreatedAt: new Date().toISOString(), practiceSource: 'original-fictional' as const },
+  { title: '3. Free Practice - Filing note', difficulty: 'medium' as const },
 ];
 
 test('daily collections stay inside the existing picker and expose accessible active states', () => {
@@ -32,17 +32,20 @@ test('filters preserve the original selected index and disclose fictional practi
   const onChange = jest.fn();
   render(<PassageLibrary passages={passages} selectedIndex={1} disabled={false} onChange={onChange} />);
   const trigger = screen.getByRole('button', { name: 'Open passage library' });
+  expect(trigger.textContent).toContain('3. Contract record');
   expect(screen.queryByRole('dialog')).toBeNull();
   fireEvent.click(trigger);
   expect(document.activeElement).toBe(screen.getByLabelText('Find a passage'));
   expect(screen.getByText(/case numbers, parties and facts are fictional/)).toBeTruthy();
+  expect(Array.from(screen.getByRole('list', { name: 'Choose a passage' }).children, item =>
+    item.querySelector('.th-passage-title')?.textContent)).toEqual(['1. Foundation', '2. Filing note', '3. Contract record']);
   fireEvent.change(screen.getByLabelText('Difficulty'), { target: { value: 'hard' } });
   expect(screen.getByRole('list', { name: 'Choose a passage' }).children).toHaveLength(1);
   fireEvent.change(screen.getByLabelText('Find a passage'), { target: { value: 'absent title' } });
   expect(screen.queryByRole('list', { name: 'Choose a passage' })).toBeNull();
   expect(screen.getByText('No passages match these filters')).toBeTruthy();
   fireEvent.change(screen.getByLabelText('Find a passage'), { target: { value: '' } });
-  fireEvent.click(screen.getByRole('button', { name: /2\. Contract record/ })); expect(onChange).toHaveBeenCalledWith(1);
+  fireEvent.click(screen.getByRole('button', { name: /3\. Contract record/ })); expect(onChange).toHaveBeenCalledWith(1);
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(document.activeElement).toBe(trigger);
   fireEvent.click(trigger);

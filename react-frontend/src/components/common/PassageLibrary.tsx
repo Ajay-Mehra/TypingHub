@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { DIFFICULTY_LABELS, SOURCE_LABELS, PassageDetails, passageFreshness, passageOptionLabel, passageChoiceOrder } from '../../utils/passagePresentation';
+import { DIFFICULTY_LABELS, SOURCE_LABELS, PassageDetails, passageFreshness, passageOptionLabel, orderedPassageChoices, passageDisplayTitle } from '../../utils/passagePresentation';
 import './PassageLibrary.css';
 import PassageAttribution from './PassageAttribution';
 
@@ -13,7 +13,7 @@ interface Props {
   dailyPractice?: { scope: 'today' | 'all'; day: string; total: number; onScopeChange: (scope: 'today' | 'all') => void };
 }
 
-const passageTitle = (passage: PassageDetails, index: number) => `${index + 1}. ${(passage.title || 'Passage').replace(/^\d+\.\s*/, '')}`;
+const passageTitle = (passage: PassageDetails, position: number) => `${position + 1}. ${passageDisplayTitle(passage)}`;
 const PassageTags: React.FC<{ passage?: PassageDetails; now: number }> = ({ passage, now }) => {
   const fresh = passage && passageFreshness(passage, now);
   return <span className="th-passage-tags">
@@ -32,14 +32,15 @@ const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, on
   const [query, setQuery] = useState('');
   const [sourceType, setSourceType] = useState('');
   const [now] = useState(() => Date.now());
-  const selected = passages[selectedIndex];
-  const choices = useMemo(() => passages.map((passage, index) => ({ passage, index }))
+  const ordered = useMemo(() => orderedPassageChoices(passages), [passages]);
+  const selectedChoice = ordered.find(choice => choice.index === selectedIndex);
+  const selected = selectedChoice?.passage;
+  const choices = useMemo(() => ordered
     .filter(({ passage }) => (!difficulty || passage.difficulty === difficulty) &&
       (!freshness || passageFreshness(passage, now) === freshness) &&
       (!sourceType || passage.practiceSource === sourceType) &&
-      (!query.trim() || (passage.title || '').toLowerCase().includes(query.trim().toLowerCase())))
-    .sort(passageChoiceOrder),
-  [passages, difficulty, freshness, query, sourceType, now]);
+      (!query.trim() || passageDisplayTitle(passage).toLowerCase().includes(query.trim().toLowerCase()))),
+  [ordered, difficulty, freshness, query, sourceType, now]);
 
   useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
   useEffect(() => {
@@ -50,7 +51,7 @@ const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, on
     const madeInert = Array.from(document.body.children).filter(element => element !== overlay &&
       !element.hasAttribute('inert') && !/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(element.tagName));
     madeInert.forEach(element => element.setAttribute('inert', ''));
-    dialog?.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+    dialog?.querySelector<HTMLInputElement>('input[type="search"]')?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { event.preventDefault(); setOpen(false); }
       if (event.key !== 'Tab') return;
@@ -75,8 +76,8 @@ const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, on
       <span className="selector-label">{dailyPractice ? 'Daily practice' : 'Passage'}</span>
       <button type="button" ref={triggerRef} className="th-passage-picker-button" disabled={disabled}
         aria-label="Open passage library" aria-haspopup="dialog" aria-expanded={open && !disabled} aria-controls={open ? dialogId : undefined}
-        title={selected ? passageOptionLabel(selected, selectedIndex, now) : 'Choose a passage'} onClick={() => setOpen(true)}>
-        <span className="th-passage-title">{selected ? passageTitle(selected, selectedIndex) : 'Choose a passage'}</span>
+        title={selectedChoice ? passageOptionLabel(selectedChoice.passage, selectedChoice.position, now) : 'Choose a passage'} onClick={() => setOpen(true)}>
+        <span className="th-passage-title">{selectedChoice ? passageTitle(selectedChoice.passage, selectedChoice.position) : 'Choose a passage'}</span>
         <PassageTags passage={selected} now={now} />
         <span className="th-passage-caret" aria-hidden="true">▾</span>
       </button>
@@ -110,10 +111,10 @@ const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, on
         </div>
         <p className="th-passage-list-label">Choose passage · {choices.length} matching</p>
         {choices.length ? <ul className="th-passage-list" aria-label="Choose a passage">
-          {choices.map(({ passage, index }) => <li key={index}>
+          {choices.map(({ passage, index, position }) => <li key={index}>
             <button type="button" className="th-passage-choice" data-passage-index={index} disabled={disabled}
-              aria-pressed={index === selectedIndex} title={passageOptionLabel(passage, index, now)} onClick={() => { onChange(index); setOpen(false); }}>
-              <span className="th-passage-title">{passageTitle(passage, index)}</span>
+              aria-pressed={index === selectedIndex} title={passageOptionLabel(passage, position, now)} onClick={() => { onChange(index); setOpen(false); }}>
+              <span className="th-passage-title">{passageTitle(passage, position)}</span>
               <PassageTags passage={passage} now={now} />
             </button>
           </li>)}

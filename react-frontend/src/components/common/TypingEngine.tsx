@@ -31,7 +31,7 @@ import AdSlot from './AdSlot';
 import PassageLibrary from './PassageLibrary';
 import PassageAttribution from './PassageAttribution';
 import {PassageDetails} from '../../utils/passagePresentation';
-import { passageOptionLabel } from '../../utils/passagePresentation';
+import { orderedPassageChoices, passageOptionLabel } from '../../utils/passagePresentation';
 import './TypingEngine.css';
 
 // Icon elements are created once: React skips identical elements, so a
@@ -230,9 +230,9 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
   );
   const passageOptions = useMemo(() => {
     const now = Date.now();
-    const opts = passages.map((passage, index) => (
+    const opts = orderedPassageChoices(passages).map(({ passage, index, position }) => (
       <option key={index} value={index}>
-        {passageOptionLabel(passage, index, now)}
+        {passageOptionLabel(passage, position, now)}
       </option>
     ));
     if (examCourseId) {

@@ -54,7 +54,7 @@ export const delhiHighCourtData: ExamInfoData = {
       items: [
         { badge: '1', badgeType: 'info', text: 'English typing test of 10 minutes' },
         { badge: '2', badgeType: 'info', text: 'Minimum 35 WPM, counted as characters with space' },
-        { badge: '3', badgeType: 'info', text: 'Mistakes allowed up to 3%' },
+        { badge: '3', badgeType: 'info', text: '3% of words typed, with the half-step rounding specified in the notice' },
         { badge: '4', badgeType: 'info', text: 'Qualifying in nature (Stage-III)' }
       ]
     },
@@ -73,8 +73,7 @@ export const delhiHighCourtData: ExamInfoData = {
     card1: {
       title: '✅ What is Allowed',
       items: [
-        { badge: '✓', badgeType: 'ok', text: 'Using Backspace / Delete to correct mistakes during the test' },
-        { badge: '✓', badgeType: 'ok', text: 'Using remaining time after completing passage for proofreading' },
+        { badge: 'i', badgeType: 'info', text: 'Follow your typing-test instructions for Backspace, Delete and editing earlier words' },
         { badge: '✓', badgeType: 'ok', text: 'Requesting invigilator help for login or technical issues' },
         { badge: '✓', badgeType: 'ok', text: 'Any PwBD facility only as permitted by the notice for your post' },
         { badge: '✓', badgeType: 'ok', text: 'Taking a short practice trial session before actual test starts' }
@@ -180,9 +179,9 @@ export const delhiHighCourtData: ExamInfoData = {
   proTips: {
     title: 'Pro Tips for Success',
     tips: [
-      { num: 1, title: 'Simulate exam conditions', text: "Practice with 10-min timed legal passages — don't just do casual drills" },
+      { num: 1, title: 'Build up to timed practice', text: 'Start with plain English to build rhythm, then practise formal and legal passages in the 10-minute format' },
       { num: 2, title: '3% mistake allowance', text: 'The 2026 notices allow up to 3% mistakes, so keep accuracy well above 97% in practice' },
-      { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors mid-passage — correct rest at end with remaining time' },
+      { num: 3, title: 'Correction strategy', text: 'Practise spotting errors before pressing Space. Follow your exam instructions for editing earlier words' },
       { num: 4, title: 'Consistent WPM target', text: 'Aim for 50 WPM to comfortably qualify under 40 WPM SPA requirement' },
       { num: 5, title: 'Broad practice', text: 'Practise varied formal English with punctuation, numbers and capitalisation' },
       { num: 6, title: 'Start slow, finish strong', text: 'Build rhythm in first 1–2 minutes, then maintain steady pace through remaining 8 minutes' }
@@ -208,7 +207,7 @@ export const delhiHighCourtData: ExamInfoData = {
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during Delhi High Court typing test?',
-      a: 'Whether Backspace and Delete may be used is set by your recruitment\u2019s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
+      a: 'The public 2026 recruitment notices give the typing speed, time and mistake allowance. Check the candidate instructions for your post for the keyboard rules. In this practice test, Backspace is enabled by default and can remove a space or edit the preceding word. You can turn it off before starting.'
     },
     {
       tag: 'MERIT & MARKS',

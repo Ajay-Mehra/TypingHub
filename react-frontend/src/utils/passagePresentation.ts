@@ -21,6 +21,17 @@ export function passageChoiceOrder(a: { passage: PassageDetails; index: number }
   const rank = { easy: 0, medium: 1, hard: 2 };
   return (a.passage.difficulty ? rank[a.passage.difficulty] : 3) - (b.passage.difficulty ? rank[b.passage.difficulty] : 3) || a.index - b.index;
 }
+
+export function orderedPassageChoices(passages: readonly PassageDetails[]) {
+  return passages.map((passage, index) => ({ passage, index }))
+    .sort(passageChoiceOrder)
+    .map((choice, position) => ({ ...choice, position }));
+}
+
+export function passageDisplayTitle(passage: PassageDetails): string {
+  return (passage.title || '').replace(/^\d+\.\s*/, '')
+    .replace(/^free[ -]+(?:sample|practice)\s*[-–—:]\s*/i, '').trim() || 'Passage';
+}
 const FRESH_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 
 export function passageFreshness(passage: PassageDetails, now = Date.now()): 'NEW' | 'UPDATED' | null {
@@ -34,8 +45,8 @@ export function passageFreshness(passage: PassageDetails, now = Date.now()): 'NE
   return null;
 }
 
-export function passageOptionLabel(passage: PassageDetails, index: number, now = Date.now()): string {
+export function passageOptionLabel(passage: PassageDetails, position: number, now = Date.now()): string {
   const difficulty = passage.difficulty ? `[${DIFFICULTY_LABELS[passage.difficulty]}] ` : '';
   const fresh = passageFreshness(passage, now);
-  return `${index + 1}. ${difficulty}${(passage.title || 'Passage').replace(/^\d+\.\s*/, '')}${fresh ? ` · ${fresh}` : ''}`;
+  return `${position + 1}. ${difficulty}${passageDisplayTitle(passage)}${fresh ? ` · ${fresh}` : ''}`;
 }

@@ -19,8 +19,8 @@ const DelhiHighCourtCourse: React.FC = () => {
       evaluation={DELHI_HIGH_COURT_EVALUATION}
       hideDurationSelector={true}
       examData={delhiHighCourtData}
-      seoTitle="Delhi High Court Typing Course 2026 — JJA & SPA 200+ Legal Mocks | TypingHub"
-      seoDescription={`Delhi High Court typing course with ${coursePassageTotal('delhi-high-court')} premium English legal passages for the 10-minute test: 35 WPM for JJA, 40 WPM for SPA/PA, up to 3% mistakes.`}
+      seoTitle="Delhi High Court Typing Course 2026 — JJA & SPA 200+ Practice Passages | TypingHub"
+      seoDescription={`Delhi High Court typing course with ${coursePassageTotal('delhi-high-court')} English practice passages for the 10-minute test: 35 WPM for JJA, 40 WPM for SPA/PA, up to 3% mistakes.`}
       canonicalPath="/courses/delhi-high-court"
     />
   );
