@@ -867,39 +867,33 @@ const ExamWiseTest: React.FC = () => {
                 const courseRoute = courseId ? getCourseRoute(courseId) : null;
                 const passageCount = courseId ? coursePassageTotal(courseId) : null;
                 return (
-                  <Link
+                  <article
                     key={exam.id}
-                    to={exam.link}
                     className="th-card exam-card has-exam-art"
                     data-exam={exam.id}
                   >
                     {courseRoute && (
-                      <span
-                        role="link"
-                        tabIndex={0}
-                        className="ewt-card-course-pill"
-                        title={`View ${exam.title} course with ${passageCount || '200+'} passages`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          navigate(courseRoute);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            navigate(courseRoute);
-                          }
-                        }}
+                      <Link
+                        to={courseRoute}
+                        className="ewt-card-course-ribbon"
+                        aria-label={`View paid course for ${exam.title} with ${passageCount || '200+'} passages`}
                       >
-                        ⭐ {passageCount ? `${passageCount} ` : '200+ '}Passages Course
-                      </span>
+                        <span>View Paid Course</span>
+                        <span aria-hidden="true">↗</span>
+                      </Link>
                     )}
                     <ExamCardArt scene={artForTestPath(exam.link)} />
                     <h3 className="exam-title">{exam.title}</h3>
                     <p className="exam-desc">{exam.description}</p>
-                    <span className="exam-start">Start Mock Test</span>
-                  </Link>
+                    <div className="ewt-card-actions">
+                      {courseRoute && (
+                        <span className="ewt-card-passage-count">{passageCount || '200+'} passages in the paid course</span>
+                      )}
+                      <Link to={exam.link} className="exam-start" aria-label={`Start free typing test for ${exam.title}`}>
+                        Start Free Typing Test
+                      </Link>
+                    </div>
+                  </article>
                 );
               })
             ) : (
