@@ -42,11 +42,13 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useCompetition } from '../contexts/CompetitionContext';
 import { API_CONFIG } from '../config/api';
-import { HOME_FEATURED_GUIDES } from '../data/examRelatedGuides';
 import ExamCardArt from '../components/common/ExamCardArt';
 import { artForTestPath } from '../data/examCardArt';
 import { trendRankForTestPath } from '../data/examPopularity';
 import { homeExamSpotlight } from '../data/homeExamSpotlight';
+import { courseForTestPath } from '../utils/examCourseMap';
+import { getCourseRoute } from '../utils/coursePlans';
+import { coursePassageTotal } from '../utils/coursePassages';
 import AdSlot from '../components/common/AdSlot';
 import VerifiedSelections from '../components/common/VerifiedSelections';
 import PlatformMetrics from '../components/common/PlatformMetrics';
@@ -895,33 +897,36 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
 });
 
 // Services / quick-access cards
-const panelAccents = ['blue', 'green', 'orange', 'purple'] as const;
+const panelAccents = ['green', 'purple', 'blue', 'orange'] as const;
 
-const PanelItem = memo(({ icon, title, description, link, linkText, accent, tag }: {
-  icon: IconDefinition;
+interface PanelItemProps {
   title: string;
   description: string;
   link: string;
   linkText: string;
   accent: (typeof panelAccents)[number];
-  tag: string;
-}) => {
-  let btnIcon = faKeyboard;
-  if (title === 'Exam Wise Test') btnIcon = faFileAlt;
-  else if (title === 'AI Custom Test') btnIcon = faPenToSquare;
-  else if (title === 'Typing Course') btnIcon = faChalkboardTeacher;
+  tag?: string;
+}
+
+const PanelItem = memo(({ title, description, link, linkText, accent, tag }: PanelItemProps) => {
   return (
-    <Link to={link} className={`th-card modern-panel-card ${accent}`}>
-      <div className="modern-panel-icon-wrapper">
-        <FontAwesomeIcon icon={icon} className="modern-panel-icon" aria-hidden="true" />
+    <Link to={link} className={`th-card modern-panel-card tone-${accent}`}>
+      {tag ? (
+        <span className="modern-panel-ribbon" aria-label={tag}>
+          <span>{tag}</span>
+          {tag.includes('Paid') ? <span aria-hidden="true">↗</span> : null}
+        </span>
+      ) : null}
+
+      <div className="modern-panel-body">
+        <h3 className="modern-panel-title">{title}</h3>
+        <p className="modern-panel-desc">{description}</p>
       </div>
-      <h3 className="modern-panel-title">{title}</h3>
-      <p className="modern-panel-desc">{description}</p>
+
       <div className="modern-panel-footer">
-        <span className="modern-panel-tag">{tag}</span>
         <span className="th-btn th-btn--sm modern-panel-btn">
-          <FontAwesomeIcon icon={btnIcon} aria-hidden="true" />
-          {linkText}
+          <span>{linkText}</span>
+          <FontAwesomeIcon icon={faArrowRight} className="modern-panel-btn-arrow" aria-hidden="true" />
         </span>
       </div>
     </Link>
@@ -1159,36 +1164,36 @@ const Home: React.FC = () => {
   // Panel items data
   const panelItems = [
     {
-      icon: faKeyboard,
-      title: 'Typing Test',
-      description: 'Free mock typing tests for SSC-CGL, RRB-NTPC and every other govt exam.',
-      link: '/typing-test',
-      linkText: 'Take Test',
-      tag: 'POPULAR'
-    },
-    {
-      icon: faFileAlt,
       title: 'Exam Wise Test',
-      description: 'Free exam-wise mocks that follow each exam’s own pattern and timing.',
+      description: 'Free mocks matching the authentic pattern, official timer and scoring rules of recruitment exams.',
       link: '/exam-wise-test',
-      linkText: 'View Exams',
-      tag: 'EXAM READY'
+      linkText: 'Explore Free Typing Test',
+      accent: 'green' as const,
+      tag: 'Free Typing Test'
     },
     {
-      icon: faPenToSquare,
-      title: 'AI Custom Test',
-      description: 'Free — let AI write a passage or paste your own, then set the timer and rules.',
-      link: '/create-test',
-      linkText: 'Create Test',
-      tag: 'CUSTOM'
-    },
-    {
-      icon: faChalkboardTeacher,
       title: 'Typing Course',
-      description: 'Structured paid lessons that take you from home row to exam speed.',
+      description: 'Structured 30-level lessons taking you from keyboard fundamentals to 40+ WPM with a verified certificate.',
       link: '/typing-course',
-      linkText: 'View Course',
-      tag: 'PAID'
+      linkText: 'Explore Paid Typing Course',
+      accent: 'purple' as const,
+      tag: 'Paid Typing Course'
+    },
+    {
+      title: 'Typing Test',
+      description: 'Free timed speed tests in English & Hindi with instant Gross WPM, Net WPM and accuracy analysis.',
+      link: '/typing-test',
+      linkText: 'Start General Typing Test',
+      accent: 'blue' as const,
+      tag: ''
+    },
+    {
+      title: 'AI Custom Test',
+      description: 'Create custom practice tests on any topic using AI or paste your own matter with custom timer rules.',
+      link: '/create-test',
+      linkText: 'Start AI Custom Test',
+      accent: 'orange' as const,
+      tag: ''
     }
   ];
 
@@ -1355,14 +1360,13 @@ const Home: React.FC = () => {
             </h2>
             <p>Free mock tests, exam-wise practice and paid structured courses.</p>
           </div>
-          <span className="about-count-badge">4 Core Practice Modules</span>
         </div>
 
         {/* Exclude ad-intent annotations from card layouts. In-page Auto ad
             placement exclusions are managed separately in AdSense. */}
         <div className="services-grid google-anno-skip">
-          {panelItems.map((item, idx) => (
-            <PanelItem key={item.title} {...item} accent={panelAccents[idx % panelAccents.length]} />
+          {panelItems.map((item) => (
+            <PanelItem key={item.title} {...item} />
           ))}
         </div>
       </section>
@@ -1386,20 +1390,43 @@ const Home: React.FC = () => {
             </h2>
             <p>Pick your exam and practise on a mock built to that exam’s own pattern.</p>
           </div>
-          <span className="about-count-badge">8 Official Exam Patterns</span>
         </div>
 
         <div className="category-grid-clean google-anno-skip">
-          {examCategories.map(cat => (
-            <Link key={cat.link} to={cat.link} className={`th-card category-card-clean has-exam-art ${cat.accent}`}>
-              <ExamCardArt scene={artForTestPath(cat.link)} />
-              <h3 className="category-title-clean">{cat.title}</h3>
-              <p className="category-desc-clean">{cat.desc}</p>
-              <span className={`th-btn th-btn--sm th-btn--soft th-btn--block ${cat.accent}`}>
-                {cat.cta}
-              </span>
-            </Link>
-          ))}
+          {examCategories.map(cat => {
+            const courseId = courseForTestPath(cat.link);
+            const courseRoute = courseId ? getCourseRoute(courseId) : null;
+            const passageCount = courseId ? coursePassageTotal(courseId) : null;
+            return (
+              <article key={cat.link} className={`th-card category-card-clean has-exam-art ${cat.accent}`}>
+                {courseRoute && (
+                  <Link
+                    to={courseRoute}
+                    className="home-card-course-ribbon"
+                    aria-label={`View paid course for ${cat.title} with ${passageCount || '200+'} passages`}
+                  >
+                    <span>View Paid Course</span>
+                    <span aria-hidden="true">↗</span>
+                  </Link>
+                )}
+                <ExamCardArt scene={artForTestPath(cat.link)} />
+                <h3 className="category-title-clean">{cat.title}</h3>
+                <p className="category-desc-clean">{cat.desc}</p>
+                <div className="home-card-actions">
+                  {courseRoute && (
+                    <span className="home-card-passage-count">{passageCount || '200+'} passages in the paid course</span>
+                  )}
+                  <Link
+                    to={cat.link}
+                    className={`th-btn th-btn--sm th-btn--soft th-btn--block ${cat.accent}`}
+                    aria-label={`Start free typing test for ${cat.title}`}
+                  >
+                    Start Free Typing Test
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
           </section>
 
@@ -1416,71 +1443,52 @@ const Home: React.FC = () => {
             </h2>
             <p>Timed typing practice with passage, font and backspace controls.</p>
           </div>
-          <span className="about-count-badge">6 Platform Advantages</span>
         </div>
 
         <div className="why-grid-container google-anno-skip">
           <div className="th-card why-feature-card">
-            <div className="why-feature-top">
-              <div className="why-icon-tile icon-blue">
-                <FontAwesomeIcon icon={faShieldAlt} />
-              </div>
-              <span className="why-tag">Exam Match</span>
+            <div className="why-icon-tile icon-blue">
+              <FontAwesomeIcon icon={faShieldAlt} />
             </div>
             <h3>Real Exam Pattern Simulation</h3>
             <p>Passages, timers and backspace restrictions strictly calibrated to SSC, Railway, and Court exams.</p>
           </div>
 
           <div className="th-card why-feature-card">
-            <div className="why-feature-top">
-              <div className="why-icon-tile icon-green">
-                <FontAwesomeIcon icon={faKeyboard} />
-              </div>
-              <span className="why-tag">Bilingual</span>
+            <div className="why-icon-tile icon-green">
+              <FontAwesomeIcon icon={faKeyboard} />
             </div>
             <h3>Hindi &amp; English Typing Engines</h3>
             <p>Practice standard English QWERTY or Hindi Krutidev 010, Mangal Inscript and Remington GAIL.</p>
           </div>
 
           <div className="th-card why-feature-card">
-            <div className="why-feature-top">
-              <div className="why-icon-tile icon-orange">
-                <FontAwesomeIcon icon={faChartBar} />
-              </div>
-              <span className="why-tag">Diagnostics</span>
+            <div className="why-icon-tile icon-orange">
+              <FontAwesomeIcon icon={faChartBar} />
             </div>
             <h3>Real-Time Keystroke Forensics</h3>
             <p>Instant precision calculation of Gross WPM, Net WPM, accuracy % and full/half mistake penalties.</p>
           </div>
 
           <div className="th-card why-feature-card">
-            <div className="why-feature-top">
-              <div className="why-icon-tile icon-purple">
-                <FontAwesomeIcon icon={faQrcode} />
-              </div>
-              <span className="why-tag">Credential</span>
+            <div className="why-icon-tile icon-purple">
+              <FontAwesomeIcon icon={faQrcode} />
             </div>
             <h3>Free QR-Verified Certificates</h3>
             <p>Qualify 3 exam stages to download cryptographic PDF credentials with public verification links.</p>
           </div>
 
           <div className="th-card why-feature-card">
-            <div className="why-feature-top">
-              <div className="why-icon-tile icon-teal">
-                <FontAwesomeIcon icon={faHeadset} />
-              </div>
-              <span className="why-tag">Candidate Desk</span>
+            <div className="why-icon-tile icon-teal">
+              <FontAwesomeIcon icon={faHeadset} />
             </div>
             <h3>Candidate Desk &amp; Error Guides</h3>
             <p>Step-by-step diagnostic articles and candidate support replying within 24 business hours.</p>
           </div>
 
           <div className="th-card why-feature-card">
-            <div className="why-feature-top">
-              <div className="why-icon-tile icon-indigo">
-                <FontAwesomeIcon icon={faLaptopCode} />
-              </div>
-              <span className="why-tag">Universal</span>
+            <div className="why-icon-tile icon-indigo">
+              <FontAwesomeIcon icon={faLaptopCode} />
             </div>
             <h3>Unlimited Free Core Practice</h3>
             <p>Every mock test and speed drill runs in your browser with zero installation and no attempt limits.</p>
@@ -1498,60 +1506,27 @@ const Home: React.FC = () => {
             </h2>
             <p>Qualifying speed, duration and accuracy limits for each major recruitment exam.</p>
           </div>
-          <span className="about-count-badge">4 Official Benchmarks</span>
         </div>
 
         <div className="overview-specs-grid">
           <div className="th-card spec-benchmark-card">
-            <div className="spec-card-head">
-              <span className="spec-board-label">SSC CGL / CHSL DEST</span>
-              <span className="spec-metric-pill">2,000 KDPH</span>
-            </div>
             <h3 className="spec-card-title">Staff Selection Commission</h3>
             <p className="spec-card-desc">15-minute qualifying DEST requiring 2,000 keystrokes (~27 WPM). CHSL LDC/JSA requires 35 WPM English or 30 WPM Hindi.</p>
-            <div className="spec-card-meta">
-              <span className="spec-meta-tag"><FontAwesomeIcon icon={faClock} /> 15 Min Session</span>
-              <span className="spec-meta-tag"><FontAwesomeIcon icon={faCheckCircle} /> Qualifying Only</span>
-            </div>
           </div>
 
           <div className="th-card spec-benchmark-card">
-            <div className="spec-card-head">
-              <span className="spec-board-label">RRB NTPC CBTST</span>
-              <span className="spec-metric-pill">30 / 25 WPM</span>
-            </div>
             <h3 className="spec-card-title">Railway Recruitment Board</h3>
             <p className="spec-card-desc">10-minute CBTST in English (30 WPM) or Hindi (25 WPM). In the live railway test, the Backspace key is strictly locked.</p>
-            <div className="spec-card-meta">
-              <span className="spec-meta-tag"><FontAwesomeIcon icon={faClock} /> 10 Min Session</span>
-              <span className="spec-meta-tag"><FontAwesomeIcon icon={faKeyboard} /> Backspace Locked</span>
-            </div>
           </div>
 
           <div className="th-card spec-benchmark-card">
-            <div className="spec-card-head">
-              <span className="spec-board-label">ACCURACY TOLERANCE</span>
-              <span className="spec-metric-pill">5% Penalty Cap</span>
-            </div>
             <h3 className="spec-card-title">Full &amp; Half Mistake Deductions</h3>
             <p className="spec-card-desc">Errors are categorised into full omissions/substitutions and half punctuation mistakes, evaluated strictly against official board math.</p>
-            <div className="spec-card-meta">
-              <span className="spec-meta-tag"><FontAwesomeIcon icon={faChartBar} /> Formula Standard</span>
-              <span className="spec-meta-tag"><FontAwesomeIcon icon={faShieldAlt} /> Zero Random Scoring</span>
-            </div>
           </div>
 
           <div className="th-card spec-benchmark-card">
-            <div className="spec-card-head">
-              <span className="spec-board-label">ENVIRONMENT REPLICA</span>
-              <span className="spec-metric-pill">TCS iON Standard</span>
-            </div>
             <h3 className="spec-card-title">Exam Software Simulation</h3>
             <p className="spec-card-desc">Accurate word-wrap, scrolling restrictions, timer countdowns, and bilingual layout toggles matching national testing centres.</p>
-            <div className="spec-card-meta">
-              <span className="spec-meta-tag"><FontAwesomeIcon icon={faLaptopCode} /> CBT Simulation</span>
-              <span className="spec-meta-tag"><FontAwesomeIcon icon={faAward} /> Independent Platform</span>
-            </div>
           </div>
         </div>
       </section>
@@ -1568,72 +1543,41 @@ const Home: React.FC = () => {
             </h2>
             <p>Six habits that raise WPM and cut mistakes before exam day.</p>
           </div>
-          <span className="about-count-badge">6 Daily Habits · 35+ WPM</span>
         </div>
 
         <div className="tips-steps-grid">
           <div className="th-card expert-tip-item-card">
-            <div className="tip-card-top">
-              <div className="tip-icon-tile icon-blue">
-                <FontAwesomeIcon icon={faStopwatch} />
-              </div>
-              <span className="tip-focus-pill pill-blue">Daily Routine</span>
-            </div>
+            <span className="tip-step-num">01</span>
             <h3>Daily Timed Practice</h3>
             <p>Practice daily with 10-15 minute mock passages to build muscle memory and reach 35+ WPM consistently.</p>
           </div>
 
           <div className="th-card expert-tip-item-card">
-            <div className="tip-card-top">
-              <div className="tip-icon-tile icon-orange">
-                <FontAwesomeIcon icon={faLock} />
-              </div>
-              <span className="tip-focus-pill pill-orange">Exam Pressure</span>
-            </div>
+            <span className="tip-step-num">02</span>
             <h3>Simulate Exam Conditions</h3>
             <p>Disable backspace in custom practice tests to simulate real exam conditions and reduce accidental mistakes.</p>
           </div>
 
           <div className="th-card expert-tip-item-card">
-            <div className="tip-card-top">
-              <div className="tip-icon-tile icon-green">
-                <FontAwesomeIcon icon={faLanguage} />
-              </div>
-              <span className="tip-focus-pill pill-green">Font Mappings</span>
-            </div>
+            <span className="tip-step-num">03</span>
             <h3>Master Hindi Layouts</h3>
             <p>Learn Krutidev 010 or Mangal (Inscript / Remington) font mappings thoroughly for RRB and state Hindi tests.</p>
           </div>
 
           <div className="th-card expert-tip-item-card">
-            <div className="tip-card-top">
-              <div className="tip-icon-tile icon-purple">
-                <FontAwesomeIcon icon={faBullseye} />
-              </div>
-              <span className="tip-focus-pill pill-purple">Target 95%+</span>
-            </div>
+            <span className="tip-step-num">04</span>
             <h3>Accuracy Before Speed</h3>
             <p>Focus on 95%+ accuracy first. Speed follows naturally once finger positioning becomes second nature.</p>
           </div>
 
           <div className="th-card expert-tip-item-card">
-            <div className="tip-card-top">
-              <div className="tip-icon-tile icon-teal">
-                <FontAwesomeIcon icon={faUserCheck} />
-              </div>
-              <span className="tip-focus-pill pill-teal">Ergonomics</span>
-            </div>
+            <span className="tip-step-num">05</span>
             <h3>Maintain Proper Posture</h3>
             <p>Keep your back straight, feet flat and wrists elevated. Good posture prevents fatigue in long 15-minute passages.</p>
           </div>
 
           <div className="th-card expert-tip-item-card">
-            <div className="tip-card-top">
-              <div className="tip-icon-tile icon-indigo">
-                <FontAwesomeIcon icon={faChartLine} />
-              </div>
-              <span className="tip-focus-pill pill-indigo">Diagnostics</span>
-            </div>
+            <span className="tip-step-num">06</span>
             <h3>Review Every Mistake</h3>
             <p>Check the error breakdown after each test and re-drill the specific keys and words you keep missing.</p>
           </div>
@@ -1650,39 +1594,23 @@ const Home: React.FC = () => {
             </h2>
             <p>Clear three 10-minute sessions to unlock your verified speed certificate.</p>
           </div>
-          <span className="about-count-badge">3 Exam Sessions · Verified PDF</span>
         </div>
 
         <div className="cert-steps-grid-clean">
           <div className="th-card cert-step-card-clean">
-            <div className="cert-card-top">
-              <div className="cert-icon-tile icon-blue">
-                <FontAwesomeIcon icon={faStopwatch} />
-              </div>
-              <span className="cert-stage-pill pill-blue">Stage 1 · Sessions</span>
-            </div>
+            <span className="cert-step-num">01</span>
             <h3 className="cert-step-title">3 Timed Exam Sessions</h3>
             <p className="cert-step-desc">Complete 3 separate 10-minute exam sessions to verify consistent typing speed and accuracy across different passages.</p>
           </div>
 
           <div className="th-card cert-step-card-clean">
-            <div className="cert-card-top">
-              <div className="cert-icon-tile icon-green">
-                <FontAwesomeIcon icon={faCheckCircle} />
-              </div>
-              <span className="cert-stage-pill pill-green">Stage 2 · Benchmarks</span>
-            </div>
+            <span className="cert-step-num">02</span>
             <h3 className="cert-step-title">Qualification Criteria</h3>
             <p className="cert-step-desc">Achieve a minimum speed of <strong>30 net WPM</strong>, <strong>95% character accuracy</strong> and <strong>150 typed words</strong> per session.</p>
           </div>
 
           <div className="th-card cert-step-card-clean">
-            <div className="cert-card-top">
-              <div className="cert-icon-tile icon-purple">
-                <FontAwesomeIcon icon={faCertificate} />
-              </div>
-              <span className="cert-stage-pill pill-purple">Stage 3 · Credential</span>
-            </div>
+            <span className="cert-step-num">03</span>
             <h3 className="cert-step-title">Instant QR Certificate</h3>
             <p className="cert-step-desc">After passing all 3 sessions, enter your candidate details to download a verified PDF certificate with a public QR verification code.</p>
           </div>
@@ -1724,64 +1652,35 @@ const Home: React.FC = () => {
               <span className="home-section-reviewed">{`Last reviewed: ${contentReviewedLabel}`}</span>
             </p>
           </div>
-          <span className="about-count-badge">Active Notifications</span>
         </div>
 
         <div className="updates-board-grid">
-          <div className="th-card update-bulletin-card">
-            <div className="bulletin-card-head">
-              <span className="bulletin-board-chip chip-blue">SSC Tier-II</span>
-              <span className="bulletin-status-pill">Active Pattern</span>
-            </div>
+          <div className="th-card update-bulletin-card tone-blue">
             <h3 className="bulletin-title">SSC CGL DEST Evaluation Rules</h3>
             <p className="bulletin-desc">
               15-minute qualifying DEST with ~2,000 key depressions. Error deductions are calculated per official Staff Selection Commission mistake weighting.
             </p>
-            <div className="bulletin-foot">
-              <span className="bulletin-foot-note"><FontAwesomeIcon icon={faCalendar} /> 2025–26 Recruitment Cycle</span>
-            </div>
           </div>
 
-          <div className="th-card update-bulletin-card">
-            <div className="bulletin-card-head">
-              <span className="bulletin-board-chip chip-green">RRB NTPC</span>
-              <span className="bulletin-status-pill">TCS Layout</span>
-            </div>
+          <div className="th-card update-bulletin-card tone-green">
             <h3 className="bulletin-title">Railway CBTST Typing Format</h3>
             <p className="bulletin-desc">
               10-minute session in English (30 WPM) or Hindi (25 WPM) with Devlys 010 and Mangal fonts. Backspace editing key is disabled on live test screens.
             </p>
-            <div className="bulletin-foot">
-              <span className="bulletin-foot-note"><FontAwesomeIcon icon={faCalendar} /> Updated Guidelines</span>
-            </div>
           </div>
 
-          <div className="th-card update-bulletin-card">
-            <div className="bulletin-card-head">
-              <span className="bulletin-board-chip chip-orange">High Courts</span>
-              <span className="bulletin-status-pill">State Quotas</span>
-            </div>
+          <div className="th-card update-bulletin-card tone-orange">
             <h3 className="bulletin-title">Judicial &amp; Police Clerical Norms</h3>
             <p className="bulletin-desc">
               State-specific qualifying requirements ranging from 30 to 40 WPM with strict accuracy cutoffs (90%–95%) on judicial and legal terminology passages.
             </p>
-            <div className="bulletin-foot">
-              <span className="bulletin-foot-note"><FontAwesomeIcon icon={faCalendar} /> Court Recruitment SLA</span>
-            </div>
           </div>
 
-          <div className="th-card update-bulletin-card">
-            <div className="bulletin-card-head">
-              <span className="bulletin-board-chip chip-purple">State CPCT</span>
-              <span className="bulletin-status-pill">Scorecard Valid</span>
-            </div>
+          <div className="th-card update-bulletin-card tone-purple">
             <h3 className="bulletin-title">CPCT Assessment Standardization</h3>
             <p className="bulletin-desc">
               Centralised typing proficiency scorecards recognised across state secretariats, revenue boards, and departmental promotion examinations.
             </p>
-            <div className="bulletin-foot">
-              <span className="bulletin-foot-note"><FontAwesomeIcon icon={faCalendar} /> National Standard</span>
-            </div>
           </div>
         </div>
       </section>
@@ -1798,7 +1697,6 @@ const Home: React.FC = () => {
             </h2>
             <p>Built for everyday practice and government exam preparation.</p>
           </div>
-          <span className="about-count-badge">TypingHub Community</span>
         </div>
 
         <PlatformMetrics />
@@ -1821,7 +1719,6 @@ const Home: React.FC = () => {
             </h2>
             <p>The questions aspirants ask us most about speed, accuracy and certificates.</p>
           </div>
-          <span className="about-count-badge">{`${faqs.length} Key Questions`}</span>
         </div>
 
         <HomeFaqList faqs={faqs} />
@@ -1844,40 +1741,44 @@ const Home: React.FC = () => {
             </h2>
             <p>Read official scoring rules, keyboard requirements and preparation strategies.</p>
           </div>
-          <span className="about-count-badge">4 Featured Guides</span>
         </div>
 
         <div className="home-guides-grid google-anno-skip">
-          {HOME_FEATURED_GUIDES.map((guide, idx) => {
-            const guideMeta = [
-              { label: 'SSC CGL DEST', time: '5 min read', tone: 'pill-blue' },
-              { label: 'SSC CHSL', time: '4 min read', tone: 'pill-green' },
-              { label: 'RRB NTPC', time: '6 min read', tone: 'pill-orange' },
-              { label: 'Exam Strategy', time: '4 min read', tone: 'pill-purple' }
-            ];
-            const meta = guideMeta[idx % guideMeta.length];
-            return (
-              <Link
-                key={guide.path}
-                to={guide.path}
-                className="th-card home-guide-card"
-              >
-                <div className="guide-card-head">
-                  <span className={`guide-category-pill ${meta.tone}`}>{meta.label}</span>
-                  <span className="guide-read-time">
-                    <FontAwesomeIcon icon={faClock} />
-                    {meta.time}
-                  </span>
-                </div>
-                <h3 className="home-guide-title">{guide.title}</h3>
-                <p className="home-guide-desc">{guide.sub}</p>
-                <span className="about-btn about-btn-secondary home-guide-btn">
-                  <span>Read guide</span>
-                  <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
-                </span>
-              </Link>
-            );
-          })}
+          {[
+            {
+              path: '/blog/ssc-cgl-dest-typing-test-guide-rules-mistakes-and-wpm-requirements',
+              title: 'SSC CGL DEST Typing Guide',
+              desc: 'Official qualifying rules, error evaluation formulas, and 2,000 KDPH benchmark requirements.'
+            },
+            {
+              path: '/blog/ssc-chsl-typing-test-prep-ldc-jsa-deo',
+              title: 'SSC CHSL Typing Test Prep',
+              desc: 'LDC, JSA and DEO speed requirements, 35/30 WPM criteria, and backspace handling tips.'
+            },
+            {
+              path: '/blog/rrb-ntpc-typing-skill-test-tst-formula-rules',
+              title: 'RRB NTPC CBTST Rules',
+              desc: 'Railway skill test scoring formula, locked backspace restrictions, and Hindi/English practice.'
+            },
+            {
+              path: '/blog/common-typing-mistakes-ssc-aspirants-and-how-to-fix-them',
+              title: 'Common SSC Typing Mistakes',
+              desc: 'Critical keystroke habits, omission errors, and speed traps to avoid before exam day.'
+            }
+          ].map((guide) => (
+            <Link
+              key={guide.path}
+              to={guide.path}
+              className="th-card home-guide-card"
+            >
+              <h3 className="home-guide-title">{guide.title}</h3>
+              <p className="home-guide-desc">{guide.desc}</p>
+              <span className="about-btn about-btn-secondary home-guide-btn">
+                <span>Read Guide</span>
+                <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
+              </span>
+            </Link>
+          ))}
         </div>
 
         <div className="guides-more-row">
@@ -1899,9 +1800,8 @@ const Home: React.FC = () => {
           <FontAwesomeIcon icon={faHeadset} />
         </div>
         <div className="home-support-copy">
-          <span className="home-support-eyebrow">Candidate Desk</span>
-          <h2 id="home-support-heading">Need help with a test or certificate?</h2>
-          <p>Write to us any time — our team replies within 24 business hours.</p>
+          <h2 id="home-support-heading">Candidate Help &amp; Support Desk</h2>
+          <p>Need assistance with exam mocks, keyboard layouts, or certificates? Write to us — our team replies within 24 business hours.</p>
         </div>
         <div className="home-support-actions">
           <Link to="/contact-us" className="about-btn about-btn-primary">

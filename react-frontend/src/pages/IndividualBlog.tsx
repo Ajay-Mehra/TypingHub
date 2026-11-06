@@ -54,6 +54,9 @@ import {
 import BlogCover from '../components/common/BlogCover';
 import ExamCardArt from '../components/common/ExamCardArt';
 import { artForTestPath } from '../data/examCardArt';
+import { courseForTestPath } from '../utils/examCourseMap';
+import { getCourseRoute } from '../utils/coursePlans';
+import { coursePassageTotal } from '../utils/coursePassages';
 import './Blog.css';
 import AdSlot, { createAdSlotBox, mountAdUnit } from '../components/common/AdSlot';
 import './IndividualBlog.css';
@@ -919,7 +922,7 @@ const IndividualBlog: React.FC = () => {
         )}
 
         {practice.length > 0 && (
-          <section className="ib-card ib-section" aria-labelledby="ib-practice-title">
+          <section className="ib-card ib-section ib-practice-section" aria-labelledby="ib-practice-title">
             <div className="ib-section-head">
               <div>
                 <h2 id="ib-practice-title"><FontAwesomeIcon icon={faBolt} className="ib-head-icon" aria-hidden="true" />Practise what you just read</h2>
@@ -928,14 +931,71 @@ const IndividualBlog: React.FC = () => {
               <span className="ib-count-badge">{`${practice.length} free tests`}</span>
             </div>
             <div className="ib-card-grid">
-              {practice.map((item) => (
-                <Link key={item.route} to={item.route} className="ib-exam-card has-exam-art">
-                  <ExamCardArt scene={artForTestPath(item.route)} />
-                  <h3 className="ib-exam-title">{item.label}</h3>
-                  <p className="ib-exam-desc">{item.desc}</p>
-                  <span className="ib-exam-start">Start Free Test</span>
-                </Link>
-              ))}
+              {practice.map((item) => {
+                const courseId = courseForTestPath(item.route);
+                let courseRoute = courseId ? getCourseRoute(courseId) : null;
+                let ribbonLabel = 'View Paid Course';
+                let passageLabel = courseId ? `${coursePassageTotal(courseId) || '200+'} passages in the paid course` : '';
+
+                if (!courseRoute) {
+                  if (item.route === '/typing-test') {
+                    courseRoute = '/courses/complete-typing-course';
+                    ribbonLabel = 'View Paid Course';
+                    passageLabel = '30 structured course levels';
+                  } else if (item.route === '/exam-wise-test') {
+                    courseRoute = '/courses';
+                    ribbonLabel = 'Explore Courses';
+                    passageLabel = '50+ exam courses available';
+                  } else if (item.route === '/live-typing-test') {
+                    courseRoute = '/courses';
+                    ribbonLabel = 'Explore Courses';
+                    passageLabel = 'Practice with paid courses';
+                  } else if (item.route === '/typing-certificate-test') {
+                    courseRoute = '/courses/complete-typing-course';
+                    ribbonLabel = 'View Paid Course';
+                    passageLabel = 'Certified complete typing course';
+                  }
+                }
+
+                let buttonText = 'Start Free Typing Test';
+                if (item.route === '/typing-test') {
+                  buttonText = 'Start General Typing Test';
+                } else if (item.route === '/exam-wise-test') {
+                  buttonText = 'Explore Free Typing Test';
+                } else if (item.route === '/live-typing-test') {
+                  buttonText = 'Explore Live Typing Test';
+                }
+
+                return (
+                  <article key={item.route} className="ib-exam-card has-exam-art">
+                    {courseRoute && (
+                      <Link
+                        to={courseRoute}
+                        className="ib-card-course-ribbon"
+                        aria-label={`${ribbonLabel} for ${item.label}`}
+                      >
+                        <span>{ribbonLabel}</span>
+                        <span aria-hidden="true">↗</span>
+                      </Link>
+                    )}
+                    <ExamCardArt scene={artForTestPath(item.route)} />
+                    <h3 className="ib-exam-title">{item.label}</h3>
+                    <p className="ib-exam-desc">{item.desc}</p>
+                    <div className="ib-card-actions">
+                      {passageLabel && (
+                        <span className="ib-card-passage-count">{passageLabel}</span>
+                      )}
+                      <Link
+                        to={item.route}
+                        className="ib-exam-start"
+                        aria-label={`${buttonText} for ${item.label}`}
+                      >
+                        {buttonText}
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </section>
         )}
