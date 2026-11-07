@@ -867,9 +867,9 @@ const ExamWiseTest: React.FC = () => {
                 const courseRoute = courseId ? getCourseRoute(courseId) : null;
                 const passageCount = courseId ? coursePassageTotal(courseId) : null;
                 return (
-                  <article
+                  <div
                     key={exam.id}
-                    className="th-card exam-card has-exam-art"
+                    className="th-card exam-card has-exam-art google-anno-skip"
                     data-exam={exam.id}
                   >
                     {courseRoute && (
@@ -893,7 +893,7 @@ const ExamWiseTest: React.FC = () => {
                         Start Free Typing Test
                       </Link>
                     </div>
-                  </article>
+                  </div>
                 );
               })
             ) : (

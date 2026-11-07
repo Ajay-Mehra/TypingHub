@@ -372,38 +372,38 @@ const TypingTest = () => {
           <section className="tt-section" aria-labelledby="tt-features-heading">
             <SectionHead as="h2" id="tt-features-heading" icon={faChartBar} title={"What This Test Measures"} sub={"What each number in your result means. Your exam's own evaluation rules decide your official score."} badge={'6 Measures'} />
 
-            <div className="th-grid category-grid-clean">
-              <div className="th-card th-feature-card blue">
+            <div className="th-grid category-grid-clean google-anno-skip">
+              <div className="th-card th-feature-card blue google-anno-skip">
                 <div className="th-icon blue"><FontAwesomeIcon icon={faChartBar} aria-hidden="true" /></div>
                 <span className="th-pill">Speed</span>
                 <h3>Gross &amp; Net WPM</h3>
                 <p>Gross counts everything typed. Net subtracts uncorrected mistakes — the figure your result depends on.</p>
               </div>
-              <div className="th-card th-feature-card green">
+              <div className="th-card th-feature-card green google-anno-skip">
                 <div className="th-icon green"><FontAwesomeIcon icon={faBullseye} aria-hidden="true" /></div>
                 <span className="th-pill">Accuracy</span>
                 <h3>Accuracy percentage</h3>
                 <p>Correct characters against total typed, updated live so you can feel accuracy slipping before the timer ends.</p>
               </div>
-              <div className="th-card th-feature-card orange">
+              <div className="th-card th-feature-card orange google-anno-skip">
                 <div className="th-icon orange"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
                 <span className="th-pill">KDPH</span>
                 <h3>Key depressions</h3>
                 <p>The raw count notifications actually quote, alongside its WPM equivalent at five depressions per word.</p>
               </div>
-              <div className="th-card th-feature-card purple">
+              <div className="th-card th-feature-card purple google-anno-skip">
                 <div className="th-icon purple"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
                 <span className="th-pill">Mistakes</span>
                 <h3>Full vs half mistakes</h3>
                 <p>The practice report weights omissions and substitutions separately from spacing and capitalisation slips.</p>
               </div>
-              <div className="th-card th-feature-card blue">
+              <div className="th-card th-feature-card blue google-anno-skip">
                 <div className="th-icon blue"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
                 <span className="th-pill">Timer</span>
                 <h3>Time on task</h3>
                 <p>A live countdown with the same pressure curve as the exam clock, including the final-30-second warning state.</p>
               </div>
-              <div className="th-card th-feature-card green">
+              <div className="th-card th-feature-card green google-anno-skip">
                 <div className="th-icon green"><FontAwesomeIcon icon={faMobileAlt} aria-hidden="true" /></div>
                 <span className="th-pill">Devices</span>
                 <h3>Physical keyboard support</h3>
@@ -416,8 +416,8 @@ const TypingTest = () => {
           <section className="tt-section" aria-labelledby="tt-mistakes-heading">
             <SectionHead as="h2" id="tt-mistakes-heading" icon={faBullseye} title={"Mistakes That Cost the Most Marks"} sub={"The report separates these for you. Fixing the first two moves your Net WPM fastest."} badge={'4 Mistake Types'} />
 
-            <div className="th-grid tt-mistakes-grid">
-              <div className="th-card th-feature-card orange">
+            <div className="th-grid tt-mistakes-grid google-anno-skip">
+              <div className="th-card th-feature-card orange google-anno-skip">
                 <div className="th-icon orange"><FontAwesomeIcon icon={faBullseye} aria-hidden="true" /></div>
                 <span className="th-pill">Highest cost</span>
                 <h3>Skipping a line</h3>

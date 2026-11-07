@@ -1381,7 +1381,7 @@ const Home: React.FC = () => {
       {renderDeferredContent && (
         <div className="home-deferred-sections">
           {/* 5. Popular exam categories — internal links to every exam page */}
-          <section className="home-section exam-categories-clean" aria-labelledby="home-exams-heading">
+          <section className="home-section exam-categories-clean google-anno-skip" aria-labelledby="home-exams-heading">
         <div className="about-section-head">
           <div className="section-head-title-wrap">
             <h2 id="home-exams-heading">
@@ -1398,7 +1398,7 @@ const Home: React.FC = () => {
             const courseRoute = courseId ? getCourseRoute(courseId) : null;
             const passageCount = courseId ? coursePassageTotal(courseId) : null;
             return (
-              <article key={cat.link} className={`th-card category-card-clean has-exam-art ${cat.accent}`}>
+              <div key={cat.link} className={`th-card category-card-clean has-exam-art google-anno-skip ${cat.accent}`}>
                 {courseRoute && (
                   <Link
                     to={courseRoute}
@@ -1424,7 +1424,7 @@ const Home: React.FC = () => {
                     Start Free Typing Test
                   </Link>
                 </div>
-              </article>
+              </div>
             );
           })}
         </div>
@@ -1446,7 +1446,7 @@ const Home: React.FC = () => {
         </div>
 
         <div className="why-grid-container google-anno-skip">
-          <div className="th-card why-feature-card">
+          <div className="th-card why-feature-card google-anno-skip">
             <div className="why-icon-tile icon-blue">
               <FontAwesomeIcon icon={faShieldAlt} />
             </div>
@@ -1454,7 +1454,7 @@ const Home: React.FC = () => {
             <p>Passages, timers and backspace restrictions strictly calibrated to SSC, Railway, and Court exams.</p>
           </div>
 
-          <div className="th-card why-feature-card">
+          <div className="th-card why-feature-card google-anno-skip">
             <div className="why-icon-tile icon-green">
               <FontAwesomeIcon icon={faKeyboard} />
             </div>
@@ -1462,7 +1462,7 @@ const Home: React.FC = () => {
             <p>Practice standard English QWERTY or Hindi Krutidev 010, Mangal Inscript and Remington GAIL.</p>
           </div>
 
-          <div className="th-card why-feature-card">
+          <div className="th-card why-feature-card google-anno-skip">
             <div className="why-icon-tile icon-orange">
               <FontAwesomeIcon icon={faChartBar} />
             </div>
@@ -1470,7 +1470,7 @@ const Home: React.FC = () => {
             <p>Instant precision calculation of Gross WPM, Net WPM, accuracy % and full/half mistake penalties.</p>
           </div>
 
-          <div className="th-card why-feature-card">
+          <div className="th-card why-feature-card google-anno-skip">
             <div className="why-icon-tile icon-purple">
               <FontAwesomeIcon icon={faQrcode} />
             </div>
@@ -1478,7 +1478,7 @@ const Home: React.FC = () => {
             <p>Qualify 3 exam stages to download cryptographic PDF credentials with public verification links.</p>
           </div>
 
-          <div className="th-card why-feature-card">
+          <div className="th-card why-feature-card google-anno-skip">
             <div className="why-icon-tile icon-teal">
               <FontAwesomeIcon icon={faHeadset} />
             </div>
@@ -1486,7 +1486,7 @@ const Home: React.FC = () => {
             <p>Step-by-step diagnostic articles and candidate support replying within 24 business hours.</p>
           </div>
 
-          <div className="th-card why-feature-card">
+          <div className="th-card why-feature-card google-anno-skip">
             <div className="why-icon-tile icon-indigo">
               <FontAwesomeIcon icon={faLaptopCode} />
             </div>
@@ -1497,7 +1497,7 @@ const Home: React.FC = () => {
       </section>
 
       {/* 3. Government Typing Test Specifications */}
-      <section className="home-section exam-overview-section" aria-labelledby="home-specs-heading">
+      <section className="home-section exam-overview-section google-anno-skip" aria-labelledby="home-specs-heading">
         <div className="about-section-head">
           <div className="section-head-title-wrap">
             <h2 id="home-specs-heading">
@@ -1508,23 +1508,23 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-        <div className="overview-specs-grid">
-          <div className="th-card spec-benchmark-card">
+        <div className="overview-specs-grid google-anno-skip">
+          <div className="th-card spec-benchmark-card google-anno-skip">
             <h3 className="spec-card-title">Staff Selection Commission</h3>
             <p className="spec-card-desc">15-minute qualifying DEST requiring 2,000 keystrokes (~27 WPM). CHSL LDC/JSA requires 35 WPM English or 30 WPM Hindi.</p>
           </div>
 
-          <div className="th-card spec-benchmark-card">
+          <div className="th-card spec-benchmark-card google-anno-skip">
             <h3 className="spec-card-title">Railway Recruitment Board</h3>
             <p className="spec-card-desc">10-minute CBTST in English (30 WPM) or Hindi (25 WPM). In the live railway test, the Backspace key is strictly locked.</p>
           </div>
 
-          <div className="th-card spec-benchmark-card">
+          <div className="th-card spec-benchmark-card google-anno-skip">
             <h3 className="spec-card-title">Full &amp; Half Mistake Deductions</h3>
             <p className="spec-card-desc">Errors are categorised into full omissions/substitutions and half punctuation mistakes, evaluated strictly against official board math.</p>
           </div>
 
-          <div className="th-card spec-benchmark-card">
+          <div className="th-card spec-benchmark-card google-anno-skip">
             <h3 className="spec-card-title">Exam Software Simulation</h3>
             <p className="spec-card-desc">Accurate word-wrap, scrolling restrictions, timer countdowns, and bilingual layout toggles matching national testing centres.</p>
           </div>
@@ -1534,7 +1534,7 @@ const Home: React.FC = () => {
       <AdSlot kind="display" />
 
       {/* 6. Expert Preparation Tips */}
-      <section className="home-section expert-tips-section" aria-labelledby="home-tips-heading">
+      <section className="home-section expert-tips-section google-anno-skip" aria-labelledby="home-tips-heading">
         <div className="about-section-head">
           <div className="section-head-title-wrap">
             <h2 id="home-tips-heading">
@@ -1545,38 +1545,38 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-        <div className="tips-steps-grid">
-          <div className="th-card expert-tip-item-card">
+        <div className="tips-steps-grid google-anno-skip">
+          <div className="th-card expert-tip-item-card google-anno-skip">
             <span className="tip-step-num">01</span>
             <h3>Daily Timed Practice</h3>
             <p>Practice daily with 10-15 minute mock passages to build muscle memory and reach 35+ WPM consistently.</p>
           </div>
 
-          <div className="th-card expert-tip-item-card">
+          <div className="th-card expert-tip-item-card google-anno-skip">
             <span className="tip-step-num">02</span>
             <h3>Simulate Exam Conditions</h3>
             <p>Disable backspace in custom practice tests to simulate real exam conditions and reduce accidental mistakes.</p>
           </div>
 
-          <div className="th-card expert-tip-item-card">
+          <div className="th-card expert-tip-item-card google-anno-skip">
             <span className="tip-step-num">03</span>
             <h3>Master Hindi Layouts</h3>
             <p>Learn Krutidev 010 or Mangal (Inscript / Remington) font mappings thoroughly for RRB and state Hindi tests.</p>
           </div>
 
-          <div className="th-card expert-tip-item-card">
+          <div className="th-card expert-tip-item-card google-anno-skip">
             <span className="tip-step-num">04</span>
             <h3>Accuracy Before Speed</h3>
             <p>Focus on 95%+ accuracy first. Speed follows naturally once finger positioning becomes second nature.</p>
           </div>
 
-          <div className="th-card expert-tip-item-card">
+          <div className="th-card expert-tip-item-card google-anno-skip">
             <span className="tip-step-num">05</span>
             <h3>Maintain Proper Posture</h3>
             <p>Keep your back straight, feet flat and wrists elevated. Good posture prevents fatigue in long 15-minute passages.</p>
           </div>
 
-          <div className="th-card expert-tip-item-card">
+          <div className="th-card expert-tip-item-card google-anno-skip">
             <span className="tip-step-num">06</span>
             <h3>Review Every Mistake</h3>
             <p>Check the error breakdown after each test and re-drill the specific keys and words you keep missing.</p>
@@ -1585,7 +1585,7 @@ const Home: React.FC = () => {
       </section>
 
       {/* 7. Certificate instructions */}
-      <section className="home-section certificate-info-section-clean" aria-labelledby="home-cert-heading">
+      <section className="home-section certificate-info-section-clean google-anno-skip" aria-labelledby="home-cert-heading">
         <div className="about-section-head">
           <div className="section-head-title-wrap">
             <h2 id="home-cert-heading">
@@ -1596,20 +1596,20 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-        <div className="cert-steps-grid-clean">
-          <div className="th-card cert-step-card-clean">
+        <div className="cert-steps-grid-clean google-anno-skip">
+          <div className="th-card cert-step-card-clean google-anno-skip">
             <span className="cert-step-num">01</span>
             <h3 className="cert-step-title">3 Timed Exam Sessions</h3>
             <p className="cert-step-desc">Complete 3 separate 10-minute exam sessions to verify consistent typing speed and accuracy across different passages.</p>
           </div>
 
-          <div className="th-card cert-step-card-clean">
+          <div className="th-card cert-step-card-clean google-anno-skip">
             <span className="cert-step-num">02</span>
             <h3 className="cert-step-title">Qualification Criteria</h3>
             <p className="cert-step-desc">Achieve a minimum speed of <strong>30 net WPM</strong>, <strong>95% character accuracy</strong> and <strong>150 typed words</strong> per session.</p>
           </div>
 
-          <div className="th-card cert-step-card-clean">
+          <div className="th-card cert-step-card-clean google-anno-skip">
             <span className="cert-step-num">03</span>
             <h3 className="cert-step-title">Instant QR Certificate</h3>
             <p className="cert-step-desc">After passing all 3 sessions, enter your candidate details to download a verified PDF certificate with a public QR verification code.</p>
@@ -1640,7 +1640,7 @@ const Home: React.FC = () => {
       <AdSlot kind="in-article" />
 
       {/* 8. Latest Government Exam Updates */}
-      <section className="home-section exam-updates-section" aria-labelledby="home-updates-heading">
+      <section className="home-section exam-updates-section google-anno-skip" aria-labelledby="home-updates-heading">
         <div className="about-section-head">
           <div className="section-head-title-wrap">
             <h2 id="home-updates-heading">
@@ -1654,29 +1654,29 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-        <div className="updates-board-grid">
-          <div className="th-card update-bulletin-card tone-blue">
+        <div className="updates-board-grid google-anno-skip">
+          <div className="th-card update-bulletin-card tone-blue google-anno-skip">
             <h3 className="bulletin-title">SSC CGL DEST Evaluation Rules</h3>
             <p className="bulletin-desc">
               15-minute qualifying DEST with ~2,000 key depressions. Error deductions are calculated per official Staff Selection Commission mistake weighting.
             </p>
           </div>
 
-          <div className="th-card update-bulletin-card tone-green">
+          <div className="th-card update-bulletin-card tone-green google-anno-skip">
             <h3 className="bulletin-title">Railway CBTST Typing Format</h3>
             <p className="bulletin-desc">
               10-minute session in English (30 WPM) or Hindi (25 WPM) with Devlys 010 and Mangal fonts. Backspace editing key is disabled on live test screens.
             </p>
           </div>
 
-          <div className="th-card update-bulletin-card tone-orange">
+          <div className="th-card update-bulletin-card tone-orange google-anno-skip">
             <h3 className="bulletin-title">Judicial &amp; Police Clerical Norms</h3>
             <p className="bulletin-desc">
               State-specific qualifying requirements ranging from 30 to 40 WPM with strict accuracy cutoffs (90%–95%) on judicial and legal terminology passages.
             </p>
           </div>
 
-          <div className="th-card update-bulletin-card tone-purple">
+          <div className="th-card update-bulletin-card tone-purple google-anno-skip">
             <h3 className="bulletin-title">CPCT Assessment Standardization</h3>
             <p className="bulletin-desc">
               Centralised typing proficiency scorecards recognised across state secretariats, revenue boards, and departmental promotion examinations.
@@ -1769,7 +1769,7 @@ const Home: React.FC = () => {
             <Link
               key={guide.path}
               to={guide.path}
-              className="th-card home-guide-card"
+              className="th-card home-guide-card google-anno-skip"
             >
               <h3 className="home-guide-title">{guide.title}</h3>
               <p className="home-guide-desc">{guide.desc}</p>
