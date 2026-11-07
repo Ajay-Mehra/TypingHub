@@ -1,6 +1,6 @@
 /**
  * Admin blog flow: HTML sanitising, input validation, raw-content capture
- * ahead of xss-clean, create/update route behaviour, public related posts
+ * ahead of the input sanitizer, create/update route behaviour, public related posts
  * and old-slug redirects.
  *
  * Pure unit tests. Mongoose statics and Document#save are stubbed, so no
@@ -125,7 +125,7 @@ function runValidationTests(assert) {
   assert(r.fields.tags.join(',') === 'SSC,typing', 'Tags are trimmed and de-duplicated');
   assert(validateBlogInput({ ...base, tags: 'a, b' }).fields.tags.length === 2, 'Comma-separated tags are accepted');
 
-  // xss-clean encodes "<" in every JSON string.
+  // The input sanitizer encodes "<" in every JSON string.
   assert(plainText('Speed &lt; accuracy') === 'Speed < accuracy', 'Plain fields undo the xss-clean "<" encoding');
   assert(plainText('Hi <b>there</b>') === 'Hi there', 'Plain fields drop tags');
   r = validateBlogInput({ ...base, content: '&lt;p>Encoded &amp;lt;b&gt; text&lt;/p>' });
@@ -162,13 +162,13 @@ function runValidationTests(assert) {
 }
 
 function runCaptureTests(assert) {
-  const { clean } = require('xss-clean/lib/xss');
+  const { clean } = require('../middleware/inputSanitizer');
   const body = { title: 'T', content: '<p>Hello <a href="/x">x</a></p>' };
   const req = { method: 'POST', path: '/api/blogs', body };
   captureRawBlogContent(req, null, () => {});
   req.body = clean(req.body);
-  assert(req.body.content.startsWith('&lt;p>'), 'xss-clean still encodes the body (precondition)');
-  assert(req.rawBlogContent === '<p>Hello <a href="/x">x</a></p>', 'Raw article HTML is captured before xss-clean');
+  assert(req.body.content.startsWith('&lt;p>'), 'the input sanitizer still encodes the body (precondition)');
+  assert(req.rawBlogContent === '<p>Hello <a href="/x">x</a></p>', 'Raw article HTML is captured before the input sanitizer');
   assert(!Object.keys(req).includes('rawBlogContent'), 'Captured content is not enumerable');
 
   const put = { method: 'PUT', path: `/api/blogs/${ID_A}`, body: { content: '<p>x</p>' } };

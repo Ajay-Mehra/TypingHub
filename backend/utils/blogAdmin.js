@@ -36,7 +36,7 @@ const DEFAULT_CATEGORY_IDS = [
 ];
 
 /**
- * xss-clean (global middleware) rewrites every "<" in a JSON body as "&lt;".
+ * The global input sanitizer (middleware/inputSanitizer.js) rewrites every "<" in a JSON body as "&lt;".
  * Plain-text fields are restored and any tags removed, so "a < b" stays text.
  */
 const plainText = (value, max) => {
@@ -102,8 +102,8 @@ const cleanImageUrl = (value) => {
 const isObjectIdString = (value) => typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value);
 
 /**
- * Article HTML. Prefer the raw body captured before xss-clean; fall back to
- * reversing xss-clean's "<" encoding for callers that bypassed the capture.
+ * Article HTML. Prefer the raw body captured before the input sanitizer; fall back to
+ * reversing the input sanitizer's "<" encoding for callers that bypassed the capture.
  */
 const articleHtml = (rawContent, cleanedContent) => {
   const source = typeof rawContent === 'string'
@@ -115,9 +115,9 @@ const articleHtml = (rawContent, cleanedContent) => {
 /**
  * Validates an admin create/update body.
  *
- * @param {object} body          req.body (after xss-clean)
+ * @param {object} body          req.body (after the input sanitizer)
  * @param {object} options
- * @param {string} [options.rawContent]  body.content before xss-clean
+ * @param {string} [options.rawContent]  body.content before the input sanitizer
  * @param {string[]} [options.categoryIds] categories that exist
  * @param {string} [options.selfId]      id of the post being edited
  * @param {object} [options.existing]    stored document when editing
@@ -278,8 +278,8 @@ module.exports = {
 };
 
 /**
- * Express middleware, mounted before xss-clean: keeps the untouched article
- * HTML of an admin blog create/update on req.rawBlogContent. xss-clean turns
+ * Express middleware, mounted before the input sanitizer: keeps the untouched article
+ * HTML of an admin blog create/update on req.rawBlogContent. The input sanitizer turns
  * every "<" into "&lt;", which stored the article as escaped text that the
  * request-time crawler snapshot then printed literally. The route still
  * authenticates the admin and runs sanitizeArticleHtml on this value.

@@ -7,7 +7,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const crypto = require('crypto');
 const mongoSanitize = require('express-mongo-sanitize');
-const xss = require('xss-clean');
+const { inputSanitizer } = require('./middleware/inputSanitizer');
 const hpp = require('hpp');
 const compression = require('compression');
 const fs = require('fs');
@@ -294,9 +294,9 @@ app.use(express.json({
 app.use(express.urlencoded({ extended: true, limit: jsonBodyLimit }));
 app.use(cookieParser());
 app.use(mongoSanitize());
-// Must run before xss-clean; see utils/blogAdmin.js.
+// Must run before the input sanitizer; see utils/blogAdmin.js.
 app.use(require('./utils/blogAdmin').captureRawBlogContent);
-app.use(xss());
+app.use(inputSanitizer());
 app.use(hpp());
 app.use(compression());
 
