@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import { config as fontAwesomeConfig } from '@fortawesome/fontawesome-svg-core';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import './index.css';
+import { startWebVitalsRum } from './utils/webVitalsRum';
 import App, { preloadRoute } from './App';
 import { BrowserRouter } from 'react-router-dom';
 
@@ -12,15 +13,17 @@ import { BrowserRouter } from 'react-router-dom';
 // prevents oversized default SVG boxes and avoids runtime style injection.
 fontAwesomeConfig.autoAddCss = false;
 
-// Performance monitoring
+// Console-only vitals reporting is useful while developing. In production
+// the field (RUM) reporting in utils/webVitalsRum.ts loads web-vitals after
+// the load event on an idle callback, so it never competes with startup.
 const reportWebVitals = (onPerfEntry?: (metric: any) => void) => {
   if (onPerfEntry && onPerfEntry instanceof Function) {
-    import('web-vitals').then(({ getCLS, getFID, getFCP, getLCP, getTTFB }) => {
-      getCLS(onPerfEntry);
-      getFID(onPerfEntry);
-      getFCP(onPerfEntry);
-      getLCP(onPerfEntry);
-      getTTFB(onPerfEntry);
+    import('web-vitals').then(({ onCLS, onFCP, onINP, onLCP, onTTFB }) => {
+      onCLS(onPerfEntry);
+      onFCP(onPerfEntry);
+      onINP(onPerfEntry);
+      onLCP(onPerfEntry);
+      onTTFB(onPerfEntry);
     });
   }
 };
@@ -182,12 +185,13 @@ try {
     ReactDOM.createRoot(rootElement).render(app);
   }
 
-  // Console-only vitals reporting is useful while developing, but loading the
-  // web-vitals chunk and its observers in production adds work to the same
-  // mobile startup window that Lighthouse measures.
+  // Console-only vitals reporting is useful while developing. Production sends
+  // field Core Web Vitals to GA4 via utils/webVitalsRum.ts, deferred after the
+  // load event so the startup window Lighthouse measures stays untouched.
   if (process.env.NODE_ENV === 'development') {
     reportWebVitals(console.log);
   }
+  startWebVitalsRum();
 } catch (error) {
   console.error('Error rendering app:', error);
   rootElement.replaceChildren();

@@ -18,7 +18,7 @@ const examUniqueCopy = {
   },
   'ssc-chsl-test': {
     "heading": "SSC CHSL Typing Test",
-    "pageTitle": "SSC CHSL Typing Test 2026 — Free 10-Min Mock Practice (35 WPM LDC & JSA) | TypingHub",
+    "pageTitle": "SSC CHSL Typing Test 2026 — Free 10-Min Mock Test (35 WPM English & 30 WPM Hindi) | TypingHub",
     "description": "Free SSC CHSL LDC/JSA typing practice: 10 minutes, 35 WPM English or 30 WPM Hindi in Unicode. Choose Easy, Medium or Hard passages and review practice speed, accuracy and mistakes.",
     "whatDiffers": [
       "LDC/JSA and DEO have different patterns: the cited CHSL 2026 notice gives LDC/JSA a 10-minute typing task and DEO a 15-minute skill test.",
@@ -34,7 +34,7 @@ const examUniqueCopy = {
   },
   'rrb-ntpc-test': {
     heading: 'RRB NTPC Typing Test',
-    pageTitle: 'RRB NTPC Typing Test — Free 10-Min CBTST Practice (30/25 WPM) | TypingHub',
+    pageTitle: 'RRB NTPC Typing Test 2026 — Free 10-Min CBTST Mock (Backspace Locked) | TypingHub',
     description: 'Free RRB NTPC CBTST-style practice for applicable CENs: 10 minutes, 30 WPM English / 25 WPM Hindi, no-Backspace practice and Easy-to-Hard passages. Read the 2026 notification update.',
     whatDiffers: [
       'Earlier CBTST notices prohibit editing tools. This practice locks Backspace and Delete and allows retyping after completing the passage; use the instructions for your own CEN.',

@@ -146,12 +146,12 @@ const pages = {
     canonical: 'https://typinghub.in/ssc-cgl-test'
   },
   'ssc-chsl-test': {
-    title: 'SSC CHSL Typing Test 2026 – Free LDC/JSA Mock, 10 Min',
+    title: 'SSC CHSL Typing Test 2026 — Free 10-Min Mock Test (35 WPM English & 30 WPM Hindi) | TypingHub',
     description: 'Free SSC CHSL LDC/JSA typing practice: 10 minutes, 35 WPM English or 30 WPM Hindi in Unicode. Choose Easy, Medium or Hard passages and review practice speed, accuracy and mistakes.',
     canonical: 'https://typinghub.in/ssc-chsl-test'
   },
   'rrb-ntpc-test': {
-    title: 'RRB NTPC Typing Test — Free 10-Min CBTST Practice (30/25 WPM) | TypingHub',
+    title: 'RRB NTPC Typing Test 2026 — Free 10-Min CBTST Mock (Backspace Locked) | TypingHub',
     description: 'Free RRB NTPC CBTST-style practice for applicable CENs: 10 minutes, 30 WPM English / 25 WPM Hindi, no-Backspace practice and Easy-to-Hard passages. Read the 2026 notification update.',
     canonical: 'https://typinghub.in/rrb-ntpc-test'
   },
@@ -330,7 +330,18 @@ const createStaticServer = () => http.createServer((request, response) => {
     'Content-Type': MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
     'Cache-Control': 'no-store'
   });
-  fs.createReadStream(filePath).pipe(response);
+  if (filePath === TEMPLATE_PATH) {
+    response.end(template);
+    return;
+  }
+  const stream = fs.createReadStream(filePath);
+  stream.on('error', () => {
+    if (!response.headersSent) {
+      response.writeHead(404);
+    }
+    response.end();
+  });
+  stream.pipe(response);
 });
 
 const listen = (server) => new Promise((resolve, reject) => {

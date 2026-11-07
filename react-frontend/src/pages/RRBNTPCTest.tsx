@@ -20,11 +20,11 @@ const config = {
 const RRBNTPCTest: React.FC = () => (
   <div id="rrb-ntpc-test-page">
     <Helmet>
-      <title>RRB NTPC Typing Test — Free 10-Min CBTST Practice (30/25 WPM) | TypingHub</title>
+      <title>RRB NTPC Typing Test 2026 — Free 10-Min CBTST Mock (Backspace Locked) | TypingHub</title>
       <meta name="description" content="Free RRB NTPC CBTST-style practice for applicable CENs: 10 minutes, 30 WPM English / 25 WPM Hindi, no-Backspace practice and Easy-to-Hard passages. Read the 2026 notification update." />
       <meta name="keywords" content="RRB NTPC Typing Test, Railway Skill Test Practice, RRB NTPC typing online free, Sr Clerk typing test, CBTST practice" />
       <link rel="canonical" href="https://typinghub.in/rrb-ntpc-test" />
-      <meta property="og:title" content="RRB NTPC Typing Test — Free 10-Min CBTST Practice (30/25 WPM) | TypingHub" />
+      <meta property="og:title" content="RRB NTPC Typing Test 2026 — Free 10-Min CBTST Mock (Backspace Locked) | TypingHub" />
       <meta property="og:description" content="Practise RRB NTPC-style typing online with English and Hindi passages, a 10-minute timer and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/rrb-ntpc-test" />
       <meta property="og:image" content="https://typinghub.in/images/og/exam-rrb-ntpc.jpg" />
