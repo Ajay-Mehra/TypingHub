@@ -7,16 +7,16 @@ export const patnaHighCourtData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['patna-high-court-test'],
   overview: [
-    '<strong>Patna High Court typing practice</strong> on this page uses a 10-minute session on legal text. Posts such as Assistant, Computer Operator-cum-Typist and Stenographer have included a typing or skill test, but each advertisement sets its own duration, language, speed, accuracy rule and whether the test is qualifying or carries marks.',
-    'The 40 WPM and 95% accuracy figures on this tool are deliberately demanding TypingHub practice targets, not official qualifying standards. Confirm your post and recruitment year before choosing a practice pattern; TypingHub does not reproduce the official marking system.'
+    '<strong>Patna High Court typing practice</strong> on this page follows the Computer Operator-cum-Typist PHC/02/2026 language targets: 400 English words at 40 WPM and 300 Hindi words at 30 WPM, with 10 minutes per language.',
+    'The notice sets minimum accuracy of 90% English and 85% Hindi and names Remington GAIL with Mangal for Hindi. This tool uses those thresholds for practice feedback; its error analysis does not reproduce the official marks. Assistant and Stenographer recruitments require their own instructions.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
     { icon: '⏱️', label: 'Practice duration', value: '10 minutes', sub: 'Default timer on this page' },
-    { icon: '⌨️', label: 'Practice speed', value: '40 WPM', sub: 'Tool target; check your recruitment notice' },
+    { icon: '⌨️', label: 'Practice speed', value: '40 / 30 WPM', sub: 'English / Hindi, COT 2026 reference' },
     { icon: '🌐', label: 'Language preparation', value: 'English / Hindi legal text', sub: 'Confirm the required language and keyboard layout' },
-    { icon: '🎯', label: 'Practice accuracy', value: '95%', sub: 'TypingHub target, not a universal recruitment cutoff' },
+    { icon: '🎯', label: 'Practice accuracy', value: '90% / 85%', sub: 'English / Hindi, COT 2026 reference' },
     { icon: '📄', label: 'Report', value: 'Speed and error analysis', sub: 'Does not establish official marks' },
     { icon: '🏛️', label: 'Recruitment scope', value: 'Post-specific', sub: 'Avoid mixing different advertisements' },
     { icon: '⚙️', label: 'Test nature', value: 'Check your notice', sub: 'Qualifying or marks-bearing varies by advertisement' },
@@ -52,7 +52,7 @@ export const patnaHighCourtData: ExamInfoData = {
     card2: {
       title: 'How to use the 10-minute timer here',
       items: [
-        { text: 'The 40 WPM / 95% target is set high so that a real requirement feels comfortable.' },
+        { text: 'Choose English for 40 WPM / 90% accuracy or Hindi for 30 WPM / 85% accuracy practice.' },
         { text: 'At the 5-minute mark you should be past the halfway point of your target word count.' },
         { text: 'Record where you stopped if time ran out; that line shows how far your pace is short.' }
       ]
@@ -158,8 +158,8 @@ export const patnaHighCourtData: ExamInfoData = {
   proTips: {
     title: 'Reading Your 10-Minute Report',
     tips: [
-      { num: 1, title: 'Simulate your notice', text: 'Once your advertisement is out, practise the exact duration and language it describes.' },
-      { num: 2, title: 'Treat accuracy as the hard part', text: 'The 95% practice target leaves little room for slips; fix recurring errors before chasing speed.' },
+      { num: 1, title: 'Use the correct language', text: 'Practise English and Hindi separately for the COT 2026 ten-minute language targets.' },
+      { num: 2, title: 'Build accuracy', text: 'Track the 90% English and 85% Hindi practice thresholds, then improve recurring errors before chasing speed.' },
       { num: 3, title: 'Correction strategy', text: 'Fix obvious large errors as you go and keep the rest of the run steady.' },
       { num: 4, title: 'Know the passage type', text: 'Practise judgments, statutes and petitions, which contain long words, names and citations.' },
       { num: 5, title: 'Start slow, finish strong', text: 'Build rhythm in the first 1–2 minutes, then hold a steady pace for the rest of the session.' }
@@ -170,12 +170,12 @@ export const patnaHighCourtData: ExamInfoData = {
     {
       tag: 'SPEED WPM',
       q: 'Which speed should I practise for?',
-      a: '40 WPM is the TypingHub practice target on this page. Use the speed stated in your advertisement for each language as the real requirement.'
+      a: 'The PHC/02/2026 COT scheme uses 40 WPM English and 30 WPM Hindi, with 10 minutes for each language. This page uses those language targets for practice; another post requires its own notice.'
     },
     {
       tag: 'ACCURACY LEVEL',
-      q: 'Is 95% accuracy an official cutoff?',
-      a: 'It is the configured TypingHub practice target on this page. How errors or accuracy are assessed is set by your recruitment notice; check your notification.'
+      q: 'What accuracy does the COT 2026 notice require?',
+      a: 'PHC/02/2026 sets 90% English and 85% Hindi minimum accuracy. This page now uses those thresholds for practice feedback. The advertisement does not define the detailed error denominator, so the TypingHub error report is not an official marks calculation.'
     },
     {
       tag: 'PASSAGE CONTENT',

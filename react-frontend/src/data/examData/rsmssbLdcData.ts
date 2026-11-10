@@ -74,7 +74,7 @@ export const rsmssbLdcData: ExamInfoData = {
     "title": "Practice Scores and Recruitment Marks",
     "notes": [
       {
-        "text": "The 2024 instructions require at least 9 of 25 marks in each of the four papers: about 180 correct English words or 144 correct Hindi words in a speed paper. SC/ST candidates get up to 5% relaxation in the minimum."
+        "text": "The 2026 Phase-II instructions require at least 9 of 25 marks in each of the four papers: 180 correct English words or 144 correct Hindi words in a speed paper before any applicable relaxation. SC/ST candidates get up to 5% relaxation in the minimum."
       },
       {
         "text": "Prepare for any Hindi and English components separately."
@@ -105,7 +105,7 @@ export const rsmssbLdcData: ExamInfoData = {
       "title": "Efficiency preparation",
       "items": [
         {
-          "text": "The 2024 tasks covered paragraph formatting, paging, header, footer, font, background, table border, spacing and word replace."
+          "text": "The 2026 instructions list paragraph formatting, paging, header, footer, font, background, table border, spacing and word replace among the efficiency tasks."
         },
         {
           "text": "Practise them in MS Word 2013 and MS Excel 2013; Ctrl+Z works, but copy-paste, right-click and Select All are disabled."
@@ -257,7 +257,7 @@ export const rsmssbLdcData: ExamInfoData = {
     {
       "tag": "SOURCE",
       "q": "Where are the RSSB typing instructions?",
-      "a": "The official archive lists Clerk Grade-II / Jr Asst 2024 instructions dated 12 December 2024. Find that notice or the equivalent for your cycle, and check later amendments."
+      "a": "Use RSSB’s Clerk Grade-II / Junior Assistant 2026 Phase-II instructions, RajKaj reference 25159618, and check your admit card and later amendments. The official instructions link is below."
     }
   ],
   relatedTests: [
@@ -269,8 +269,8 @@ export const rsmssbLdcData: ExamInfoData = {
     { title: 'Hindi Typing Paragraphs', sub: '10 passages in full', path: '/hindi-typing-paragraph' }
   ],
   disclaimer: {
-    "text": "Independent typing preparation. RSSB's 2024 Phase-II instructions (12 December 2024) set four 10-minute papers of 25 marks each (Hindi and English speed, Hindi and English efficiency in MS Word/Excel 2013), with a minimum of 9 marks in each. Confirm the scheme for your own cycle.",
-    "officialUrl": "https://rssb.rajasthan.gov.in",
-    "officialLabel": "RSSB official website"
+    "text": "Independent typing preparation. RSSB’s 2026 Phase-II instructions set four 10-minute papers of 25 marks each: Hindi and English speed, Hindi efficiency in MS Word 2013 and English efficiency in MS Excel 2013. Each paper needs at least 9 marks before applicable relaxation. This tool provides speed practice, not the separate efficiency assessment.",
+    "officialUrl": "https://rssb.rajasthan.gov.in/storage/news_item/1792682309.pdf",
+    "officialLabel": "RSSB 2026 Phase-II instructions"
   }
 };

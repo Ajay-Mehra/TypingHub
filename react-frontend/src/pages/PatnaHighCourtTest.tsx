@@ -3,19 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { patnaHighCourtData } from '../data/examData/patnaHighCourtData';
+import { patnaHighCourtPracticePreset } from '../data/patnaHighCourtPracticePreset';
 
 const config = {
+  ...patnaHighCourtPracticePreset,
   testName: 'Patna High Court',
-  timeLimit: 600,
   passageCategory: 'Patna High Court',
   showPassageLibrary: true,
-  hindiMinWpm: 30,
-  hindiLayout: 'remington' as const,
-  qualificationCriteria: { minWpm: 40, minAccuracy: 95 },
-  // PHC/02/2026 Annexure I gives 85% as the Hindi minimum.
-  hindiMinAccuracy: 85,
-  // The page's speed and accuracy are TypingHub practice targets.
-  evaluation: { practiceTarget: true },
 };
 
 const PatnaHighCourtTest: React.FC = () => (

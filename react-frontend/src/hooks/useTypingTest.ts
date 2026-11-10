@@ -36,6 +36,11 @@ interface TestConfig {
   disableBackspace?: boolean;
   /** The page fixes the Backspace rule; the student cannot change it. */
   lockBackspaceSetting?: boolean;
+  /** Space/Enter commits a word; only the unfinished word can be corrected. */
+  correctionMode?: 'current-word';
+  /** Individual exam controls; do not infer them from another exam's preset. */
+  disableDelete?: boolean;
+  disableEnter?: boolean;
   /**
    * The exam also allows a Hindi typing test. Setting this shows the Language
    * selector on the same test, and is the Hindi qualifying speed.
@@ -55,6 +60,7 @@ interface TestConfig {
 const HINDI_FALLBACK_CATEGORY = 'Hindi Typing Test';
 // More text than one keyboard commit can add in a single input event.
 const MAX_INSERT_CHARS = 30;
+const completedWordPrefix = (text: string) => text.slice(0, text.search(/\S*$/u));
 const PENDING_I = 'ि';
 const HALANT_SIGN = '्';
 
@@ -848,7 +854,7 @@ export const useTypingTest = (config: TestConfig) => {
   };
 
   const handleBackspaceSettingChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    if (!isRunning && !config.disableBackspace && !config.lockBackspaceSetting) setBackspaceEnabled(e.target.value === 'enabled');
+    if (!isRunning && !config.disableBackspace && !config.lockBackspaceSetting && !config.correctionMode) setBackspaceEnabled(e.target.value === 'enabled');
   };
 
   const commitTypedText = useCallback(
@@ -865,9 +871,16 @@ export const useTypingTest = (config: TestConfig) => {
   const handleTypingChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       if (!isRunning || isPaused) return;
-      const next = e.target.value;
+      if (config.disableEnter && /[\r\n]/u.test(e.target.value)) return;
+      const next = config.correctionMode === 'current-word'
+        ? normalizeQuotes(e.target.value).replace(/\r\n?|\n/g, ' ')
+        : e.target.value;
+      // Also protects committed words from phone deletion, autocorrect, undo
+      // and selection replacement, none of which needs a Backspace keydown.
+      if (config.correctionMode === 'current-word' && !next.startsWith(completedWordPrefix(typedText))) return;
       const native = e.nativeEvent as InputEvent;
       const inputType = native.inputType || '';
+      if (config.disableDelete && /^delete.*Forward$/u.test(inputType)) return;
       const composing = native.isComposing || inputType === 'insertCompositionText';
       const keyCounted = deleteKeyRef.current;
       deleteKeyRef.current = 0;
@@ -905,13 +918,41 @@ export const useTypingTest = (config: TestConfig) => {
       }
       commitTypedText(next);
     },
-    [isRunning, isPaused, backspaceEnabled, typedText, commitTypedText]
+    [isRunning, isPaused, backspaceEnabled, typedText, commitTypedText, config.correctionMode, config.disableDelete, config.disableEnter]
   );
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
       if (!isRunning || isPaused) return;
       lastKeypressTimeRef.current = Date.now();
+
+      if ((config.disableDelete && e.key === 'Delete') || (config.disableEnter && e.key === 'Enter')) {
+        e.preventDefault();
+        return;
+      }
+
+      if (config.correctionMode === 'current-word') {
+        // This guard must precede Hindi key emulation, which commits directly
+        // rather than passing through the browser's change event.
+        const el = typingAreaRef.current;
+        const boundary = completedWordPrefix(typedText).length;
+        const start = el?.selectionStart ?? typedText.length;
+        const end = el?.selectionEnd ?? start;
+        const editsText = e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Enter';
+        if (e.ctrlKey || e.metaKey || e.altKey ||
+            (editsText && start < boundary) ||
+            (e.key === 'Backspace' && start === end && start <= boundary)) {
+          e.preventDefault();
+          return;
+        }
+        if (e.key === 'Enter' && backspaceEnabled && !e.nativeEvent.isComposing) {
+          e.preventDefault();
+          pendingIRef.current = false;
+          commitTypedText(typedText.slice(0, start) + ' ' + typedText.slice(end));
+          requestAnimationFrame(() => typingAreaRef.current?.setSelectionRange(start + 1, start + 1));
+          return;
+        }
+      }
 
       const blocked = [
         'Tab', 'Enter', 'Escape', 'Home', 'End', 'PageUp', 'PageDown',
@@ -985,12 +1026,15 @@ export const useTypingTest = (config: TestConfig) => {
             // Delete removes the character AFTER the caret.
             count = selStart < el.value.length ? 1 : 0;
           }
-          deleteKeyRef.current = count;
-          if (count > 0) setBackspaceCount((prev) => prev + count);
+          // Restricted-mode edits may still be refused by the change guard
+          // (e.g. a software keyboard removes past the boundary). Count only
+          // the characters the accepted change actually removed in that mode.
+          deleteKeyRef.current = config.correctionMode === 'current-word' ? 0 : count;
+          if (count > 0 && config.correctionMode !== 'current-word') setBackspaceCount((prev) => prev + count);
         }
       }
     },
-    [isRunning, isPaused, backspaceEnabled, isHindi, hindiLayout, typedText, commitTypedText]
+    [isRunning, isPaused, backspaceEnabled, isHindi, hindiLayout, typedText, commitTypedText, config.correctionMode, config.disableDelete, config.disableEnter]
   );
 
   const preventClipboard = (e: React.ClipboardEvent) => e.preventDefault();

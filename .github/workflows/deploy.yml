@@ -53,6 +53,9 @@ jobs:
         run: npm test -- --watchAll=false --runInBand --runTestsByPath src/contexts/__tests__/AuthContext.test.tsx src/contexts/__tests__/CourseContext.test.tsx src/utils/__tests__/fetchInterceptor.test.ts
       - name: Check passage visibility during production startup
         run: node react-frontend/scripts/passage-startup.test.cjs
+      - name: Check exam-specific correction and free/paid practice presets
+        working-directory: react-frontend
+        run: npm test -- --watchAll=false --runInBand --runTestsByPath src/hooks/__tests__/rssbCorrection.test.tsx src/pages/__tests__/rssbPages.test.tsx
       - name: Check daily practice, certificate startup and reviewed imports
         working-directory: react-frontend
         run: npm test -- --watchAll=false --runInBand --runTestsByPath src/hooks/__tests__/generalPractice.test.tsx src/components/common/__tests__/PassageLibrary.test.tsx src/components/common/__tests__/CourseRevisionImport.test.tsx src/utils/__tests__/initialPassages.test.ts src/hooks/__tests__/certificateStart.test.tsx src/pages/__tests__/TypingCertificateTest.test.tsx src/utils/__tests__/certificateDownloader.test.ts src/utils/__tests__/certificatePresentation.test.ts

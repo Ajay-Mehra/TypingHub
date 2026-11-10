@@ -185,7 +185,7 @@ export const rajasthanHighCourtData: ExamInfoData = {
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during Rajasthan High Court typing test?',
-      a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
+      a: 'The January 2026 instructions for the 2022 joint recruitment allowed Backspace only within the current word; pressing Space locked the preceding word. This practice applies that limit, disables Delete and Enter, and allows retyping from the beginning if time remains. Confirm the instructions for your own recruitment.'
     },
     {
       tag: 'EXAM DURATION',

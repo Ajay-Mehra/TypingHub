@@ -74,6 +74,9 @@ export interface TypingEngineConfig {
    * disableBackspace). The selector is replaced by a read-only display.
    */
   lockBackspaceSetting?: boolean;
+  correctionMode?: 'current-word';
+  disableDelete?: boolean;
+  disableEnter?: boolean;
   /** The exam also has a Hindi typing test: shows Language on the same test. */
   hindiMinWpm?: number;
   defaultLanguage?: 'english' | 'hindi';
@@ -428,7 +431,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
                   hindiEnabled && `${mobileSettingsId}-language`,
                   isHindi && `${mobileSettingsId}-layout`,
                   `${mobileSettingsId}-mode`,
-                  (config.lockBackspaceSetting || !config.disableBackspace) && `${mobileSettingsId}-backspace`,
+                  (config.lockBackspaceSetting || config.correctionMode || !config.disableBackspace) && `${mobileSettingsId}-backspace`,
                 ].filter(Boolean).join(' ')}
                 onClick={() => setMobileSettingsOpen(open => !open)}
               >
@@ -523,18 +526,18 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
               )}
 
               <div className="test-header-right">
-                {config.lockBackspaceSetting && (
+                {(config.lockBackspaceSetting || config.correctionMode === 'current-word') && (
                 <div id={`${mobileSettingsId}-backspace`} className="selector-group selector-group--mobile-setting">
                   <label htmlFor="backspace-setting" className="selector-label">
                     {ICON_BACKSPACE} Backspace
                   </label>
-                  <select id="backspace-setting" value="fixed" disabled title="Set by the exam">
-                    <option value="fixed">{backspaceEnabled ? 'Allowed' : 'Not allowed'}</option>
+                  <select id="backspace-setting" value="fixed" disabled title={config.correctionMode === 'current-word' ? `Correct the current word before pressing ${config.disableEnter ? 'Space' : 'Space or Enter'}` : 'Set by the exam'}>
+                    <option value="fixed">{!backspaceEnabled ? 'Not allowed' : config.correctionMode === 'current-word' ? 'Word only' : 'Allowed'}</option>
                   </select>
                 </div>
                 )}
 
-                {!config.disableBackspace && !config.lockBackspaceSetting && (
+                {!config.disableBackspace && !config.lockBackspaceSetting && !config.correctionMode && (
                 <div id={`${mobileSettingsId}-backspace`} className="selector-group selector-group--mobile-setting">
                   <label htmlFor="backspace-setting" className="selector-label">
                     {ICON_BACKSPACE} Backspace

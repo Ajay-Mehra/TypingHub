@@ -3,18 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { rajasthanHighCourtData } from '../data/examData/rajasthanHighCourtData';
+import { rajasthanHighCourtPracticePreset } from '../data/rajasthanHighCourtPracticePreset';
 
 const config = {
+  ...rajasthanHighCourtPracticePreset,
   testName: 'Rajasthan High Court',
-  timeLimit: 300,
   passageCategory: 'Rajasthan High Court',
   showPassageLibrary: true,
-  hindiMinWpm: 25,
-  // The court tests Hindi in Kruti Dev 010.
-  hindiLayout: 'krutidev' as const,
-  qualificationCriteria: { minWpm: 25, minAccuracy: 85 },
-  // The page's speed and accuracy are TypingHub practice targets.
-  evaluation: { practiceTarget: true },
 };
 
 const RajasthanHighCourtTest: React.FC = () => (

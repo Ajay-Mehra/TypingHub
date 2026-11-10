@@ -161,7 +161,7 @@ export const examReferences: Record<string, ExamReference> = {
       {
         "title": "Computer Operator-cum-Typist 2026 advertisement (PDF)",
         "url": "https://patnahighcourt.gov.in/getfile/MTA1MDc%3D-m31Xuk1D5BQ%3D",
-        "note": "Minimum accuracy: 90% English and 85% Hindi. The 95% target in this tool is a practice setting."
+        "note": "Minimum accuracy: 90% English and 85% Hindi. This tool uses those thresholds for practice feedback; its error report does not reproduce official marks."
       },
       {
         "title": "Patna High Court recruitment notices",

@@ -44,6 +44,9 @@ export interface CoursePageLayoutProps {
   /** Exam rule turns Backspace off (see TypingEngineConfig). */
   disableBackspace?: boolean;
   lockBackspaceSetting?: boolean;
+  correctionMode?: TypingEngineConfig['correctionMode'];
+  disableDelete?: boolean;
+  disableEnter?: boolean;
   /** The exam also has a Hindi typing test (see TypingEngineConfig). */
   hindiMinWpm?: number;
   hindiMinAccuracy?: TypingEngineConfig['hindiMinAccuracy'];
@@ -68,6 +71,9 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   hidePassageSelector = false,
   disableBackspace,
   lockBackspaceSetting,
+  correctionMode,
+  disableDelete,
+  disableEnter,
   hindiMinWpm,
   hindiMinAccuracy,
   hindiLayout,
@@ -236,6 +242,9 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
     qualificationCriteria,
     disableBackspace,
     lockBackspaceSetting,
+    correctionMode,
+    disableDelete,
+    disableEnter,
     hindiMinWpm,
     hindiMinAccuracy,
     hindiLayout,

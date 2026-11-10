@@ -200,9 +200,9 @@ const examUniqueCopy = {
       "Half of Phase-II is not typing: two 10-minute efficiency papers in MS Word 2013 and MS Excel 2013 (15 questions per language). RSSB recruitment is separate from the Rajasthan High Court’s."
     ],
     "uniqueFaqs": [
-      { tag: "HINDI", q: "Can I practise the RSMSSB LDC Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets a 25 WPM Hindi practice target, opens on the Kruti Dev 010 layout, which uses the same typewriter keys as DevLys 010, and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. RSSB uses DevLys 010; wrong matras earn no marks." },
-      { tag: "SPEED", q: "What typing speed do I need for RSSB LDC?", a: "The RSSB instructions of 12 December 2024 set no WPM bar. Each correct word earns 0.05 marks in English or 0.0625 in Hindi, and each paper needs at least 9 of 25 marks: about 180 correct English words or 144 correct Hindi words in 10 minutes. SC/ST candidates get up to 5% relaxation in the minimum." },
-      { tag: "BACKSPACE", q: "Can I use Backspace in the RSSB typing test?", a: "In the speed test, only until you press Space or Enter for the next word; after that the word is locked. In the efficiency test Backspace and Ctrl+Z work (RSSB instructions, 12 December 2024)." },
+      { tag: "HINDI", q: "Can I practise the RSMSSB LDC Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu. This tool provides Unicode Hindi on a Kruti Dev-based typewriter practice layout with a 25 WPM feedback target. RSSB prescribes DevLys 010 and warns that some keys may differ from its illustrative chart. Check the board’s official mock for the exact layout; this tool does not reproduce the licensed DevLys font." },
+      { tag: "SPEED", q: "What typing speed do I need for RSSB LDC?", a: "The RSSB 2026 Phase-II instructions score correct words rather than set a WPM bar. Each correct word earns 0.05 marks in English or 0.0625 in Hindi, and each paper needs at least 9 of 25 marks: 180 correct English words or 144 correct Hindi words in 10 minutes before applicable relaxation. SC/ST candidates get up to 5% relaxation in the minimum." },
+      { tag: "BACKSPACE", q: "Can I use Backspace in the RSSB typing test?", a: "In the speed test, correct only the current word before pressing Space or Enter. This practice screen applies that word lock. The separate efficiency test allows Backspace and Ctrl+Z under the RSSB 2026 instructions." },
       { tag: "DATE", q: "When is the RSSB LDC 2026 typing test?", a: "RSSB’s Phase-II instructions dated 22 October 2026 schedule tests for 21–24, 26, 28 and 29 December 2026. Check the board’s notice and your admit card for your assigned date." },
     ]
   },
@@ -298,11 +298,11 @@ const examUniqueCopy = {
     "description": "Patna High Court typing practice with a post-specific reference to the Computer Operator-cum-Typist 2026 scheme.",
     "whatDiffers": [
       "The COT 2026 notice lists 400 English words at 40 WPM and 300 Hindi words at 30 WPM, with 10 minutes per language.",
-      "The COT 2026 minimum accuracy is 90% English and 85% Hindi. The 95% target in this tool is a separate practice setting.",
+      "The COT 2026 minimum accuracy is 90% English and 85% Hindi. This tool uses those thresholds for practice feedback, without claiming the official marks calculation.",
       "This COT scheme does not establish the rules for Assistant or Stenographer recruitment. Check the named post."
     ],
     "uniqueFaqs": [
-      { tag: "HINDI", q: "Can I practise the Patna High Court Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM with 85% accuracy Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The PHC/02/2026 advertisement names Remington GAIL with the Mangal font." },
+      { tag: "HINDI", q: "Can I practise the Patna High Court Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM with 85% accuracy Hindi target, opens on the Remington GAIL practice layout and lists Hindi passages. Keep your keyboard on English; the test maps physical keys to Unicode Hindi. The PHC/02/2026 advertisement names Remington GAIL with the Mangal font." },
       {
         "tag": "SCOPE",
         "q": "Does the COT scheme apply to all Patna High Court posts?",
