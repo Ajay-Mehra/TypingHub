@@ -16,7 +16,7 @@ const LINKS = [
   { to: '/typing-test', icon: faKeyboard, color: 'blue', title: 'Free Typing Test', text: 'English or Hindi, 1 to 15 minutes, with a full error report.' },
   { to: '/hindi-typing-test', icon: faLanguage, color: 'green', title: 'Hindi Typing Test', text: 'Remington GAIL (Kruti Dev keys) or Inscript, in Unicode Mangal.' },
   { to: '/exam-wise-test', icon: faClipboardCheck, color: 'orange', title: 'Exam Wise Test', text: 'Free tests set to each exam’s time, speed and rules.' },
-  { to: '/typing-course', icon: faGraduationCap, color: 'purple', title: 'Typing Courses', text: 'Premium exam passages and the 30-level typing course.' },
+  { to: '/typing-course', icon: faGraduationCap, color: 'purple', title: 'Government Exam Typing Course', text: 'Premium exam passages and the 30-level typing course.' },
   { to: '/blog', icon: faBookOpen, color: 'blue', title: 'Exam Guides', text: 'Typing rules, speed targets and preparation guides.' },
 ];
 

@@ -441,7 +441,7 @@ const TypingCourseLanding: React.FC = () => {
   return (
     <>
       <Helmet>
-        <title>Government Exam Typing Courses 2026 — Hindi &amp; English Speed Training | TypingHub</title>
+        <title>Government Exam Typing Course 2026 — Hindi &amp; English Speed Training | TypingHub</title>
         <meta name="description" content="Master typing for government exams with our comprehensive course. Expert-led training for SSC-CGL, CHSL, RRB-NTPC with real exam patterns in Hindi & English." />
         <meta name="keywords" content="typing course, government exam typing, SSC typing training, RRB typing course, Hindi typing course, English typing course, typing certification" />
         <link rel="canonical" href="https://typinghub.in/typing-course" />
@@ -501,7 +501,7 @@ const TypingCourseLanding: React.FC = () => {
               <div className="tcl-courses-header-text">
                 <h1 className="tcl-gov-section-title" style={{ textAlign: 'left', margin: 0 }}>
                   <FontAwesomeIcon icon={faKeyboard} style={{ color: '#2563eb', marginRight: '8px' }} />
-                  Our Premium Courses
+                  Government Exam Typing Courses
                 </h1>
                 <p className="tcl-gov-section-subtitle" style={{ textAlign: 'left' }}>
                   Paid exam-pattern courses. Core mocks on the site stay free.
