@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import VerifiedSelections from '../components/common/VerifiedSelections';
-import { CSIR_JSA_EVALUATION, CSIR_JSA_PRACTICE_CRITERIA } from '../utils/csirJsaPractice';
+import { CSIR_JSA_EVALUATION, CSIR_JSA_PRACTICE_CRITERIA, CSIR_JSA_PRACTICE_TARGETS } from '../utils/csirJsaPractice';
 import { csirJsaData } from '../data/examData/csirJsaData';
 
 const config = {
@@ -13,6 +13,8 @@ const config = {
   hindiMinWpm: 30,
   qualificationCriteria: CSIR_JSA_PRACTICE_CRITERIA,
   evaluation: CSIR_JSA_EVALUATION,
+  practiceTargets: CSIR_JSA_PRACTICE_TARGETS,
+  practiceTargetLabel: 'Practice scheme',
   showPassageLibrary: true,
 };
 

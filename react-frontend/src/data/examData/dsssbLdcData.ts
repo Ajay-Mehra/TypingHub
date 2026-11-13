@@ -3,14 +3,15 @@ import { ExamInfoData } from '../../types/examInfo';
 import { examUniqueCopy } from '../examUniqueCopy';
 
 // Source: DSSSB Advt No. 05/2023 dated 22 Dec 2023 (Post Code 802/23) and the
-// DSSSB typing-test notice and general instructions. Researched 9 Oct 2026.
+// DSSSB typing-test notice and July2026general instructions (all6pages
+// rendered/read13Nov). No93% character accuracy or7%error rule established.
 export const dsssbLdcData: ExamInfoData = {
   examName: 'DSSSB LDC Typing Test',
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['dsssb-ldc-test'],
   overview: [
-    'The <strong>DSSSB LDC / Junior Assistant typing test</strong> is the skill test for Delhi government clerical posts such as Grade-IV / Junior Assistant, LDC-cum-Typist, LDC and Junior Assistant in various departments. DSSSB Advt No. 05/2023 (Post Code 802/23, dated 22 December 2023) asks for <strong>35 WPM in English</strong> or <strong>30 WPM in Hindi</strong> (10,500 / 9,000 key depressions per hour), in the language chosen in the application.',
-    'The typing-test notice says the skill test is held only on computers, with <strong>10 minutes</strong> allowed (15 minutes for PwBD candidates), in <strong>screen-to-screen mode</strong>. It is a pass/fail stage; merit comes from the one-tier written exam. The documents read for this page do not state how mistakes are counted or whether Backspace works. This page practises the English test with a 10-minute timer and a 35 WPM, 93% accuracy target.'
+    'The <strong>DSSSB LDC / Junior Assistant typing test</strong> is the skill test for Delhi government clerical posts such as Grade-IV / Junior Assistant, LDC-cum-Typist, LDC and Junior Assistant in various departments. DSSSB Advt No. 05/2023 (Post Code 802/23, dated 22 December 2023) asks for <strong>35 WPM in English</strong> or <strong>30 WPM in Hindi</strong> (10,500 / 9,000 key depressions per hour), in the language selected under the applicable skill-test instructions.',
+    'The July 2026 general instructions give <strong>10 minutes</strong> (15 for eligible PwBD candidates) in <strong>screen-to-screen mode</strong>. Hindi uses KrutiDev/Mangal with Remington GAIL/Inscript options. For that sitting, language was selected through OARS in advance and could not be changed on test day. The reviewed instructions do not establish a numeric error allowance or Backspace restriction. The <strong>93% character-accuracy indicator and general error report here are practice targets</strong>, not an official 7% error rule or qualifying result.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -19,7 +20,7 @@ export const dsssbLdcData: ExamInfoData = {
     { icon: '⌨️', label: 'English speed', value: '35 WPM', sub: '10,500 key depressions per hour' },
     { icon: '🌐', label: 'Hindi option', value: '30 WPM', sub: '9,000 key depressions per hour' },
     { icon: '💻', label: 'Mode', value: 'Computer, screen-to-screen', sub: 'Per the DSSSB typing-test notice' },
-    { icon: '🏆', label: 'Nature of test', value: 'Pass / fail', sub: 'Merit from the one-tier written exam' },
+    { icon: '🏆', label: 'Selection basis', value: 'Written examination scores', sub: 'Skill test as required for the post' },
     { icon: '🎯', label: 'Error rule', value: 'Not stated', sub: 'Check the instructions with your admit card' }
   ],
   eligiblePosts: {
@@ -40,11 +41,11 @@ export const dsssbLdcData: ExamInfoData = {
       { category: 'English', requirement: '35 WPM (10,500 KDPH)', statusBadge: { text: '10 minutes', type: 'blue' } },
       { category: 'Hindi', requirement: '30 WPM (9,000 KDPH)', statusBadge: { text: '10 minutes', type: 'blue' } }
     ],
-    tableFooter: 'The language is chosen in the application form; English is the default. PwBD candidates get 15 minutes.',
+    tableFooter: 'For the July 2026 sitting, candidates selected English/Hindi through OARS from 9–13 July; no selection meant English and test-day changes were not allowed. The practice selector is for training before an attempt.',
     notes: [
       { text: 'The typing test is held only on computers, in screen-to-screen mode' },
       { text: 'Hindi typing is in KrutiDev or Mangal font, on a Remington GAIL or Inscript layout, per the cited instructions' },
-      { text: 'The documents read do not state how mistakes are counted or whether Backspace works', isWarning: true }
+      { text: 'The reviewed 802/23 instructions do not state the numeric error allowance or Backspace policy. The 93% character-accuracy target here is practice feedback', isWarning: true }
     ]
   },
   testPattern: {
@@ -56,7 +57,7 @@ export const dsssbLdcData: ExamInfoData = {
         { badge: '2', badgeType: 'info', text: 'Time allowed: 10 minutes (PwBD: 15 minutes)' },
         { badge: '3', badgeType: 'info', text: 'Screen-to-screen mode' },
         { badge: '4', badgeType: 'info', text: 'English 35 WPM or Hindi 30 WPM' },
-        { badge: '5', badgeType: 'info', text: 'Pass / fail; merit from the written exam' }
+        { badge: '5', badgeType: 'info', text: 'Written examination scores determine merit; the post also requires its skill test' }
       ]
     },
     card2: {
@@ -99,7 +100,7 @@ export const dsssbLdcData: ExamInfoData = {
     {
       tag: 'MERIT',
       q: 'Does the DSSSB typing test add marks?',
-      a: 'No. It is a pass/fail stage. Merit comes from the one-tier written exam.'
+      a: 'The advertisement uses written-examination scores for final merit and requires the applicable skill test. The reviewed typing instructions specify speed standards, not a separate typing-marks table. The report here is practice feedback.'
     },
     {
       tag: 'BACKSPACE',
@@ -116,7 +117,7 @@ export const dsssbLdcData: ExamInfoData = {
     { title: '35 WPM Typing Test', sub: '350 words / 10 min', path: '/35-wpm-typing-test' }
   ],
   disclaimer: {
-    text: 'Independent preparation guidance based on DSSSB Advertisement No. 05/2023 (Post Code 802/23, dated 22 December 2023) and the DSSSB typing-test notice, checked 9 October 2026. Each later advertisement sets its own posts and rules; read yours.',
+    text: 'Independent practice based on DSSSB Advertisement 05/2023 and the July 2026 802/23 typing instructions, visually reviewed on 13 November 2026. The general practice report and character-accuracy target are not an official result. Later post codes and sitting instructions can differ.',
     officialUrl: 'https://dsssb.delhi.gov.in',
     officialLabel: 'DSSSB official website'
   }

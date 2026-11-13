@@ -8,7 +8,8 @@ export const epfoSsaData: ExamInfoData = {
   ...examUniqueCopy['epfo-ssa-test'],
   overview: [
     'The <strong>EPFO Social Security Assistant (SSA) Skill Test</strong> was a qualifying typing test in the 2023 recruitment, which EPFO conducted through NTA (National Testing Agency).',
-    'For the 2023 recruitment, candidates needed <strong>35 w.p.m. in English</strong> (10,500 key depressions per hour) or <strong>30 w.p.m. in Hindi</strong> (9,000 key depressions per hour) on computer. Check the next EPFO notice for the rules that apply to you.'
+    'For the 2023 recruitment, candidates needed <strong>35 w.p.m. in English</strong> (10,500 key depressions per hour) or <strong>30 w.p.m. in Hindi</strong> (9,000 key depressions per hour) over ten minutes. The archived official instructions specify <strong>Mangal with Inscript for Hindi</strong> and permit corrections throughout the sitting. This page uses its own language banks with an Inscript Hindi default. Check the next EPFO notice for the rules that apply to you.',
+    'The general TypingHub aligner uses full and half word weights, while the 2023 EPFO instructions list the specified omission, spelling, paragraphing, punctuation and extra-content errors as full mistakes. The report and 95% character-accuracy indicator are <strong>practice feedback</strong>, not an official qualifying result or published error allowance.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -33,7 +34,7 @@ export const epfoSsaData: ExamInfoData = {
       { text: 'English: 35 w.p.m. (10,500 key depressions per hour) on computer', isWarning: false },
       { text: 'Hindi: 30 w.p.m. (9,000 key depressions per hour) on computer', isWarning: false },
       { text: 'The skill test was qualifying in nature', isWarning: false },
-      { text: 'Error limits and evaluation rules are set by the notice and test instructions — check the next EPFO notice', isWarning: true }
+      { text: 'The 2023 instructions list the specified mistakes as full errors; they do not publish a 95% character-accuracy threshold. That indicator here is a practice target', isWarning: true }
     ]
   },
   testPattern: {
@@ -50,9 +51,9 @@ export const epfoSsaData: ExamInfoData = {
     card2: {
       title: 'Check Your Notice',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'EPFO’s November 2023 notice gave 10 minutes for the passage (15 minutes for eligible PwBD candidates with a scribe); Hindi font/layout follow the test instructions' },
-        { badge: 'i', badgeType: 'info', text: 'Whether editing keys may be used is set by the test instructions' },
-        { badge: 'i', badgeType: 'info', text: 'How errors are counted is set by the evaluation rules for your recruitment' },
+        { badge: 'i', badgeType: 'info', text: 'The November 2023 instructions gave 10 minutes, or 15 for PwBD candidates eligible for a scribe; Hindi used Mangal with Inscript' },
+        { badge: 'i', badgeType: 'info', text: 'Those instructions allowed correction at any time and Backspace while the timer continued' },
+        { badge: 'i', badgeType: 'info', text: 'Official speed was correct five-stroke words divided by ten; this general practice report does not reproduce every official error rule' },
         { badge: 'i', badgeType: 'info', text: 'Requirements may change in the next EPFO recruitment' }
       ]
     }
@@ -188,12 +189,12 @@ export const epfoSsaData: ExamInfoData = {
     {
       tag: 'HINDI FONT',
       q: 'Which Hindi font and layout are used for EPFO SSA test?',
-      a: 'We could not confirm an official font or keyboard layout. Check the notice and test instructions for your recruitment.'
+      a: 'Point 3 of the archived official November 2023 SSA instructions names Mangal font with Inscript keyboard layout for Hindi. This page defaults to Inscript with Unicode output. Confirm the requirement for a later recruitment cycle.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during EPFO SSA typing test?',
-      a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
+      a: 'The 2023 instructions permit correction at any time during the test and expressly allow Backspace while the timer continues. This practice leaves Backspace enabled by default and does not impose a committed-word lock. Check later instructions for your cycle.'
     },
     {
       tag: 'MERIT & MARKS',
@@ -203,7 +204,7 @@ export const epfoSsaData: ExamInfoData = {
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in EPFO SSA typing test?',
-      a: 'How mistakes are counted is set by your recruitment’s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
+      a: 'The 2023 instructions list omitted words, spelling, paragraphing, punctuation and extra content as full mistakes, then define speed as correct words divided by ten. They count words from total strokes including spaces divided by five, but do not fully explain the derivation of correct words. TypingHub’s full/half aligner and character accuracy are practice metrics rather than that official result.'
     }
   ],
   relatedTests: [
@@ -215,7 +216,7 @@ export const epfoSsaData: ExamInfoData = {
     { title: '35 WPM Typing Test', sub: '350 words / 10 min', path: '/35-wpm-typing-test' }
   ],
   disclaimer: {
-    text: 'Speed requirements on this page come from the 2023 EPFO SSA recruitment notice. Patterns can change with each recruitment, so always check the next EPFO notice.',
+    text: 'The 2023 direct-recruitment advertisement and archived official November 2023 instructions were reviewed on 13 November 2026. The general practice report is not an official EPFO result. Departmental/probation tests and later recruitment cycles can differ; check the applicable current notice.',
     officialUrl: 'https://epfindia.gov.in',
     officialLabel: 'epfindia.gov.in — check the latest notice'
   }

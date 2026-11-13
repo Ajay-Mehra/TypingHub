@@ -11,7 +11,7 @@ export const csirJsaData: ExamInfoData = {
   ...examUniqueCopy['csir-jsa-test'],
   overview: [
     'The <strong>CSIR Junior Secretariat Assistant (JSA) typing test</strong> is the skill test for JSA (General, F&amp;A and S&amp;P) posts at Level 2 in CSIR laboratories. Each lab advertises separately, but the rule comes from CSIR’s letters of 23 April 2014 and 13 July 2015, which adopt the Staff Selection Commission’s methodology: <strong>35 WPM in English</strong> (10,500 key depressions per hour) or <strong>30 WPM in Hindi</strong> (9,000), in <strong>10 minutes</strong>, in the language chosen in the application.',
-    'Words are counted as key strokes divided by 5. Mistakes up to <strong>5%</strong> (UR/OBC/SC/OH/VH) or <strong>7%</strong> (ST/HH/ESM) are ignored, and net speed is reduced by the mistakes beyond that allowance. The test is qualifying; merit comes from Paper-II. Labs differ on format and keys: NAL’s October 2025 notice allowed Backspace with screen-to-screen typing, while CDRI’s June 2025 instructions prohibited it with paper-to-screen typing. This page offers English and Hindi practice using a 10-minute, 5% allowance preset; it does not automatically switch to the 7% relaxation.'
+    'Words are counted as key strokes divided by 5. Mistakes up to <strong>5%</strong> (UR/OBC/SC/OH/VH) or <strong>7%</strong> (ST/HH/ESM) are ignored, and net speed is reduced by the mistakes beyond that allowance. The test is qualifying; merit comes from Paper-II. Labs differ on format and keys: NAL’s October 2025 notice allowed Backspace with screen-to-screen typing, while CDRI’s June 2025 instructions prohibited it with paper-to-screen typing. Open the passage library and select a named historical CDRI or NAL/4PI practice scheme to match its editing keys and paper/screen format, then choose the applicable 5% or 7% allowance. The default is general 5% practice, not a rule for every lab.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -30,7 +30,7 @@ export const csirJsaData: ExamInfoData = {
       'Junior Secretariat Assistant (Finance & Accounts)',
       'Junior Secretariat Assistant (Stores & Purchase)'
     ],
-    footerNote: 'Each laboratory publishes its own instructions. This simulator uses the 5% allowance practice preset; it does not automatically switch to the 7% category relaxation. Match the format and editing keys to your lab notice.'
+    footerNote: 'Each laboratory publishes its own instructions. Select the laboratory practice scheme and its 5% or 7% allowance before Start. The general default is 5%; match your actual notice rather than assuming the default applies.'
   },
   qualifyingStandards: {
     title: 'How CSIR Works Out Net Speed',
@@ -75,7 +75,7 @@ export const csirJsaData: ExamInfoData = {
     tips: [
       { num: 1, title: 'Know your allowance', text: 'At 350 words, 5% is about 17 mistakes. Each mistake beyond that costs a full word per minute in the worked example.' },
       { num: 2, title: 'Fix full mistakes first', text: 'Omitted and added words are full mistakes. Keep your eyes on the passage so you do not skip words.' },
-      { num: 3, title: 'Practise with Backspace off', text: 'If your lab follows CDRI’s 2025 rule, Backspace will not work. Switch it off here for some runs.' }
+      { num: 3, title: 'Practise with Backspace off', text: 'Choose CDRI 2025 practice for fixed no-Backspace, or NAL/4PI 2025 practice for allowed Backspace. Read your own lab notice for later cycles.' }
     ]
   },
   proTips: {

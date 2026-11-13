@@ -225,7 +225,7 @@ export const upssscJaData: ExamInfoData = {
       {
         "num": 2,
         "title": "Confirm correction rules",
-        "text": "The historical instructions limited Backspace to the current and preceding word. This practice screen offers configurable editing and does not enforce that two-word restriction."
+        "text": "This historical-instruction practice preset limits corrections to the current and immediately preceding word. Earlier committed text stays locked even after repeated deletions. Confirm the instructions for your current recruitment."
       }
     ]
   },

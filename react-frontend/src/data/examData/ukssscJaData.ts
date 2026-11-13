@@ -2,36 +2,35 @@ import { practiceErrorEvaluation } from '../practiceErrorEvaluation';
 import { ExamInfoData } from '../../types/examInfo';
 import { examUniqueCopy } from '../examUniqueCopy';
 
-// Sources: UKSSSC standing typing-test instructions (uploaded June 2025, read
-// 17 Oct 2026): Kruti Dev 010 font, 10 minutes, minimum 4,000 KDPH, errors up
-// to 5% of key depressions ignored, then 5 correct KD cut per wrong KD,
-// Qualified / Not Qualified only. Advt 80/UKSSSC/2026 (31 Aug 2026) is a
-// scanned PDF; its post count and written-exam date are REPORTED.
+// Visually reviewed13November2026: standing typing instructions pp.1–3,
+// Advt80 pp.1–3,7–9, and the4November written-exam postponement notice.
+// Hindi4000KDPH is not universal for all posts: e.g. Senior Assistant p.7
+// names25WPM Hindi/30English; Transport JA p.9 adds separate data-entry criteria.
 export const ukssscJaData: ExamInfoData = {
   examName: 'UKSSSC Junior Assistant Typing Test',
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['uksssc-junior-assistant-test'],
   overview: [
-    'The <strong>UKSSSC Junior Assistant typing test</strong> is a Hindi typing test on computer. Under the Commission’s standing typing-test instructions it lasts <strong>10 minutes</strong>, is typed in the <strong>Kruti Dev 010</strong> font, and needs a minimum speed of <strong>4,000 key depressions per hour (KDPH)</strong>. It is qualifying: the result is only Qualified or Not Qualified.',
-    'Errors up to 5% of the total key depressions are ignored. Above that, 5 correct key depressions are cut for each wrong one before KDPH is worked out. Published coverage of Advt 80/UKSSSC/2026 (Inter Level Group C, including Junior Assistant) reports about 553 posts and a written exam on 15 November 2026; the typing test comes after the written exam and has not been dated. This page opens in Hindi on the Kruti Dev 010 keys with a 14 WPM target (about 4,200 KDPH, just above the bar). TypingHub does not apply the Commission’s key-depression error rule, so treat the result as practice feedback.'
+    'This page provides <strong>Hindi-focused UKSSSC Junior Assistant practice</strong>. The standing typing instructions describe a <strong>10-minute Hindi test in Kruti Dev 010</strong>, a minimum of <strong>4,000 key depressions per hour</strong> and a Qualified/Not Qualified result. Advt 80/2026 includes several posts with different technical requirements; use the row for your post rather than treating one scheme as universal.',
+    'The standing instructions ignore errors up to 5% of total key depressions and then deduct 5 correct key depressions per excess wrong key depression. TypingHub’s Unicode character and weighted-word analysis does not reproduce that physical-key-depression calculation. The <strong>14 WPM/95% character-accuracy indicators are training targets</strong>. The Commission’s <strong>4 November 2026 notice postponed the proposed 15 November written exam</strong> for Advt 80; that notice does not give a replacement date.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
     { icon: '⏱️', label: 'Duration', value: '10 minutes', sub: 'The test closes on its own' },
-    { icon: '⌨️', label: 'Minimum speed', value: '4,000 KDPH', sub: 'About 13 WPM at 5 key depressions per word' },
+    { icon: '⌨️', label: 'Standing Hindi scheme', value: '4,000 KDPH', sub: 'Physical-key-depression standard; check your post' },
     { icon: '🔤', label: 'Font', value: 'Kruti Dev 010', sub: 'Typewriter key order; this page types Unicode' },
     { icon: '🏆', label: 'Nature of test', value: 'Qualifying', sub: 'Qualified / Not Qualified only' },
     { icon: '✏️', label: 'Error allowance', value: '5% of key depressions', sub: 'Then 5 correct KD cut per wrong KD' },
-    { icon: '📅', label: 'Written exam', value: '15 Nov 2026 (reported)', sub: 'Typing test date not announced' }
+    { icon: '📅', label: 'Written exam', value: '15 Nov date postponed', sub: 'Official notice: 4 November 2026' }
   ],
   eligiblePosts: {
     title: 'Posts Covered on This Page',
     posts: [
       'Junior Assistant (Inter Level Group C, Advt 80/UKSSSC/2026)',
-      'Other Advt 80 posts whose notice asks for the 4,000 KDPH Hindi typing test'
+      'Hindi preparation for posts whose applicable notice specifies 4,000 KDPH'
     ],
-    footerNote: 'The High Court Nainital Junior Assistant posts (Advt 78/UKSSSC/2026) are a separate recruitment with their own skill test. Check which advertisement you applied under.'
+    footerNote: 'Advt 80 also includes posts with English or separate data-entry requirements. This bank covers Hindi practice only. High Court Nainital posts under Advt 78 are a separate recruitment.'
   },
   qualifyingStandards: {
     title: 'What the UKSSSC Typing Instructions State',
@@ -41,11 +40,11 @@ export const ukssscJaData: ExamInfoData = {
       { category: 'Minimum speed', requirement: '4,000 key depressions per hour', statusBadge: { text: 'Stated', type: 'green' } },
       { category: 'Font', requirement: 'Kruti Dev 010', statusBadge: { text: 'Stated', type: 'green' } },
       { category: 'Errors', requirement: 'Up to 5% of KD ignored; then 5 correct KD cut per wrong KD', statusBadge: { text: 'Stated', type: 'green' } },
-      { category: 'Typing test date', requirement: 'After the written exam (reported 15 Nov 2026)', statusBadge: { text: 'Not announced', type: 'yellow' } }
+      { category: 'Advt 80 written exam', requirement: 'Proposed 15 November date postponed by the 4 November 2026 notice', statusBadge: { text: 'Official update', type: 'yellow' } }
     ],
     tableFooter: 'The instructions also allow a 2-minute trial before the test. A correct Space counts as a key depression; a wrong Space counts against you.',
     notes: [
-      { text: '4,000 KDPH is about 667 key depressions in 10 minutes, roughly 13 words per minute' },
+      { text: '4,000 KDPH corresponds to about 667 physical key depressions in ten minutes; Unicode character counts are not a substitute for that measurement' },
       { text: 'A wrong key shows on screen; Backspace may erase it, or Space moves on' },
       { text: 'Function keys and shortcut keys are not allowed in the test', isWarning: true }
     ]
@@ -64,9 +63,10 @@ export const ukssscJaData: ExamInfoData = {
     card2: {
       title: 'How This Practice Page Differs',
       items: [
-        { badge: 'i', badgeType: 'info', text: 'Speed is reported in WPM; 14 WPM is about 4,200 KDPH' },
+        { badge: 'i', badgeType: 'info', text: '14 WPM and 95% character accuracy are training indicators, not proof of meeting official KDPH' },
         { badge: 'i', badgeType: 'info', text: 'Mistakes are counted per word, not per key depression' },
-        { badge: 'i', badgeType: 'info', text: 'Text is typed on the Kruti Dev 010 keys but stored as Unicode' }
+        { badge: 'i', badgeType: 'info', text: 'Text is typed on the Kruti Dev 010 keys but stored as Unicode' },
+        { badge: 'i', badgeType: 'info', text: 'The separate English, data-entry or MS Office requirements of some posts are not reproduced here' }
       ]
     }
   },
@@ -90,12 +90,12 @@ export const ukssscJaData: ExamInfoData = {
     {
       tag: 'KDPH',
       q: 'How many words per minute is 4,000 KDPH?',
-      a: 'About 13 WPM. 4,000 key depressions per hour is about 667 in 10 minutes, and a word is usually counted as 5 key depressions. This page uses a 14 WPM target so that meeting it clears the bar.'
+      a: 'Using five physical key depressions per word gives about 13.33 WPM, or about 667 physical depressions in ten minutes. That arithmetic does not make Unicode character-based WPM identical to the official Kruti Dev key-depression score. Meeting this page’s 14 WPM/95% practice target is not proof of official qualification.'
     },
     {
       tag: 'ENGLISH',
       q: 'Is there an English typing test for UKSSSC Junior Assistant?',
-      a: 'The standing instructions describe a Hindi test. Some posts in other UKSSSC advertisements also mention English typing; check the advertisement for your post. This page opens in Hindi and also lets you practise English.'
+      a: 'Requirements vary even within Advt 80. Its Senior Assistant entry specifies Hindi and English speeds, and some Junior Assistant entries add other technical requirements. This page’s bank is Hindi-focused and does not offer an unrelated English fallback. Check the exact post row and skill-test instructions.'
     },
     {
       tag: 'BACKSPACE',
@@ -112,7 +112,7 @@ export const ukssscJaData: ExamInfoData = {
     { title: 'Hindi Typing Paragraphs', sub: '10 passages in full', path: '/hindi-typing-paragraph' }
   ],
   disclaimer: {
-    text: 'Independent typing practice. The 10-minute duration, Kruti Dev 010 font, 4,000 KDPH minimum and 5% error allowance come from the UKSSSC standing typing-test instructions (read 17 October 2026). The post count and the 15 November 2026 written-exam date are from published coverage of Advt 80/UKSSSC/2026. Confirm everything in your own advertisement and admit card.',
+    text: 'Independent Hindi-focused practice. Sources reviewed 13 November 2026: UKSSSC standing typing instructions, post-specific Advt 80 requirements and the 4 November written-exam postponement notice. Practice Unicode/WPM/accuracy feedback does not reproduce the official physical-key-depression score. Follow your post’s applicable instructions.',
     officialUrl: 'https://sssc.uk.gov.in',
     officialLabel: 'UKSSSC official website'
   }

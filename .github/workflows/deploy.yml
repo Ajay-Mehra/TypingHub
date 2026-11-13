@@ -56,6 +56,9 @@ jobs:
       - name: Check exam-specific correction and free/paid practice presets
         working-directory: react-frontend
         run: npm test -- --watchAll=false --runInBand --runTestsByPath src/hooks/__tests__/rssbCorrection.test.tsx src/pages/__tests__/rssbPages.test.tsx
+      - name: Check reviewed exam rules and isolated passage banks
+        working-directory: react-frontend
+        run: npm test -- --watchAll=false --runInBand --runTestsByPath src/hooks/__tests__/examRuleInput.test.tsx src/hooks/__tests__/categoryPassages.test.tsx src/components/common/__tests__/ExamRuleControls.test.tsx src/pages/__tests__/bsscPages.test.tsx src/pages/__tests__/ukssscPages.test.tsx src/pages/__tests__/mpPoliceAsiPages.test.tsx src/pages/__tests__/epfoDsssbPages.test.tsx
       - name: Check daily practice, certificate startup and reviewed imports
         working-directory: react-frontend
         run: npm test -- --watchAll=false --runInBand --runTestsByPath src/hooks/__tests__/generalPractice.test.tsx src/components/common/__tests__/PassageLibrary.test.tsx src/components/common/__tests__/CourseRevisionImport.test.tsx src/utils/__tests__/initialPassages.test.ts src/hooks/__tests__/certificateStart.test.tsx src/pages/__tests__/TypingCertificateTest.test.tsx src/utils/__tests__/certificateDownloader.test.ts src/utils/__tests__/certificatePresentation.test.ts

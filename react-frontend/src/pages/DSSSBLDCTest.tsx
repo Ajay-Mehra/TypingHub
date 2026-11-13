@@ -3,18 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { dsssbLdcData } from '../data/examData/dsssbLdcData';
+import { dsssbLdcPracticePreset } from '../data/dsssbLdcPracticePreset';
 
 const config = {
   testName: 'DSSSB LDC',
-  timeLimit: 600,
+  ...dsssbLdcPracticePreset,
   passageCategory: 'DSSSB LDC',
-  hindiMinWpm: 30,
-  // DSSSB's notice names KrutiDev for Hindi.
-  hindiLayout: 'krutidev' as const,
-  qualificationCriteria: {
-    minWpm: 35,
-    minAccuracy: 93
-  }
+  showPassageLibrary: true,
 };
 
 const PAGE_TITLE = 'DSSSB LDC Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub';
@@ -24,7 +19,7 @@ const PAGE_URL = 'https://typinghub.in/dsssb-ldc-test';
 const DSSSBLDCTest: React.FC = () => (
   <div id="dsssb-ldc-test-page">
     <Helmet>
-      <title>DSSSB LDC Typing Test 2026 — Free 35 WPM Hindi &amp; English Practice | TypingHub</title>
+      <title>{PAGE_TITLE}</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

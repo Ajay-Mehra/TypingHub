@@ -180,12 +180,12 @@ const examUniqueCopy = {
     pageTitle: 'EPFO SSA Typing Test 2026 — Free 35 WPM English & 30 WPM Hindi Mock | TypingHub',
     description: 'EPFO Social Security Assistant typing practice. The 2023 recruitment required 35 WPM English or 30 WPM Hindi (10,500 / 9,000 KDPH) as a qualifying skill test.',
     whatDiffers: [
-      'EPFO SSA 2023 asked for 35 WPM English or 30 WPM Hindi (10,500 / 9,000 KDPH). The pair matches CHSL LDC numbers, but the recruitment and conducting arrangements differ.',
-      'There is no CGL-style 2000-key 15-minute DEST. EPFO’s November 2023 notice gave 10 minutes for the passage (15 minutes for PwBD candidates eligible for a scribe); check the latest notice for the exact evaluation rules.',
-      'The 2023 skill test was qualifying for Social Security Assistant, so it did not add merit marks. Confirm this again for any new cycle.'
+      'EPFO direct SSA recruitment 2023 required 35 WPM English or 30 WPM Hindi (10,500 / 9,000 KDPH). Its archived official skill-test instructions specify ten minutes, or fifteen for PwBD candidates eligible for a scribe.',
+      'Those instructions specify Hindi Mangal with Inscript, allow correction throughout the sitting and permit Backspace while the timer runs. This page defaults to Inscript for its own Hindi bank; no committed-word lock is imposed.',
+      'The specified official mistakes are full errors and speed is correct five-stroke words divided by ten. The general practice aligner and 95% character-accuracy target do not reproduce that official result. The 2023 test was qualifying; departmental/probation and later-cycle rules must be checked separately.'
     ],
     uniqueFaqs: [
-      { tag: "HINDI", q: "Can I practise the EPFO SSA Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Request Hindi as your notice describes, and practise the layout you will use." },
+      { tag: 'HINDI', q: 'Can I practise the EPFO SSA Hindi typing test here?', a: 'Yes. Choose Hindi to use this page’s own Hindi passages and 30 WPM practice target. Inscript is the default, matching the archived 2023 Mangal/Inscript instruction; output is Unicode. Keep the system keyboard on English when using emulation. Later-cycle layout rules must be checked again.' },
       { tag: 'SPEED', q: 'What speed did EPFO SSA require?', a: 'The 2023 recruitment required 35 WPM English (10,500 KDPH) or 30 WPM Hindi (9,000 KDPH), and the test was qualifying. Confirm the latest EPFO notice.' },
       { tag: 'VS CHSL', q: 'Is this the same as SSC CHSL typing?', a: 'Speeds look similar (35/30 WPM), but EPFO is an NTA SSA paper, not CHSL Tier-II Section-IV, and it has no separate 15-minute DEO slot.' }
     ]
@@ -289,7 +289,7 @@ const examUniqueCopy = {
     uniqueFaqs: [
       { tag: 'SPA SPEED', q: 'What speed does Delhi High Court SPA need?', a: 'The 2026 notices use 40 WPM English in 10 minutes for SPA/PA and 35 WPM for JJA and Restorer. The typing test is qualifying.' },
       { tag: 'ERRORS', q: 'How tight is the error limit?', a: '3% mistakes under the 2026 notices, similar to the Supreme Court JCA rule.' },
-      { tag: "2026 STATUS", q: "Is a Delhi High Court SPA/PA recruitment open in 2026?", a: "The SPA and PA Examination 2026 (117 SPA and 33 PA posts) took online applications from 15 September to 5 October 2026, with a correction window on 12 to 14 October 2026. As of October 2026 the typing test date has not been announced; it will be posted on delhihighcourt.nic.in." }
+      { tag: "2026 STATUS", q: "Is a Delhi High Court SPA/PA recruitment open in 2026?", a: "The SPA and PA Examination 2026 (117 SPA and 33 PA posts) took online applications from 15 September to 5 October 2026, with a correction window on 12 to 14 October 2026. The 30 October 2026 PA notice schedules Stage-I English typing for 27 November 2026, with admit cards from 24 November. The separate SPA city/admit-card notice activated its admit-card link from 11 November. Read the instructions for your own post; the PA schedule does not establish JJA or SPA dates." }
     ]
   },
   'patna-high-court-test': {
@@ -410,14 +410,14 @@ const examUniqueCopy = {
     pageTitle: 'DSSSB LDC Typing Test 2026 — Free 35 WPM Hindi & English Practice | TypingHub',
     description: 'DSSSB LDC, Junior Assistant and Grade-IV typing practice: 35 WPM English or 30 WPM Hindi in 10 minutes, screen-to-screen on computer (Advt 05/2023).',
     whatDiffers: [
-      'Advt 05/2023 (Post Code 802/23) sets 35 WPM English or 30 WPM Hindi (10,500 / 9,000 key depressions per hour). The language is chosen in the application, with English as the default.',
-      'The test runs on computer in screen-to-screen mode for 10 minutes (15 minutes for PwBD candidates). It is a pass/fail stage; merit comes from the one-tier written exam.',
-      'The cited documents do not state how mistakes are counted or whether Backspace works. Check the instructions DSSSB issues with your admit card before relying on any correction habit.'
+      'Post Code 802/23 sets 35 WPM English or 30 WPM Hindi. For the July 2026 sitting, language was selected through OARS in advance; no choice meant English and test-day changes were not permitted.',
+      'The test runs on computer in screen-to-screen mode for 10 minutes (15 for eligible PwBD candidates). The advertisement uses written examination scores for merit and also requires the applicable skill test.',
+      'The July 2026 general instructions allow KrutiDev/Mangal Hindi with Remington GAIL/Inscript. They do not establish a numeric error allowance or Backspace restriction. The general practice report and 93% character-accuracy target here are not an official result.'
     ],
     uniqueFaqs: [
-      { tag: "HINDI", q: "Can I practise the DSSSB LDC Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. DSSSB has named Kruti Dev for Hindi, which is typed on the same Remington keys." },
+      { tag: 'HINDI', q: 'Can I practise the DSSSB LDC Hindi typing test here?', a: 'Yes. Choose Hindi to use the page’s own bank and 30 WPM practice target. The default is Kruti Dev keys; Remington GAIL and Inscript remain selectable. The July 2026 instructions list KrutiDev/Mangal and Remington GAIL/Inscript options. Confirm the option provided for your sitting.' },
       { tag: 'SCREEN-TO-SCREEN', q: 'What does screen-to-screen mode mean?', a: 'The passage appears on the computer screen and you type it on the same computer, rather than copying from a printed sheet. DSSSB’s typing-test instructions use this mode.' },
-      { tag: 'DATE', q: 'Is a DSSSB typing test coming up?', a: 'The typing test for Advt 05/2023 was held from 27 to 31 July 2026. No new DSSSB clerical typing test had been announced when this page was checked on 9 October 2026.' }
+      { tag: 'DATE', q: 'Where should I check the DSSSB 802/23 typing-test schedule?', a: 'The July 2026 notice scheduled the typing sitting from 27–31 July. Check subsequent official notices and your e-admit card for the applicable appointment. This practice page does not establish a new test date.' }
     ]
   },
   'hprca-clerk-test': {
@@ -525,44 +525,44 @@ const examUniqueCopy = {
   'uksssc-junior-assistant-test': {
     heading: 'UKSSSC Junior Assistant Typing Test',
     pageTitle: 'UKSSSC Junior Assistant Typing Test 2026 — Free Hindi Kruti Dev Practice | TypingHub',
-    description: 'UKSSSC Junior Assistant Hindi typing practice: 10 minutes, Kruti Dev 010 keys and a 4,000 KDPH minimum (about 13 WPM), as in the UKSSSC typing-test instructions.',
+    description: 'UKSSSC Junior Assistant Hindi-focused practice with Kruti Dev 010 keys, a 10-minute default and Easy-to-Hard passages. Practice reports do not reproduce the official physical-key-depression score.',
     whatDiffers: [
-      'UKSSSC measures speed in key depressions, not words: the minimum is 4,000 key depressions per hour over a 10-minute test, about 13 WPM. The test closes on its own and the result is only Qualified or Not Qualified.',
+      'The standing Hindi typing instructions specify a 10-minute Kruti Dev 010 test, a 4,000 KDPH minimum and a Qualified/Not Qualified result. Individual Advt 80 posts have their own language and technical qualifications; this page covers Hindi-focused practice.',
       'Errors up to 5% of all key depressions are ignored. Above that, 5 correct key depressions are cut for every wrong one, and a wrong Space also counts against you, so accuracy decides the result more than raw speed.',
-      'The test is typed in the Kruti Dev 010 font, in typewriter key order. This page opens on the Kruti Dev keys and types Unicode text. Advt 80/UKSSSC/2026 has its written exam reported for 15 November 2026; the typing date is not announced.'
+      'This page uses Kruti Dev 010 keys with Unicode output and a 14 WPM/95% character-accuracy training target. Unicode characters and weighted word errors do not reproduce the official physical-key-depression score. The official 4 November 2026 notice postponed Advt 80’s proposed 15 November written exam; that notice does not supply a replacement date.'
     ],
     uniqueFaqs: [
-      { tag: "HINDI", q: "Can I practise the UKSSSC Junior Assistant Hindi typing test here?", a: "Yes. This test opens in Hindi on the Kruti Dev 010 layout, which uses the same typewriter keys as the Kruti Dev 010 font UKSSSC names, with a 14 WPM target (about 4,200 KDPH). Keep your keyboard on English; the test types the Hindi letters for the layout you pick." },
+      { tag: 'HINDI', q: 'Can I practise UKSSSC Junior Assistant Hindi typing here?', a: 'Yes. The page uses its own Hindi bank and opens on Kruti Dev 010 keys, with Unicode output. Keep your system keyboard on English when using emulation. The 14 WPM and 95% character-accuracy indicators are training targets, not proof of official qualification.' },
       { tag: "KDPH", q: "What is the UKSSSC typing speed in KDPH?", a: "The UKSSSC typing-test instructions set a minimum of 4,000 key depressions per hour in a 10-minute test. Errors up to 5% of key depressions are ignored; above that, 5 correct key depressions are cut for each wrong one." },
-      { tag: "DATE", q: "When is the UKSSSC Junior Assistant typing test?", a: "Not announced. Published coverage of Advt 80/UKSSSC/2026 reports the written exam on 15 November 2026, and the typing test follows it. Check sssc.uk.gov.in." },
+      { tag: 'DATE', q: 'Is the Advt 80 written exam still scheduled for 15 November 2026?', a: 'The Commission’s notice of 4 November 2026 postponed that proposed written-exam date. That notice does not give a replacement date. Check the latest official updates for the written and subsequent skill-test schedule.' },
     ]
   },
   'mp-police-asi-test': {
     heading: 'MP Police ASI Typing Test',
     pageTitle: 'MP Police ASI Typing Test 2026 — Free Hindi Practice (MPESB) | TypingHub',
-    description: 'MP Police ASI (Ministerial) Hindi typing practice for MPESB 2026. Coverage reports a CPCT Hindi requirement and two 600-word paragraphs of 30 minutes; confirm in the notice.',
+    description: 'MP Police ASI (Ministerial) Hindi practice with a 30-minute default. Official Schedule Two sets two 600-word Hindi paragraphs; this page offers one sitting and practice metrics rather than official marks.',
     whatDiffers: [
-      'The MPESB 2026 notice for ASI (Ministerial) and Subedar (Stenographer) gives applications from 24 September to 8 October 2026 and the written exam from 3 November 2026.',
-      'Published coverage, not the official text we could read, says a CPCT score card with Hindi typing is needed to apply, and that ASI candidates later type two Hindi paragraphs of about 600 words, 30 minutes each, for 100 marks with 30% to qualify.',
-      'Because the practical may run 30 minutes a paragraph, this page uses a 30-minute Hindi session with a 20 WPM target. Subedar (Stenographer) is reported to be tested on Hindi shorthand instead.'
+      'Schedule Two on page 36 of the official MPESB 2026 rulebook sets two Hindi paragraphs of 600 words each, with 30 minutes per paragraph. The practical totals one hour and 100 marks, with a minimum of 30 marks.',
+      'Page 9 includes CPCT with Hindi typing in ASI eligibility. Schedule Two also provides two one-minute familiarisation sessions and full/half Hindi error categories. The original written-exam schedule started from 3 November 2026; check later notices for the applicable dates.',
+      'This Hindi-only bank provides one 30-minute practice sitting. The 20 five-character-WPM and 90% character-accuracy targets do not reproduce official marks. Remington GAIL is a practice default, not a confirmed font requirement; the separate Subedar shorthand practical is not covered.'
     ],
     uniqueFaqs: [
-      { tag: "HINDI", q: "Can I practise the MP Police ASI Hindi typing test here?", a: "Yes. This test opens in Hindi on Remington GAIL (the Kruti Dev keys) with a 30-minute timer and a 20 WPM target. Switch Layout to Inscript if that is your CPCT layout. Keep your keyboard on English; the test types the Hindi letters for the layout you pick." },
-      { tag: "DATE", q: "When is the MP Police ASI practical test?", a: "Not announced. The written exam starts on 3 November 2026; coverage says the practical follows document verification. Check esb.mp.gov.in." },
+      { tag: 'HINDI', q: 'Can I practise the MP Police ASI Hindi typing test here?', a: 'Yes. Use the page’s own Hindi bank, a 30-minute default and the selectable practice layouts. Remington GAIL is the default; keep the system keyboard on English when using emulation. The WPM and accuracy targets are practice feedback.' },
+      { tag: 'DATE', q: 'Where should I check the MP Police ASI practical schedule?', a: 'Check the latest official MPESB practical notice and your admit card. The reviewed rulebook’s original written-exam schedule started from 3 November 2026; it is not a practical-test appointment.' },
     ]
   },
   'bssc-inter-level-test': {
     heading: 'BSSC Inter Level Typing Test',
-    pageTitle: 'BSSC Inter Level Typing Test 2026 — Free Hindi & English 30 WPM Practice | TypingHub',
-    description: 'BSSC 2nd Inter Level typing practice for LDC and clerk posts: Hindi 30 WPM and English 40 WPM as reported, 10-minute sessions. BSSC has not published the typing rules.',
+    pageTitle: 'BSSC Inter Level Typing Test — Free Hindi & English Practice | TypingHub',
+    description: 'Free BSSC 2nd Inter Level Hindi and English typing practice with 10-minute sessions, Easy-to-Hard passages and training reports. Check the post-specific official skill-test instructions.',
     whatDiffers: [
-      'BSSC Advt 02/23(A) is one of the largest state recruitments, with about 24,000 posts reported, but only posts such as LDC, Clerk and Clerk-cum-Typist are reported to need a typing test.',
-      'BSSC has not published the typing standard. One published source gives 30 WPM in Hindi and 40 WPM in English, typed in Unicode (Mangal), so this page uses those as practice targets.',
-      'The prelims had not been dated by 16 October 2026, so the typing test is likely in 2027. That leaves time to build the reported 40 WPM English speed, which is higher than most state clerk tests.'
+      'The revised 02/23(A) advertisement lists technical qualifications by post and department. Some entries require Hindi typing; others explicitly require Hindi and English. Check the row for your intended post.',
+      'The 13 February 2026 corrigendum, page 3, specifies Hindi 30 WPM and English 40 WPM for two named LDC entries. This does not establish a universal speed for every Inter Level post. The base advertisement’s page 17, Note B defers detailed typing/computer-check instructions.',
+      'The 10-minute timer, selectable Hindi layouts and practice error report help with preparation. They do not replace the applicable BSSC skill-test notice. Stenographer and Sainik Kalyan recruitment instructions belong to separate advertisements.'
     ],
     uniqueFaqs: [
-      { tag: "HINDI", q: "Can I practise the BSSC Inter Level Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the reported 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Switch Layout to Inscript if you prefer it. Keep your keyboard on English; the test types Unicode Hindi, which is what a Mangal console records." },
-      { tag: "MANGAL", q: "Is BSSC Inter Level typing in Mangal or Kruti Dev?", a: "One published source says Unicode (Mangal). BSSC has not published its skill-test rules yet, so confirm the font and layout in the notice." },
+      { tag: 'HINDI', q: 'Can I practise BSSC Inter Level Hindi typing here?', a: 'Yes. Choose Hindi for a 30 WPM training target and Unicode output. Remington GAIL is the practice default; Inscript and other supported layouts are selectable. These options are not confirmation of the keyboard required by your BSSC post.' },
+      { tag: 'KEYBOARD', q: 'Which font and keyboard does BSSC Inter Level require?', a: 'The reviewed revised advertisement defers detailed typing/computer-check instructions. Confirm the font, layout and correction keys in the notice for your post. A rule for BSSC Stenographer or Sainik Kalyan LDC must not be assumed to apply to Inter Level.' },
     ]
   },
   'agniveer-clerk-test': {

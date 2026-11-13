@@ -3,32 +3,23 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { ukssscJaData } from '../data/examData/ukssscJaData';
+import { ukssscJaPracticePreset } from '../data/ukssscJaPracticePreset';
 
 const config = {
   testName: 'UKSSSC Junior Assistant',
-  timeLimit: 600,
+  ...ukssscJaPracticePreset,
   passageCategory: 'UKSSSC Junior Assistant',
-  // UKSSSC types Hindi in Kruti Dev 010 and needs 4,000 KDPH (about 13 WPM);
-  // 14 WPM is about 4,200 KDPH, so meeting the target clears the bar.
-  hindiMinWpm: 14,
-  hindiLayout: 'krutidev' as const,
-  defaultLanguage: 'hindi' as const,
-  qualificationCriteria: {
-    minWpm: 14,
-    minAccuracy: 95
-  },
-  // The page's speed and accuracy are TypingHub practice targets.
-  evaluation: { practiceTarget: true },
+  showPassageLibrary: true,
 };
 
 const PAGE_TITLE = 'UKSSSC Junior Assistant Typing Test — Free Hindi Kruti Dev Practice | TypingHub';
-const PAGE_DESCRIPTION = 'Free UKSSSC Junior Assistant Hindi typing practice: 10 minutes on the Kruti Dev 010 keys, 4,000 KDPH (about 13 WPM) minimum, with speed and error reports.';
+const PAGE_DESCRIPTION = 'UKSSSC Junior Assistant Hindi-focused practice with Kruti Dev 010 keys, a 10-minute default and Easy-to-Hard passages. Practice reports do not reproduce the official physical-key-depression score.';
 const PAGE_URL = 'https://typinghub.in/uksssc-junior-assistant-test';
 
 const UKSSSCJATest: React.FC = () => (
   <div id="uksssc-junior-assistant-test-page">
     <Helmet>
-      <title>UKSSSC Junior Assistant Typing Test 2026 — Free Hindi Kruti Dev Practice | TypingHub</title>
+      <title>{PAGE_TITLE}</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

@@ -7,7 +7,8 @@ import { alignmentToTypingStats, buildForensicReport } from '../typing/buildFore
 import { ForensicReport, PassageHighlight, SscTypingStats } from '../typing/alignmentTypes';
 import { applyHindiKey, HindiLayout, isDevanagariText } from '../typing/hindiKeymaps';
 import { readInitialPassages } from '../utils/initialPassages';
-import { PassageDetails } from '../utils/passagePresentation';
+import { PassageDetails, orderedPassageChoices } from '../utils/passagePresentation';
+import { ExamInputRules } from '../data/examRuntimeRules';
 import { GENERAL_PRACTICE_BANK, dailyPassages, practiceDay, millisecondsToNextDay } from '../utils/generalPracticeSchedule';
 
 export type TypingLanguage = 'english' | 'hindi';
@@ -24,6 +25,7 @@ interface TestConfig {
   dailyPractice?: boolean;
   normalPractice?: string;
   practiceLanguages?: TypingLanguage[];
+  strictPassageCategory?: boolean;
   startDisabled?: boolean;
   beforeStart?: () => Promise<boolean>;
   qualificationCriteria: {
@@ -37,7 +39,10 @@ interface TestConfig {
   /** The page fixes the Backspace rule; the student cannot change it. */
   lockBackspaceSetting?: boolean;
   /** Space/Enter commits a word; only the unfinished word can be corrected. */
-  correctionMode?: 'current-word';
+  correctionMode?: ExamInputRules['correctionMode'];
+  allowCursorNavigation?: boolean;
+  allowParagraphKeys?: boolean;
+  defaultExamMode?: 'Paper Typing' | 'Screen Typing';
   /** Individual exam controls; do not infer them from another exam's preset. */
   disableDelete?: boolean;
   disableEnter?: boolean;
@@ -180,7 +185,9 @@ export const useTypingTest = (config: TestConfig) => {
   const [allPassages, setAllPassages] = useState<PassageItem[]>(() => config.customPassage
     ? [{ id: 0, title: 'Custom Passage', content: config.customPassage }]
     : readInitialPassages(config.passageCategory));
+  const categoryCacheRef = useRef({ category: config.passageCategory, rows: allPassages });
   const [hindiFallback, setHindiFallback] = useState<PassageItem[] | null>(() => {
+    if (config.strictPassageCategory) return null;
     const initial = readInitialPassages(HINDI_FALLBACK_CATEGORY);
     return initial.length ? initial : null;
   });
@@ -213,7 +220,7 @@ export const useTypingTest = (config: TestConfig) => {
   const [typedText, setTypedText] = useState('');
   const [backspaceCount, setBackspaceCount] = useState(0);
   const [idleTime, setIdleTime] = useState(0);
-  const [examMode, setExamMode] = useState<'Paper Typing' | 'Screen Typing'>('Screen Typing');
+  const [examMode, setExamMode] = useState<'Paper Typing' | 'Screen Typing'>(config.defaultExamMode || 'Screen Typing');
   const [backspaceEnabled, setBackspaceEnabled] = useState(!config.disableBackspace);
   // Course passages need a session (401) and a purchase (403); the page then
   // explains that instead of offering a sample passage.
@@ -236,6 +243,9 @@ export const useTypingTest = (config: TestConfig) => {
   const IDLE_THRESHOLD_SEC = 10;
   // Characters a Backspace/Delete keydown already counted, until its input event.
   const deleteKeyRef = useRef(0);
+  // A two-word correction window may advance but must never retreat after
+  // deleting its editable suffix, otherwise repeated Backspace unlocks history.
+  const protectedPrefixRef = useRef('');
   // The passage of the running attempt: a passage list that arrives late
   // (the Hindi fallback, a slow course fetch) must not replace it mid-test.
   const runPassageRef = useRef<string | null>(null);
@@ -262,22 +272,27 @@ export const useTypingTest = (config: TestConfig) => {
     // given, whatever its script.
     if (config.customPassage) return allPassages;
     if (passageAccess !== 'ok') return [];
+    if (config.strictPassageCategory && categoryCacheRef.current.category !== config.passageCategory) return [];
+    // Keep the owned bank's initial/reference order aligned with the coloured
+    // library, so index zero is Easy when available. Explicit indexes still work.
+    const ownedOrder = (list: PassageItem[]) => config.strictPassageCategory
+      ? orderedPassageChoices(list).map(choice => list[choice.index]) : list;
     if (!isHindi) {
       // A category with only Hindi passages still types English in English.
       // While the list is still loading there is nothing to start on yet.
       if (!allPassages.length) return [];
       const english = byTitleNumber(allPassages.filter((p) => !isDevanagariText(p.content)));
-      return english.length > 0 ? english : exclusiveGeneral||exclusiveNormal ? [] : [DEFAULT_PASSAGE];
+      return english.length > 0 ? ownedOrder(english) : exclusiveGeneral||exclusiveNormal||config.strictPassageCategory ? [] : [DEFAULT_PASSAGE];
     }
     // Numbered titles in order ("हिंदी 2" before "हिंदी 10").
     const own = allPassages
       .filter((p) => isDevanagariText(p.content))
       .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'hi', { numeric: true }));
-    if (own.length > 0) return own;
-    if (exclusiveGeneral||exclusiveNormal) return [];
+    if (own.length > 0) return ownedOrder(own);
+    if (exclusiveGeneral||exclusiveNormal||config.strictPassageCategory) return [];
     if (hindiFallback && hindiFallback.length > 0) return hindiFallback;
     return [DEFAULT_HINDI_PASSAGE];
-  }, [allPassages, hindiFallback, isHindi, config.customPassage, passageAccess, exclusiveGeneral,exclusiveNormal]);
+  }, [allPassages, hindiFallback, isHindi, config.customPassage, config.passageCategory, config.strictPassageCategory, passageAccess, exclusiveGeneral,exclusiveNormal]);
   const passages = useMemo(() => dailyPracticeActive && practiceScope === 'today'
     ? dailyPassages(languagePassages, practiceDate) : languagePassages,
   [languagePassages, dailyPracticeActive, practiceScope, practiceDate]);
@@ -356,6 +371,7 @@ export const useTypingTest = (config: TestConfig) => {
     liveScoreRef.current.generation += 1;
     liveScoreRef.current.pending = false;
     setTypedText('');
+    protectedPrefixRef.current = '';
     setBackspaceCount(0);
     setIdleTime(0);
     setTypingStats(INITIAL_STATS);
@@ -577,6 +593,12 @@ export const useTypingTest = (config: TestConfig) => {
       return;
     }
 
+    if (config.strictPassageCategory && categoryCacheRef.current.category !== config.passageCategory) {
+      const own = readInitialPassages(config.passageCategory);
+      categoryCacheRef.current = { category: config.passageCategory, rows: own };
+      setAllPassages(own);
+    }
+
     try {
       // Course passages are served only to buyers (and admins), so send the
       // session when there is one: the student's, else the admin panel's.
@@ -585,13 +607,16 @@ export const useTypingTest = (config: TestConfig) => {
         `${API_CONFIG.BASE_URL}/passages/test/${encodeURIComponent(config.passageCategory)}`,
         { signal, ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}) }
       );
+      if (signal?.aborted) return;
       if (response.status === 401 || response.status === 403) {
+        if (config.strictPassageCategory) categoryCacheRef.current = { category: config.passageCategory, rows: [] };
         setPassageAccess(response.status === 401 ? 'signin' : 'locked');
         setAllPassages([]);
         return;
       }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
+      if (signal?.aborted) return;
       if(config.normalPractice){
         if(!Array.isArray(data)||!data.length||data.some(p=>!p||typeof p.content!=='string'||!p.content.trim()||typeof p.title!=='string'))throw Error('Route bank unavailable');
         const published=data.every(p=>p.practiceBank==='normal-practice-v1'&&p.practiceRoute===config.normalPractice);
@@ -615,9 +640,11 @@ export const useTypingTest = (config: TestConfig) => {
           if (index >= 0) setSelectedPassageIndex(index);
         }
       }
-      setPassageAccess('ok');
+      if (config.strictPassageCategory && (!Array.isArray(data) || data.some(p => !p || typeof p.content !== 'string' || !p.content.trim() || typeof p.title !== 'string'))) throw new Error('Category bank unavailable');
+      setPassageAccess(config.strictPassageCategory && !data.length ? 'unavailable' : 'ok');
       if (config.dailyPractice) generalCacheRef.current = data;
-      setAllPassages(data?.length > 0 ? data : [DEFAULT_PASSAGE]);
+      if (config.strictPassageCategory) categoryCacheRef.current = { category: config.passageCategory, rows: data };
+      setAllPassages(config.strictPassageCategory ? data : data?.length > 0 ? data : [DEFAULT_PASSAGE]);
     } catch {
       if (signal?.aborted) return;
       if (config.dailyPractice||config.normalPractice) {
@@ -626,11 +653,18 @@ export const useTypingTest = (config: TestConfig) => {
         setPassageAccess(own.length ? 'ok' : 'unavailable');
         return;
       }
+      if (config.strictPassageCategory) {
+        const cache = categoryCacheRef.current;
+        const own = cache.category === config.passageCategory ? cache.rows : readInitialPassages(config.passageCategory);
+        setAllPassages(own);
+        setPassageAccess(own.length ? 'ok' : 'unavailable');
+        return;
+      }
       setPassageAccess('ok');
       const initial = readInitialPassages(config.passageCategory);
       setAllPassages(initial.length ? initial : [DEFAULT_PASSAGE]);
     }
-  }, [config.passageCategory, config.customPassage, config.dailyPractice,config.normalPractice]);
+  }, [config.passageCategory, config.customPassage, config.dailyPractice,config.normalPractice,config.strictPassageCategory]);
 
   const displayPassage = useCallback(() => {
     const content = getPassageContent();
@@ -860,24 +894,31 @@ export const useTypingTest = (config: TestConfig) => {
   const commitTypedText = useCallback(
     (raw: string) => {
       const newText = normalizeQuotes(raw);
+      if (config.correctionMode === 'current-and-previous-word') {
+        if (!newText.startsWith(protectedPrefixRef.current)) return;
+        const completed = completedWordPrefix(newText);
+        const boundary = completed.replace(/\S+\s+$/u, '');
+        if (boundary.length > protectedPrefixRef.current.length) protectedPrefixRef.current = boundary;
+      }
       // Software keyboards/IME can dispatch input without a physical keydown.
       lastKeypressTimeRef.current = Date.now();
       setTypedText(newText);
       scheduleLiveScore(newText);
     },
-    [scheduleLiveScore]
+    [scheduleLiveScore, config.correctionMode]
   );
 
   const handleTypingChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       if (!isRunning || isPaused) return;
       if (config.disableEnter && /[\r\n]/u.test(e.target.value)) return;
-      const next = config.correctionMode === 'current-word'
+      const next = config.correctionMode
         ? normalizeQuotes(e.target.value).replace(/\r\n?|\n/g, ' ')
         : e.target.value;
       // Also protects committed words from phone deletion, autocorrect, undo
       // and selection replacement, none of which needs a Backspace keydown.
       if (config.correctionMode === 'current-word' && !next.startsWith(completedWordPrefix(typedText))) return;
+      if (config.correctionMode === 'current-and-previous-word' && !next.startsWith(protectedPrefixRef.current)) return;
       const native = e.nativeEvent as InputEvent;
       const inputType = native.inputType || '';
       if (config.disableDelete && /^delete.*Forward$/u.test(inputType)) return;
@@ -931,11 +972,11 @@ export const useTypingTest = (config: TestConfig) => {
         return;
       }
 
-      if (config.correctionMode === 'current-word') {
+      if (config.correctionMode) {
         // This guard must precede Hindi key emulation, which commits directly
         // rather than passing through the browser's change event.
         const el = typingAreaRef.current;
-        const boundary = completedWordPrefix(typedText).length;
+        const boundary = config.correctionMode === 'current-word' ? completedWordPrefix(typedText).length : protectedPrefixRef.current.length;
         const start = el?.selectionStart ?? typedText.length;
         const end = el?.selectionEnd ?? start;
         const editsText = e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Enter';
@@ -953,6 +994,19 @@ export const useTypingTest = (config: TestConfig) => {
           return;
         }
       }
+
+      // Only the named practice preset enables navigation/paragraph keys.
+      // Never let a no-editing or word-limited test bypass its restrictions.
+      if (!config.correctionMode && backspaceEnabled && config.allowParagraphKeys && (e.key === 'Tab' || e.key === 'Enter')) {
+        e.preventDefault();
+        const el = typingAreaRef.current;
+        const start = el?.selectionStart ?? typedText.length, end = el?.selectionEnd ?? start;
+        commitTypedText(typedText.slice(0, start) + (e.key === 'Tab' ? '\t' : '\n') + typedText.slice(end));
+        requestAnimationFrame(() => typingAreaRef.current?.setSelectionRange(start + 1, start + 1));
+        return;
+      }
+      if (!config.correctionMode && backspaceEnabled && config.allowCursorNavigation &&
+          /^(Arrow(Left|Right|Up|Down)|Home|End|PageUp|PageDown)$/u.test(e.key)) return;
 
       const blocked = [
         'Tab', 'Enter', 'Escape', 'Home', 'End', 'PageUp', 'PageDown',
@@ -1029,12 +1083,12 @@ export const useTypingTest = (config: TestConfig) => {
           // Restricted-mode edits may still be refused by the change guard
           // (e.g. a software keyboard removes past the boundary). Count only
           // the characters the accepted change actually removed in that mode.
-          deleteKeyRef.current = config.correctionMode === 'current-word' ? 0 : count;
-          if (count > 0 && config.correctionMode !== 'current-word') setBackspaceCount((prev) => prev + count);
+          deleteKeyRef.current = config.correctionMode ? 0 : count;
+          if (count > 0 && !config.correctionMode) setBackspaceCount((prev) => prev + count);
         }
       }
     },
-    [isRunning, isPaused, backspaceEnabled, isHindi, hindiLayout, typedText, commitTypedText, config.correctionMode, config.disableDelete, config.disableEnter]
+    [isRunning, isPaused, backspaceEnabled, isHindi, hindiLayout, typedText, commitTypedText, config.correctionMode, config.disableDelete, config.disableEnter, config.allowCursorNavigation, config.allowParagraphKeys]
   );
 
   const preventClipboard = (e: React.ClipboardEvent) => e.preventDefault();
@@ -1044,7 +1098,7 @@ export const useTypingTest = (config: TestConfig) => {
   // Load the shared Hindi passages the first time Hindi is chosen on an exam
   // whose own category has none in Hindi.
   useEffect(() => {
-    if (exclusiveGeneral||exclusiveNormal) return;
+    if (exclusiveGeneral||exclusiveNormal||config.strictPassageCategory) return;
     if (!isHindi || hindiFallback !== null) return;
     if (allPassages.some((p) => isDevanagariText(p.content))) return;
     let cancelled = false;
@@ -1067,7 +1121,7 @@ export const useTypingTest = (config: TestConfig) => {
       }
     })();
     return () => { cancelled = true; };
-  }, [isHindi, hindiFallback, allPassages, exclusiveGeneral,exclusiveNormal]);
+  }, [isHindi, hindiFallback, allPassages, exclusiveGeneral,exclusiveNormal,config.strictPassageCategory]);
 
   useEffect(() => {
     const controller = new AbortController();

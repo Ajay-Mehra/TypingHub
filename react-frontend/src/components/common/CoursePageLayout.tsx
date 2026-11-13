@@ -54,6 +54,9 @@ export interface CoursePageLayoutProps {
   defaultLanguage?: 'english' | 'hindi';
   evaluation?: TypingEngineConfig['evaluation'];
   practiceTargets?: TypingEngineConfig['practiceTargets'];
+  practiceTargetLabel?: string;
+  practiceLanguages?: TypingEngineConfig['practiceLanguages'];
+  strictPassageCategory?: boolean;
 }
 
 export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
@@ -79,7 +82,10 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   hindiLayout,
   defaultLanguage,
   evaluation,
-  practiceTargets
+  practiceTargets,
+  practiceTargetLabel,
+  practiceLanguages,
+  strictPassageCategory
 }) => {
   const { user } = useAuth();
   const { isCoursePurchased, isCourseExpired, getCourseAccess, purchasesLoaded } = useCourse();
@@ -251,6 +257,9 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
     defaultLanguage,
     evaluation,
     practiceTargets,
+    practiceTargetLabel,
+    practiceLanguages,
+    strictPassageCategory,
     showPassageLibrary: true,
     onTestComplete: handleTestComplete
   };

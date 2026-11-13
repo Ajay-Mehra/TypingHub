@@ -89,6 +89,16 @@ export const examReferences: Record<string, ExamReference> = {
     "summary": "The 2023 SSA recruitment used a qualifying skill test: 35 WPM English or 30 WPM Hindi. Departmental or probation tests can have different rules.",
     "sources": [
       {
+        "title": "Official SSA 2023 advertisement — archived PDF",
+        "url": "https://web.archive.org/web/20230327060402/https%3A//www.epfindia.gov.in/site_docs/PDFs/Recruitments_PDFs/Advertisement_for_SSA_24032023.pdf",
+        "note": "Archived original government PDF; qualification paragraph 3.2 gives English 35/Hindi 30 WPM, five strokes per word and ten minutes. Use the applicable later notice for another cycle."
+      },
+      {
+        "title": "Official November 2023 SSA typing instructions — archived PDF",
+        "url": "https://web.archive.org/web/20231128230233/https%3A//www.epfindia.gov.in/site_docs/PDFs/Recruitments_PDFs/Exam_SSATypingTest_02112023.pdf",
+        "note": "Both pages visually reviewed 13 November 2026: Hindi Mangal/Inscript, ten minutes (fifteen for eligible PwBD), corrections throughout, Backspace while timer runs, specified full mistakes, five-stroke words and correct words divided by ten. This is direct SSA recruitment, not a departmental examination."
+      },
+      {
         "title": "EPFO recruitment notices",
         "url": "https://www.epfo.gov.in/recruitments/",
         "note": "The 2023 SSA advertisement and skill-test PDFs are no longer at their former epfindia.gov.in addresses; check this page for current and archived notices."
@@ -393,17 +403,22 @@ export const examReferences: Record<string, ExamReference> = {
   },
   "DSSSB LDC Typing Test": {
     "scope": "DSSSB Advt 05/2023 · Post Code 802/23",
-    "summary": "Grade-IV / Junior Assistant, LDC and related posts: 35 WPM English or 30 WPM Hindi, 10 minutes on computer in screen-to-screen mode, pass/fail.",
+    "summary": "Post Code 802/23 clerical typing: 35 WPM English or 30 WPM Hindi, ten minutes in screen-to-screen mode. July 2026 instructions give Hindi font/layout options and advance OARS language choice. Practice accuracy is not a published error allowance.",
     "sources": [
+      {
+        "title": "DSSSB 802/23 general typing instructions (PDF)",
+        "url": "https://dsssb.delhi.gov.in/sites/default/files/DSSSB/circulars-orders/general_instructions_1978_1.pdf",
+        "note": "Issued 15 July and uploaded 16 July 2026; all six pages visually reviewed 13 November. Screen-to-screen; English 35/Hindi 30 WPM; ten minutes, fifteen for eligible PwBD. Hindi KrutiDev/Mangal with Remington GAIL/Inscript. Language chosen in advance through OARS; no test-day change. Numeric error allowance and Backspace policy are not specified."
+      },
       {
         "title": "DSSSB Advertisement 05/2023 (PDF)",
         "url": "https://dsssb.delhi.gov.in/sites/default/files/DSSSB/circulars-orders/final_05-23_advt_combined.pdf",
-        "note": "Dated 22 December 2023: 35 WPM English or 30 WPM Hindi (10,500 / 9,000 KDPH); the typing language is chosen in the application."
+        "note": "Dated 22 December 2023: Grade-IV/Junior Assistant eligibility includes 35 WPM English or 30 WPM Hindi. July 2026 instructions separately specify the advance OARS language choice for that sitting."
       },
       {
         "title": "DSSSB typing-test notice (PDF)",
         "url": "https://dsssb.delhi.gov.in/sites/default/files/DSSSB/circulars-orders/typing_test_1.pdf",
-        "note": "Skill test only on computers, time allowed 10 minutes (15 minutes for PwBD), screen-to-screen mode. The 802/23 typing test was held 27–31 July 2026."
+        "note": "Skill test only on computers, time allowed 10 minutes (15 minutes for PwBD), screen-to-screen mode. The notice scheduled the 802/23 typing test for 27–31 July 2026."
       }
     ]
   },
@@ -510,45 +525,65 @@ export const examReferences: Record<string, ExamReference> = {
     ]
   },
   "UKSSSC Junior Assistant Typing Test": {
-    "scope": "UKSSSC · Junior Assistant, Inter Level Group C (Advt 80/UKSSSC/2026)",
-    "summary": "The Commission's standing instructions set a 10-minute Hindi typing test in Kruti Dev 010 with a minimum of 4,000 KDPH; errors up to 5% of key depressions are ignored. Qualified / Not Qualified only.",
+    "scope": "UKSSSC · Hindi-focused Junior Assistant practice; post-specific Advt 80/2026 requirements",
+    "summary": "Standing Hindi instructions specify 10 minutes, Kruti Dev 010, 4,000 KDPH and a key-depression error rule. Advt 80 contains different post requirements. Unicode practice feedback is not the official physical-key-depression score. The 4 November notice postponed the proposed 15 November written exam.",
     "sources": [
       {
         "title": "UKSSSC typing-test instructions (PDF)",
         "url": "https://cdnbbsr.s3waas.gov.in/s34ffd0e19d2069412274bd3025b0e176c/uploads/2025/06/202506061578669666.pdf",
-        "note": "Scanned Hindi instructions (uploaded June 2025, read 17 October 2026): Kruti Dev 010 font, 2-minute trial, 10 minutes, minimum 4,000 KDPH, 5% error allowance then 5 correct KD cut per wrong KD."
+          "note": "All 3 pages visually reviewed 13 November 2026: Kruti Dev 010; two-minute trial; ten-minute Hindi test; 4,000 KDPH; 5% key-depression allowance, then 5 correct key depressions deducted per excess wrong depression. Backspace correction is described; no RSSB word-commit rule is inferred."
+        },
+        {
+          "title": "Advertisement 80/2026 (PDF)",
+          "url": "https://cdnbbsr.s3waas.gov.in/s34ffd0e19d2069412274bd3025b0e176c/uploads/2026/08/202608311041608906.pdf",
+          "note": "Pages 7–9 illustrate post-specific differences: Senior Assistant Hindi 25/English 30 WPM; Registration Clerk Hindi 4,000 KDPH; Transport JA also has separate data-entry requirements. This page covers Hindi preparation rather than every technical component of all 553 posts."
+        },
+        {
+          "title": "Advt 80 written-exam postponement, 4 November 2026 (PDF)",
+          "url": "https://cdnbbsr.s3waas.gov.in/s34ffd0e19d2069412274bd3025b0e176c/uploads/2026/11/202611041544129192.pdf",
+          "note": "The proposed 15 November 2026 written exam is postponed. This notice does not provide a replacement date."
       },
       {
         "title": "UKSSSC official website",
         "url": "https://sssc.uk.gov.in",
-        "note": "Advt 80/UKSSSC/2026 and later typing-test notices. The post count and the 15 November 2026 written-exam date on this page are from published coverage."
+          "note": "Check subsequent post-specific instructions and scheduling updates; do not use the superseded 15 November proposed date as a confirmed exam date."
       }
     ]
   },
   "MP Police ASI Typing Test": {
     "scope": "MPESB · ASI (Ministerial) and Subedar (Stenographer) 2026",
-    "summary": "The notice gives applications 24 September to 8 October 2026 and the exam from 3 November 2026. The CPCT requirement and the practical-test pattern are reported by coaching coverage only.",
+    "summary": "Official Schedule Two: two 600-word Hindi paragraphs, 30 minutes each, 100 marks overall and minimum 30 marks. This page offers one practice sitting and training metrics rather than official practical marks.",
     "sources": [
       {
-        "title": "MPESB official website",
-        "url": "https://esb.mp.gov.in",
-        "note": "Notice and rule book for the 2026 recruitment. The Hindi body of the notice uses a legacy font; read the practical-test rules there."
+        "title": "MPESB 2026 ASI / Subedar rulebook (PDF)",
+        "url": "https://esb.mp.gov.in/rulebooks/RB_2026/Steno_ASI_2026_Rulebook_17092026.pdf",
+        "note": "Visually reviewed 13 November 2026: page 1 original dates, page 9 ASI CPCT/Hindi eligibility, page 36 Schedule Two: two 600-word/30-minute Hindi paragraphs, two one-minute familiarisation sessions, full/half Hindi errors and error percentage. No font or committed-word lock established by that page."
       },
       {
-        "title": "Published coverage (PW)",
-        "url": "https://www.pw.live/state-psc/exams/mpesb-subedar-steno-asi-recruitment-2026",
-        "note": "Reports a CPCT Hindi requirement and an ASI practical of two Hindi paragraphs, about 600 words and 30 minutes each, 100 marks, 30% to qualify. Not confirmed from the official text."
+        "title": "MPESB official rulebook directory",
+        "url": "https://esb.mp.gov.in/rulebooks/rule_books.htm",
+        "note": "The 2026 ASI (Ministerial) / Subedar (Stenographer) entry links this rulebook. ASI (Computer) is a different recruitment; check later revised pages and practical notices."
       }
     ]
   },
   "BSSC Inter Level Typing Test": {
     "scope": "BSSC · 2nd Inter Level Combined Competitive Exam (Advt 02/23(A))",
-    "summary": "The advertisement is live on the BSSC notice board. BSSC has not published the typing standard; 30 WPM Hindi and 40 WPM English (Mangal) are reported by one source.",
+    "summary": "Language and technical qualifications vary by post. The 13 February 2026 corrigendum specifies Hindi30/English40 WPM for two LDC entries; this is not a universal rule. The base advertisement’s Note B defers detailed typing/computer-check instructions. Timer, accuracy and layout here are training defaults.",
     "sources": [
+      {
+        "title": "Revised Inter Level advertisement 02/23(A) (PDF)",
+        "url": "https://bssc.bihar.gov.in/Advertisement/02_23A_Advt.pdf",
+        "note": "Page 1: examples of post-specific Hindi or Hindi-and-English technical requirements. Page 17, Note B: detailed typing/computer-check information will be issued after the written examination. Reviewed 12 November 2026."
+      },
+      {
+        "title": "Inter Level corrigendum, 13 February 2026 (PDF)",
+        "url": "https://bssc.bihar.gov.in/Advertisement/766_13_02_2026.pdf",
+        "note": "Page 3: two specified LDC entries under Labour Resources and Migrant Workers Welfare name Hindi30/English40 WPM technical qualifications. Other entries differ. No universal timer, accuracy formula or editing restriction is established by this table."
+      },
       {
         "title": "BSSC notice board",
         "url": "https://bssc.bihar.gov.in/NoticeBoard.htm",
-        "note": "Date-extension notice of 13.01.2026 and corrigenda of 29.01.2026 and 13.02.2026 for Advt 02/23(A). No prelims date by 16 October 2026."
+        "note": "Check subsequent post-specific instructions and corrigenda. The 9 February 2026 Sainik Kalyan typing notice is for Advt 02/25, a separate recruitment."
       }
     ]
   },

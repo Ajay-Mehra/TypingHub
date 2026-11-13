@@ -32,6 +32,7 @@ import PassageLibrary from './PassageLibrary';
 import PassageAttribution from './PassageAttribution';
 import {PassageDetails} from '../../utils/passagePresentation';
 import { orderedPassageChoices, passageOptionLabel } from '../../utils/passagePresentation';
+import { applyReviewedExamRules, ExamInputRules } from '../../data/examRuntimeRules';
 import './TypingEngine.css';
 
 // Icon elements are created once: React skips identical elements, so a
@@ -59,6 +60,8 @@ export interface TypingEngineConfig {
   dailyPractice?: boolean;
   normalPractice?: string;
   practiceLanguages?: ('english'|'hindi')[];
+  /** Own-category records only; never substitute a shared or built-in passage. */
+  strictPassageCategory?: boolean;
   startDisabled?: boolean;
   beforeStart?: () => Promise<boolean>;
   qualificationCriteria: {
@@ -74,7 +77,10 @@ export interface TypingEngineConfig {
    * disableBackspace). The selector is replaced by a read-only display.
    */
   lockBackspaceSetting?: boolean;
-  correctionMode?: 'current-word';
+  correctionMode?: ExamInputRules['correctionMode'];
+  allowCursorNavigation?: boolean;
+  allowParagraphKeys?: boolean;
+  defaultExamMode?: 'Paper Typing' | 'Screen Typing';
   disableDelete?: boolean;
   disableEnter?: boolean;
   /** The exam also has a Hindi typing test: shows Language on the same test. */
@@ -86,7 +92,9 @@ export interface TypingEngineConfig {
   /** How the exam judges an attempt (see typing/examProfiles.ts). */
   evaluation?: ExamEvaluation;
   showPassageLibrary?: boolean;
-  practiceTargets?: Array<{ id: string; label: string; testName: string; minWpm: number; minAccuracy: number }>;
+  practiceTargets?: Array<{ id: string; label: string; testName: string; minWpm: number; minAccuracy: number;
+    settings?: ExamInputRules & { hindiLayout?: 'remington' | 'krutidev' | 'inscript'; evaluation?: ExamEvaluation } }>;
+  practiceTargetLabel?: string;
   onTestComplete?: (results: Record<string, unknown>) => void;
 }
 
@@ -526,13 +534,13 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
               )}
 
               <div className="test-header-right">
-                {(config.lockBackspaceSetting || config.correctionMode === 'current-word') && (
+                {(config.lockBackspaceSetting || config.correctionMode) && (
                 <div id={`${mobileSettingsId}-backspace`} className="selector-group selector-group--mobile-setting">
                   <label htmlFor="backspace-setting" className="selector-label">
                     {ICON_BACKSPACE} Backspace
                   </label>
-                  <select id="backspace-setting" value="fixed" disabled title={config.correctionMode === 'current-word' ? `Correct the current word before pressing ${config.disableEnter ? 'Space' : 'Space or Enter'}` : 'Set by the exam'}>
-                    <option value="fixed">{!backspaceEnabled ? 'Not allowed' : config.correctionMode === 'current-word' ? 'Word only' : 'Allowed'}</option>
+                  <select id="backspace-setting" value="fixed" disabled title={config.correctionMode === 'current-and-previous-word' ? 'Correct the current and immediately preceding word' : config.correctionMode === 'current-word' ? `Correct the current word before pressing ${config.disableEnter ? 'Space' : 'Space or Enter'}` : 'Fixed for this practice preset'}>
+                    <option value="fixed">{!backspaceEnabled ? 'Not allowed' : config.correctionMode === 'current-and-previous-word' ? 'Last 2 words' : config.correctionMode === 'current-word' ? 'Word only' : 'Allowed'}</option>
                   </select>
                 </div>
                 )}
@@ -676,7 +684,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
               <button
                 className="btn btn-primary"
                 onClick={startTest}
-                disabled={isRunning || isStarting || config.startDisabled}
+                disabled={isRunning || isStarting || config.startDisabled || !currentPassage}
               >
                 {ICON_PLAY} {isStarting ? 'Starting…' : 'Start'}
               </button>
@@ -828,16 +836,20 @@ const TargetedTypingEngine: React.FC<TypingEngineProps> = props => {
     parentRunningChange?.(value);
   }, [parentRunningChange]);
   const config = useMemo(() => ({ ...props.config,
+    ...target.settings,
     testName: target.testName,
     qualificationCriteria: { minWpm: target.minWpm, minAccuracy: target.minAccuracy },
   }), [props.config, target]);
-  const practiceTargetControl = <label className="th-passage-target">Practice post<select value={target.id} onChange={event => setSelected(event.target.value)} disabled={running}>
+  const practiceTargetControl = <label className="th-passage-target">{props.config.practiceTargetLabel || 'Practice post'}<select value={target.id} onChange={event => setSelected(event.target.value)} disabled={running}>
         {targets.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
       </select></label>;
   return <TypingEngineCore {...props} key={target.id} config={config} onRunningChange={onRunningChange} practiceTargetControl={practiceTargetControl} />;
 };
 
-const TypingEngine: React.FC<TypingEngineProps> = props => props.config.practiceTargets?.length
-  ? <TargetedTypingEngine {...props} /> : <TypingEngineCore {...props} />;
+const TypingEngine: React.FC<TypingEngineProps> = props => {
+  const config = useMemo(() => applyReviewedExamRules(props.config), [props.config]);
+  return config.practiceTargets?.length
+    ? <TargetedTypingEngine {...props} config={config} /> : <TypingEngineCore {...props} config={config} />;
+};
 
 export default TypingEngine;

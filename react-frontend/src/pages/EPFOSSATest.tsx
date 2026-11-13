@@ -3,16 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { epfoSsaData } from '../data/examData/epfoSsaData';
+import { epfoSsaPracticePreset } from '../data/epfoSsaPracticePreset';
 
 const config = {
   testName: 'EPFO SSA',
-  timeLimit: 600,
+  ...epfoSsaPracticePreset,
   passageCategory: 'EPFO SSA',
-  hindiMinWpm: 30,
-  qualificationCriteria: {
-    minWpm: 35,
-    minAccuracy: 95
-  }
+  showPassageLibrary: true,
 };
 
 const EPFOSSATest: React.FC = () => (
