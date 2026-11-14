@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import PassageLibrary from '../PassageLibrary';
+import { PassageDetails } from '../../../utils/passagePresentation';
 
 const passages = [
   { title: '1. Foundation', difficulty: 'easy' as const },
@@ -70,4 +71,40 @@ test('official excerpts expose attribution and source filtering without calling 
   fireEvent.change(screen.getByLabelText('Source'),{target:{value:'official-judgment'}});
   expect(screen.getByRole('list', { name: 'Choose a passage' }).children).toHaveLength(1);
   expect(screen.getByText(/Not a previous-year typing paper/)).toBeTruthy();
+});
+
+test.each([
+  {},
+  { attributions: [] },
+  { url: 'https://example.gov.in/paper.pdf' },
+  { title: 'Court record' },
+  { url: ' ', title: 'Court record' },
+  { url: 'https://example.gov.in/paper.pdf', title: ' ' },
+])('incomplete API source metadata does not create a false official-source line: %j', source => {
+  render(<PassageLibrary passages={[{title:'Original training passage',practiceSource:'original-practice',source:source as PassageDetails['source']}]} selectedIndex={0} disabled={false} onChange={jest.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Open passage library' }));
+  expect(screen.getByText(/not an authenticated previous-year/)).toBeTruthy();
+  expect(screen.queryByText(/Official source/)).toBeNull();
+  expect(screen.getByRole('dialog').textContent).not.toContain('undefined');
+});
+
+test.each([undefined, '', ' '])('valid sources without a page range keep their attribution without an empty PDF-page label: %j', pages => {
+  const source = {url:'https://example.gov.in/typing-instructions',title:'Typing instructions',pages,note:'Official instructions.'};
+  render(<PassageLibrary passages={[{title:'Source record',practiceSource:'previous-year-typing',source}]} selectedIndex={0} disabled={false} onChange={jest.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Open passage library' }));
+  expect(screen.getByRole('link', { name: 'Official source', hidden:true }).getAttribute('href')).toBe(source.url);
+  expect(screen.getByText(/Typing instructions.*Official instructions/)).toBeTruthy();
+  expect(screen.queryByText(/PDF page/)).toBeNull();
+  expect(screen.getByRole('dialog').textContent).not.toContain('undefined');
+});
+
+test('licensed reading excerpts retain their revision credits and separate licence notice', () => {
+  const revisionUrl='https://en.wikipedia.org/w/index.php?title=Reading&oldid=12345';
+  const source={url:revisionUrl,title:'Reading',license:'CC-BY-SA-4.0',attributions:[{url:revisionUrl,title:'Reading'}]};
+  render(<PassageLibrary passages={[{title:'Reading practice',practiceSource:'licensed-excerpt',source}]} selectedIndex={0} disabled={false} onChange={jest.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Open passage library' }));
+  expect(screen.getByText('Reading excerpt sources · CC BY-SA 4.0')).toBeTruthy();
+  expect(screen.getByRole('link', {name:'Reading · source revision',hidden:true}).getAttribute('href')).toBe(revisionUrl);
+  expect(screen.getByRole('link', {name:'CC BY-SA 4.0',hidden:true}).getAttribute('href')).toBe('https://creativecommons.org/licenses/by-sa/4.0/');
+  expect(screen.queryByText(/Official source/)).toBeNull();
 });

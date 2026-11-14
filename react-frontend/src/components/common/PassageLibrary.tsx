@@ -124,8 +124,8 @@ const PassageLibrary: React.FC<Props> = ({ passages, selectedIndex, disabled, on
         {selected?.practiceSource === 'original-practice' && <p className="th-passage-library-note">Original practice passage, prepared for training. It is not an authenticated previous-year examination paper.</p>}
         {selected?.practiceSource === 'original-fictional' && <p className="th-passage-library-note">Original practice scenario: its case numbers, parties and facts are fictional. It is not a past examination paper or a reported judgment.</p>}
         <PassageAttribution passage={selected}/>
-        {selected?.source && selected.practiceSource!=='licensed-excerpt' && <p className="th-passage-library-note">
-          <a href={selected.source.url} target="_blank" rel="noopener noreferrer">Official source · PDF page {selected.source.pages}</a>
+        {selected?.source?.url?.trim() && selected.source.title?.trim() && selected.practiceSource!=='licensed-excerpt' && <p className="th-passage-library-note">
+          <a href={selected.source.url} target="_blank" rel="noopener noreferrer">Official source{selected.source.pages?.trim() ? ` · PDF page ${selected.source.pages}` : ''}</a>
           {` · ${selected.source.title}${selected.source.exam ? ` · ${selected.source.exam}` : ''}${selected.source.testDate ? ` · ${selected.source.testDate}` : ''}. ${selected.source.note || ''}`}
         </p>}
         </div>
