@@ -15,7 +15,7 @@ const ts = require('typescript');
 
 const SRC = path.join(__dirname, '..', 'src', 'typing');
 const OUT = path.join(__dirname, '..', '..', 'backend', 'utils', 'typingScoring');
-const FILES = ['sscFormulas', 'alignmentTypes', 'alignText', 'examProfiles', 'buildForensicReport'];
+const FILES = ['sscFormulas', 'alignmentTypes', 'alignText', 'examProfiles', 'buildForensicReport', 'passageAnalysis'];
 const HEADER = '// GENERATED from react-frontend/src/typing by scripts/sync-typing-scoring.js.\n// Do not edit; change the .ts source and run the script.\n';
 
 const compile = (name) => HEADER + ts.transpileModule(

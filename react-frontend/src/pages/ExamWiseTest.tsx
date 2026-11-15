@@ -172,8 +172,8 @@ const ExamWiseTest: React.FC = () => {
     {
       id: 'up-police',
       icon: faShieldAlt,
-      title: 'UP Police Computer Operator / Clerk Test',
-      description: 'UP Police Computer Operator & ASI Clerk practice in English and Hindi — confirm the rules in your UPPRPB notice.',
+      title: 'UP Police ASI Clerk / Accounts Test',
+      description: 'UP Police ASI Clerk, SI Confidential and Hindi Accounts practice — choose the relevant post and confirm your recruitment cycle.',
       link: '/up-police-test',
       category: 'Police',
     },

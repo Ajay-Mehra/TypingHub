@@ -8,7 +8,7 @@ export const upPoliceData: ExamInfoData = {
   ...examUniqueCopy['up-police-test'],
   overview: [
     "<strong>UP Police typing practice</strong> should begin with the exact post name. Computer Operator Grade A and ASI Clerk/Accounts have separate recruitment instructions; one timer or accuracy threshold cannot represent every post.",
-    "For context, the linked historical UPPRPB Computer Operator technical document describes 15-minute sessions in each language, 30 WPM English and 25 WPM Hindi, with a 10-minute interval. Confirm the current recruitment instructions before treating that format as applicable to your examination. For the 2025–26 SI (Confidential) / ASI (Clerk) / ASI (Accounts) recruitment, ASI Clerk is commonly reported as 25 WPM Hindi and 30 WPM English and ASI Accounts as 15 WPM Hindi, but secondary summaries disagree — confirm in your notice. The 85% accuracy target on this tool is a practice benchmark."
+    "The official procedure dated 23 January 2026 for recruitment 2023 specifies 15 minutes per language for ASI Clerk/SI Confidential: 30 WPM English with 500 given words and 25 WPM Hindi with 400 given words, separated by a 20-minute interval. ASI Accounts instead requires Hindi at 15 WPM with 250 given words. The 85% standard is correct words divided by the entire given passage, including untyped words. Select the relevant Practice post inside the passage library. These dated rules are not a universal Computer Operator or later-recruitment rule."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -33,9 +33,9 @@ export const upPoliceData: ExamInfoData = {
     },
     {
       "icon": "⌨️",
-      "label": "Practice accuracy",
+      "label": "Reference word accuracy",
       "value": "85%",
-      "sub": "TypingHub target, not a universal recruitment cutoff"
+      "sub": "Given-word denominator; diagnostic practice estimate"
     },
     {
       "icon": "⌨️",
@@ -86,21 +86,21 @@ export const upPoliceData: ExamInfoData = {
     ]
   },
   testPattern: {
-    title: "Practise the Two-Language Reference Format",
+    title: "Recruitment 2023 ASI / SI Typing Procedure",
     card1: {
-      title: "What the historical document describes",
+      title: "23 January 2026 procedure",
       items: [
         { text: "One 15-minute session in each language: English at 30 WPM and Hindi at 25 WPM." },
-        { text: "A 10-minute interval between the two sessions." },
-        { text: "It is a Computer Operator document; ASI Clerk / Accounts have their own instructions." }
+        { text: "Clerk / SI Confidential: 500 English and 400 Hindi given words, with a 20-minute interval between languages." },
+        { text: "Accounts: Hindi only, 250 given words, 15 WPM and 15 minutes. The 85% denominator is all given words." }
       ]
     },
     card2: {
       title: "How to practise it here",
       items: [
-        { text: "Run a 15-minute English passage, rest for 10 minutes, then a 15-minute Hindi passage." },
+        { text: "For Clerk / SI Confidential, run English, rest for 20 minutes, then run Hindi. Select Accounts for the Hindi-only target." },
         { text: "At 30 WPM English you need about 450 correct words in 15 minutes; at 25 WPM Hindi about 375." },
-        { text: "Check the Hindi keyboard layout named in your notice before you practise Hindi." }
+        { text: "The selected practice reference uses the first 500 English / 400 Hindi words for Clerk, or 250 Hindi words for Accounts; the original stored text is preserved. Hindi uses Inscript." }
       ]
     }
   },
@@ -133,7 +133,7 @@ export const upPoliceData: ExamInfoData = {
     title: "Training for Two Back-to-Back Sessions",
     tips: [
       { num: 1, title: "Train each language separately first", text: "Reach a stable 15-minute English score and a stable 15-minute Hindi score before combining them." },
-      { num: 2, title: "Then combine with the break", text: "Practise both sessions with a 10-minute gap, as in the reference document, so the second session does not surprise you." },
+      { num: 2, title: "Then combine with the break", text: "Clerk / SI Confidential uses a 20-minute gap in the 23 January 2026 procedure; Accounts is a separate Hindi-only sitting." },
       { num: 3, title: "Protect the weaker language", text: "Most candidates are slower in Hindi. Give it more practice time, since a low score there cannot be balanced by English." },
       { num: 4, title: "Keep the layout fixed", text: "Use one Hindi layout throughout your preparation; switching layouts resets your muscle memory." }
     ]
@@ -231,11 +231,11 @@ export const upPoliceData: ExamInfoData = {
     },
     {
       "q": "Which duration should I use?",
-      "a": "15 minutes is the default practice timer here, taken from the historical Computer Operator document. Session lengths reported for the 2025–26 ASI recruitment have not been confirmed from an official notice, so check the duration for your exact post, year and approved accommodations."
+      "a": "Both named ASI/SI practice choices use the 15-minute typing window in the 23 January 2026 procedure for recruitment 2023. Clerk/SI Confidential required both languages with a 20-minute interval; Accounts required Hindi only. Check any later cycle or approved accommodation independently."
     },
     {
       "q": "Is 85% accuracy an official cutoff?",
-      "a": "It is the configured TypingHub practice target on this page. Do not treat it as a universal police or court cutoff."
+      "a": "The dated January 2026 procedure requires 85% correct words out of all words in the given passage. This differs from the separate character-accuracy statistic. Our aligned correct-word count is diagnostic practice feedback, not a certified official result."
     },
     {
       "q": "How should I interpret error penalties?",
@@ -255,8 +255,8 @@ export const upPoliceData: ExamInfoData = {
     { title: 'Hindi Typing Paragraphs', sub: '10 passages in full', path: '/hindi-typing-paragraph' }
   ],
   disclaimer: {
-    "text": "Independent preparation guidance. The linked document is a historical Computer Operator technical reference, checked 30 September 2026. Confirm current post-specific instructions before relying on any historical requirement.",
-    "officialUrl": "https://uppbpb.gov.in/FilesUploaded/Notice/UPPRPB_044563de35fc-2499-419d-8928-245bf874f2f3.pdf",
-    "officialLabel": "Official historical reference — check the current recruitment notice"
+    "text": "Independent practice based on the UPPRPB typing procedure dated 23 January 2026 for recruitment 2023, reviewed 14 November 2026. Backspace/Delete policy was not stated in that notice. Check instructions for your exact cycle.",
+    "officialUrl": "https://uppbpb.gov.in/FilesUploaded/Notice/Adobe%20Scan%20Jan%2023,%202026%20(2)46034e8e-ab76-46d9-88e3-d0a8452fb5ca.pdf",
+    "officialLabel": "UPPRPB ASI/SI typing procedure — 23 January 2026"
   },
 };

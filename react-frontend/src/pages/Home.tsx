@@ -1125,7 +1125,7 @@ const Home: React.FC = () => {
       accent: 'blue',
       icon: faShieldAlt,
       title: 'UP Police Typing Test',
-      desc: 'Computer operator and clerk grade typing practice as per UP Police recruitment norms.',
+      desc: 'UP Police ASI Clerk, SI Confidential and Accounts typing practice with separate post targets.',
       link: '/up-police-test',
       cta: 'Start UP Police Mock'
     },

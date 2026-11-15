@@ -3,16 +3,12 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { emrsJsaData } from '../data/examData/emrsJsaData';
+import { emrsJsaPracticePreset } from '../data/nextExamPracticePresets';
 
 const config = {
+  ...emrsJsaPracticePreset,
   testName: 'EMRS JSA',
-  timeLimit: 600,
   passageCategory: 'EMRS JSA',
-  hindiMinWpm: 30,
-  qualificationCriteria: {
-    minWpm: 35,
-    minAccuracy: 95
-  }
 };
 
 const PAGE_TITLE = 'EMRS JSA Typing Test in Hindi & English — Free 35 WPM Practice | TypingHub';

@@ -27,6 +27,9 @@ export const REVIEWED_EXAM_BANKS = [
   ['Bihar Police', 'Bihar Police Course'], ['BSSC Inter Level', 'BSSC Inter Level Course'],
   ['UKSSSC Junior Assistant', 'UKSSSC JA Course'], ['MP Police ASI', 'MP Police ASI Course'],
   ['EPFO SSA', 'EPFO SSA Course'], ['DSSSB LDC', 'DSSSB LDC Course'],
+  ['UP Police', 'UP Police Course'], ['KVS / NVS', 'KVS / NVS Course'],
+  ['EMRS JSA', 'EMRS JSA Course'], ['AIIMS CRC', 'AIIMS CRC Course'],
+  ['Allahabad High Court', 'Allahabad High Court Course'],
 ] as const;
 const reviewed = new Set<string>(REVIEWED_EXAM_BANKS.flatMap(pair => [...pair]));
 
@@ -45,6 +48,10 @@ set(REVIEWED_EXAM_BANKS[11], { correctionMode: 'current-word', lockBackspaceSett
 set(REVIEWED_EXAM_BANKS[13], { correctionMode: 'current-word', lockBackspaceSetting: true, disableDelete: true, disableEnter: true, allowCursorNavigation: false });
 // Archived official EPFO direct-SSA2023 instructions: correction throughout.
 set(REVIEWED_EXAM_BANKS[18], allowed);
+// UPPRPB Jan2026 explicitly requires paragraph indentation with Tab; its
+// Backspace policy is unstated. CRE-5 Annexure V explicitly permits Backspace.
+set(REVIEWED_EXAM_BANKS[20], { ...configurable, allowParagraphKeys: true });
+set(REVIEWED_EXAM_BANKS[23], { ...allowed, allowParagraphKeys: true });
 
 export function applyReviewedExamRules<T extends { passageCategory: string; customPassage?: string }>(config: T): T & ExamInputRules & { strictPassageCategory?: boolean } {
   if (!reviewed.has(config.passageCategory) || config.customPassage) return config;

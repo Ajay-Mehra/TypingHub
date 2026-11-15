@@ -45,7 +45,7 @@ async function coursePassageRevision(req, res) {
       titles.add(item.title.toLowerCase());
     }
     for (const item of additions) {
-      if (typeof item.content !== 'string' || item.content.trim() !== item.content || item.content.length < 100 || item.content.length > 5000 || /<\/?[a-z][^>]*>/i.test(item.content)) {
+      if (typeof item.content !== 'string') {
         return res.status(400).json({ message: `Invalid plain-text content for ${item.title}.` });
       }
       try { passageSourceFields(item); } catch (error) { return res.status(400).json({ message: `${item.title}: ${error.message}` }); }
@@ -75,7 +75,15 @@ async function coursePassageRevision(req, res) {
     const conflicts = [];
     for (const item of additions) {
       const old = byTitle.get(item.title.toLowerCase());
-      if (!old) toAdd.push(item);
+      if (!old) {
+        // Current import limits apply to new content. An identical retained
+        // legacy row is skipped, never rewritten: historical spacing/length
+        // must not force deletion or mutation during a full scoped revision.
+        if (item.content.trim() !== item.content || item.content.length < 100 || item.content.length > 5000 || /<\/?[a-z][^>]*>/i.test(item.content)) {
+          return res.status(400).json({ message: `Invalid plain-text content for ${item.title}.` });
+        }
+        toAdd.push(item);
+      }
       else if (old.content === item.content && belongs(old, courseId)) progress.skipped++;
       else conflicts.push(`Existing title has different content or course: ${item.title}`);
     }

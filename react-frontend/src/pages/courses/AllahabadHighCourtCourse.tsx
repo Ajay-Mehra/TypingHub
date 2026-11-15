@@ -1,24 +1,20 @@
 import React from 'react';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { allahabadHighCourtData } from '../../data/examData/allahabadHighCourtData';
+import { allahabadHighCourtPracticePreset } from '../../data/nextExamPracticePresets';
 import { coursePassageTotal } from '../../utils/coursePassages';
 
 const AllahabadHighCourtCourse: React.FC = () => {
   return (
     <CoursePageLayout
+      {...allahabadHighCourtPracticePreset}
       courseId="allahabad-high-court"
       testName="Allahabad High Court RO/ARO/Group C Mock Test"
-      timeLimit={900}
       passageCategory="Allahabad High Court Course"
-      hindiMinWpm={25}
-      hindiLayout="inscript"
-      qualificationCriteria={{
-        minWpm: 25,
-        minAccuracy: 90
-      }}
+      hideDurationSelector={true}
       examData={allahabadHighCourtData}
-      seoTitle="Allahabad High Court Typing Course 2026 — RO/ARO Legal Passages (300+ Tests) | TypingHub"
-      seoDescription={`Allahabad High Court typing course: ${coursePassageTotal('allahabad-high-court')} premium English and Hindi legal passages, 20-minute timed practice and speed reports. Confirm the pattern for your post in the notice.`}
+      seoTitle="Allahabad High Court Typing Course — RO/ARO & Clerk (300+ Passages) | TypingHub"
+      seoDescription={`Allahabad High Court course: ${coursePassageTotal('allahabad-high-court')} premium English and Hindi passages, separate RO/ARO 2021 English 20-minute and District Clerk 2024–25 bilingual 10-minute choices, with diagnostic reports.`}
       canonicalPath="/courses/allahabad-high-court"
     />
   );

@@ -56,6 +56,7 @@ export interface CoursePageLayoutProps {
   practiceTargets?: TypingEngineConfig['practiceTargets'];
   practiceTargetLabel?: string;
   practiceLanguages?: TypingEngineConfig['practiceLanguages'];
+  referenceWordLimit?: TypingEngineConfig['referenceWordLimit'];
   strictPassageCategory?: boolean;
 }
 
@@ -85,6 +86,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
   practiceTargets,
   practiceTargetLabel,
   practiceLanguages,
+  referenceWordLimit,
   strictPassageCategory
 }) => {
   const { user } = useAuth();
@@ -259,6 +261,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
     practiceTargets,
     practiceTargetLabel,
     practiceLanguages,
+    referenceWordLimit,
     strictPassageCategory,
     showPassageLibrary: true,
     onTestComplete: handleTestComplete

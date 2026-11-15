@@ -53,6 +53,14 @@ export function explainProfile(p: EvaluationProfile | undefined): string[] {
       'WPM is practice feedback. This target does not reproduce SSC category/post error cutoffs or certify official qualification.',
     ];
   }
+  if (p.kind === 'wordSpeed') return [
+    'Word speed uses actual words typed divided by time used; five-character WPM is separate feedback.',
+    'Character accuracy is a practice benchmark, not an official awarded mark.',
+  ];
+  if (p.kind === 'referenceAccuracy') return [
+    `Correct diagnostic words must reach ${p.minPct}% of all words in the given reference, including words not yet typed.`,
+    'Word speed uses typed words and time used. Character accuracy and five-character WPM are separate practice feedback.',
+  ];
   return [
     `Mistakes are counted per word (full 1, half ½) and may not exceed ${p.maxPct}% of the words you type.`,
     'Net speed must also reach the cut-off.',

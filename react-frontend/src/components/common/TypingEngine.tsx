@@ -60,6 +60,7 @@ export interface TypingEngineConfig {
   dailyPractice?: boolean;
   normalPractice?: string;
   practiceLanguages?: ('english'|'hindi')[];
+  referenceWordLimit?: Partial<Record<'english' | 'hindi', number>>;
   /** Own-category records only; never substitute a shared or built-in passage. */
   strictPassageCategory?: boolean;
   startDisabled?: boolean;
@@ -93,7 +94,9 @@ export interface TypingEngineConfig {
   evaluation?: ExamEvaluation;
   showPassageLibrary?: boolean;
   practiceTargets?: Array<{ id: string; label: string; testName: string; minWpm: number; minAccuracy: number;
-    settings?: ExamInputRules & { hindiLayout?: 'remington' | 'krutidev' | 'inscript'; evaluation?: ExamEvaluation } }>;
+    settings?: ExamInputRules & { hindiLayout?: 'remington' | 'krutidev' | 'inscript'; evaluation?: ExamEvaluation;
+      timeLimit?: number; practiceLanguages?: ('english' | 'hindi')[]; defaultLanguage?: 'english' | 'hindi'; hindiMinWpm?: number;
+      referenceWordLimit?: Partial<Record<'english' | 'hindi', number>> } }>;
   practiceTargetLabel?: string;
   onTestComplete?: (results: Record<string, unknown>) => void;
 }
@@ -737,7 +740,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
                 <span>Evaluation Panel</span>
                 <span className="badge-benchmark">{config.evaluation?.profile?.kind === 'completion'
                   ? `(Complete • ${criteria.minAccuracy}% Target)`
-                  : `(${criteria.minWpm} WPM • ${criteria.minAccuracy}% Target)`}</span>
+                  : `(${Math.round(criteria.minWpm * 100) / 100} WPM • ${criteria.minAccuracy}% Target)`}</span>
               </div>
             </div>
 

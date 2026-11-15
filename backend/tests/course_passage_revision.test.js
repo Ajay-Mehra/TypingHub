@@ -74,6 +74,27 @@ async function runCoursePassageRevisionTests() {
     assert.deepEqual(preview.body.counts, { add: 1, unassign: 1, skipped: 1 });
     response = await call({ revision: partialRevision, dryRun: false, expectedDigest: preview.body.digest });
     assert.equal(response.code, 200); assert.equal(rows.length, 3);
+    // Existing source records may predate the current content limits. An
+    // exact own-course match is read-only; the same invalid text cannot be
+    // created under a new title or assigned from another course.
+    reset();
+    const legacyContent = '  ' + 'Legacy reading material preserved exactly. '.repeat(150) + '\n';
+    rows[0].content = legacyContent;
+    const preservedRevision = { ...revision, requireOriginalSet: true,
+      additions: [{ title: rows[0].title, content: legacyContent }], unassign: [] };
+    const originalLegacy = JSON.stringify(rows);
+    preview = await call({ revision: preservedRevision });
+    assert.equal(preview.code, 200); assert.deepEqual(preview.body.counts, { add: 0, unassign: 0, skipped: 1 });
+    response = await call({ revision: preservedRevision, dryRun: false, expectedDigest: preview.body.digest });
+    assert.equal(response.code, 200); assert.equal(writes, 0); assert.equal(JSON.stringify(rows), originalLegacy);
+    for (const invalid of [legacyContent, 'x'.repeat(5001), ' '+content, '<b>'+content+'</b>', 'short']) {
+      response = await call({ revision: { ...preservedRevision, requireOriginalSet: false, additions: [{title:'New Invalid Content Fixture',content:invalid}] } });
+      assert.equal(response.code, 400); assert.equal(writes, 0, 'new content still obeys every existing import limit');
+    }
+    rows[0].testTypes = ['SSC CGL Course'];
+    response = await call({ revision: preservedRevision });assert.equal(response.code,409);assert.equal(writes,0,'retention cannot grant access to another course');
+    rows[0].testTypes = ['Delhi High Court Course'];rows[0].content += ' changed';
+    response = await call({ revision: preservedRevision });assert.equal(response.code,409);assert.equal(writes,0,'retention still requires identical content');
     reset(); response = await call({ revision: { ...revision, courseId: 'ssc-cgl' } }); assert.equal(response.code, 400); assert.equal(writes, 0);
     response = await call({ revision: { ...revision, unassign: [{ title: 'Old Court Record', expectedContentHash: 'invalid' }] } }); assert.equal(response.code, 400);
     // A complete, hash-checked export may consolidate 280 old passages into

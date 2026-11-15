@@ -7,13 +7,13 @@ export const aiimsCrcData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['aiims-crc-test'],
   overview: [
-    '<strong>AIIMS typing practice</strong> on this page uses a 10-minute session on administrative and medical-office text. Clerical posts filled through the AIIMS Common Recruitment Examination, such as Junior Administrative Assistant / LDC, have included a typing skill test, but each advertisement sets its own rules.',
-    'Recent AIIMS notices have used about 35 WPM in English or 30 WPM in Hindi; marks, accuracy limits and duration vary by advertisement — check your notification. The 35 WPM and 95% accuracy settings on this tool are TypingHub practice targets, and TypingHub does not reproduce the official evaluation method.'
+    '<strong>AIIMS CRE-5 typing practice</strong> follows the Group 3 typing component in Notice 93/2026: 15 minutes, 35 WPM English or 30 WPM Hindi for clerical posts. Use Practice post inside the passage library to choose clerical preparation or English-only DEO Grade A preparation at 8,000 KDPH.',
+    'Annexure V specifies Mangal/Inscript for Hindi and permits Backspace. Each full mistake costs 50 strokes, with no free-mistake allowance. The report applies that deduction to diagnostic mistakes; paragraph and Hindi error handling remain practice approximations. The separate essay/letter paper is not part of this typing tool.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
-    { icon: '⏱️', label: 'Practice duration', value: '10 minutes', sub: 'Default timer on this page' },
+    { icon: '⏱️', label: 'Typing duration', value: '15 minutes', sub: 'CRE-5 Group 3, Annexure V' },
     { icon: '⌨️', label: 'Practice speed', value: '35 WPM', sub: 'Tool target; check your recruitment notice' },
     { icon: '🌐', label: 'Language preparation', value: 'English / Hindi', sub: 'Confirm the language option and keyboard layout' },
     { icon: '🎯', label: 'Practice accuracy', value: '95%', sub: 'TypingHub target, not a universal recruitment cutoff' },
@@ -50,10 +50,10 @@ export const aiimsCrcData: ExamInfoData = {
       ]
     },
     card2: {
-      title: 'How to use the 10-minute timer here',
+      title: 'How to use the 15-minute typing window',
       items: [
-        { text: 'At 35 WPM you need about 350 correct words in 10 minutes.' },
-        { text: 'At the 5-minute mark you should be past the halfway point of that target.' },
+        { text: 'The English clerical target is 35 WPM; the Hindi target is 30 WPM. DEO Grade A instead specifies 2,000 key depressions per 15 minutes, in English only.' },
+        { text: 'Do not round 8,000 KDPH up to a 27 WPM eligibility threshold. Choose the named DEO practice target.' },
         { text: 'Record where you stopped if time ran out; that line shows how far your pace is short.' }
       ]
     }
@@ -83,15 +83,15 @@ export const aiimsCrcData: ExamInfoData = {
       { num: 2, title: 'Daily practice', text: '30–45 min daily is more effective than occasional long sessions.' },
       { num: 3, title: 'Touch typing', text: 'Learn home row position and avoid looking at the keyboard.' },
       { num: 4, title: 'Build a margin', text: 'Practise a little above the speed your notice requires so exam-day nerves do not push you below it.' },
-      { num: 5, title: 'Mock tests', text: 'Practise full 10-minute timed sessions regularly.' }
+      { num: 5, title: 'Mock tests', text: 'Practise the full 15-minute CRE-5 Group 3 typing window regularly.' }
     ],
     col2Title: 'Content & Keyboard Tips',
     col2Tips: [
       { num: 1, title: 'Read ahead', text: 'Train your eyes to read 1–2 words ahead while typing.' },
-      { num: 2, title: 'Medical terminology', text: 'Practise hospital and administrative vocabulary along with numbers.' },
+      { num: 2, title: 'Varied prose', text: 'Practise general and administrative prose as well as health-related reading; the typing component is not a medical-vocabulary examination.' },
       { num: 3, title: 'Rhythm', text: 'Maintain a steady typing rhythm — avoid bursts followed by pauses.' },
       { num: 4, title: 'Familiar content', text: 'Practise with office notices, circulars and general text.' },
-      { num: 5, title: 'Error correction', text: 'Practise using Backspace efficiently without breaking rhythm, if your instructions permit it.' }
+      { num: 5, title: 'Error correction', text: 'CRE-5 Annexure V allows Backspace. Correct errors efficiently: each full mistake deducts 50 strokes from the typing calculation.' }
     ]
   },
   testDayInstructions: {
@@ -180,7 +180,7 @@ export const aiimsCrcData: ExamInfoData = {
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during AIIMS CRE typing test?',
-      a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
+      a: 'Yes. CRE-5 Notice 93/2026 Annexure V, page 148 explicitly permits Backspace for Group 3. This practice fixes Backspace on for those targets; do not transfer that rule automatically to a different recruitment.'
     },
     {
       tag: 'MERIT & MARKS',

@@ -3,29 +3,22 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { upPoliceData } from '../data/examData/upPoliceData';
+import { upPolicePracticePreset } from '../data/nextExamPracticePresets';
 
 const config = {
+  ...upPolicePracticePreset,
   testName: 'UP Police Typing Test',
-  timeLimit: 900,
   passageCategory: 'UP Police',
-  hindiMinWpm: 25,
-  hindiLayout: 'inscript' as const,
-  qualificationCriteria: {
-    minWpm: 30,
-    minAccuracy: 85
-  },
-  // The page's speed and accuracy are TypingHub practice targets.
-  evaluation: { practiceTarget: true },
 };
 
 const UPPoliceTest: React.FC = () => (
   <div id="up-police-test-page">
     <Helmet>
-      <title>UP Police Typing Test 2026 — Free Computer Operator &amp; ASI Mock (Inscript) | TypingHub</title>
-      <meta name="description" content="Free UP Police Computer Operator and ASI Clerk typing practice: English and Hindi sessions with speed and accuracy reports. Confirm rules in your UPPRPB notice." />
-      <meta name="keywords" content="UP Police Typing Test, UP Police Computer Operator Typing Practice, Mangal Inscript typing online free, UPPRPB typing test" />
+      <title>UP Police ASI Clerk &amp; Accounts Typing Practice — Hindi &amp; English | TypingHub</title>
+      <meta name="description" content="UP Police ASI Clerk/SI Confidential and Accounts typing practice: separate 15-minute targets, given-word accuracy and Inscript Hindi, based on the January 2026 procedure for recruitment 2023." />
+      <meta name="keywords" content="UP Police Typing Test, UP Police ASI Clerk Accounts Typing Practice, Mangal Inscript typing online free, UPPRPB typing test" />
       <link rel="canonical" href="https://typinghub.in/up-police-test" />
-      <meta property="og:title" content="UP Police Typing Test 2026 — Free Computer Operator &amp; ASI Mock (Inscript) | TypingHub" />
+      <meta property="og:title" content="UP Police ASI Clerk &amp; Accounts Typing Practice — Hindi &amp; English | TypingHub" />
       <meta property="og:description" content="Practise UP Police-style typing online with English and Hindi passages, a 15-minute timer and WPM analytics." />
       <meta property="og:url" content="https://typinghub.in/up-police-test" />
       <meta property="og:image" content="https://typinghub.in/images/og/exam-up-police.jpg" />
@@ -34,7 +27,7 @@ const UPPoliceTest: React.FC = () => (
         "@context": "https://schema.org",
         "@type": "WebPage",
         "name": "UP Police Typing Test",
-        "description": "Free UP Police Computer Operator typing test practice online",
+        "description": "Free UP Police ASI Clerk, SI Confidential and Accounts typing practice",
         "url": "https://typinghub.in/up-police-test"
       })}</script>
     </Helmet>

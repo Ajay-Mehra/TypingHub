@@ -7,8 +7,8 @@ export const allahabadHighCourtData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['allahabad-high-court-test'],
   overview: [
-    "<strong>Allahabad High Court typing practice</strong> on this page uses a 20-minute session to build sustained accuracy on legal text. Confirm your post and recruitment year before choosing a practice pattern.",
-    "The linked 2021 NTA RO/ARO/Computer Assistant FAQ describes a 500-word English task in 20 minutes, a minimum speed of 25 WPM and a minimum 25 marks out of 50. It does not establish the pattern for APS or every court post. TypingHub does not reproduce the official marking system."
+    "<strong>Allahabad High Court typing practice</strong> separates the English-only RO/ARO/Computer Assistant 2021 reference from District Clerk 2024–25. Choose Practice post inside the passage library; changing post resets the reference and timer.",
+    "RO/ARO 2021 describes 500 English words in 20 minutes, 25 WPM and a minimum 25 out of 50 marks. District Clerk 2024–25 instead specifies about 300 English or 250 Hindi words in 10 minutes per language, English 30/Hindi 25 WPM, Mangal/Inscript and a minimum 10 out of 25 per language. The selected post uses the first 500 English words for RO, or the first 300 English / 250 Hindi words for Clerk. Stored source records remain intact. The diagnostic report does not reproduce either official marking scheme or establish rules for APS."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -28,13 +28,13 @@ export const allahabadHighCourtData: ExamInfoData = {
     {
       "icon": "⌨️",
       "label": "Language preparation",
-      "value": "English legal text",
-      "sub": "Confirm the required language and keyboard layout"
+      "value": "RO English / Clerk English and Hindi",
+      "sub": "Choose the relevant post inside the passage library"
     },
     {
       "icon": "⌨️",
       "label": "Practice accuracy",
-      "value": "85%",
+      "value": "95% training benchmark",
       "sub": "TypingHub target, not a universal recruitment cutoff"
     },
     {
@@ -66,6 +66,7 @@ export const allahabadHighCourtData: ExamInfoData = {
     "title": "Check the Post Before Practising",
     "posts": [
       "RO / ARO / Computer Assistant: dated 2021 reference linked below",
+      "District Clerk: separate 2024–25 bilingual reference",
       "APS and other posts: consult their separate notices"
     ],
     "footerNote": "A shared practice tool does not mean all these recruitments use the same selection or marking rules."
@@ -231,11 +232,11 @@ export const allahabadHighCourtData: ExamInfoData = {
     },
     {
       "q": "Which duration should I use?",
-      "a": "20 minutes is the default practice timer here. Confirm the required duration for your exact post, year and approved accommodations."
+      "a": "The default RO/ARO 2021 choice is English-only and lasts 20 minutes. The separate District Clerk 2024–25 choice lasts 10 minutes and offers English or Hindi practice. These are different recruitment schemes, not interchangeable timers."
     },
     {
-      "q": "Is 85% accuracy an official cutoff?",
-      "a": "It is the configured TypingHub practice target on this page. Do not treat it as a universal police or court cutoff."
+      "q": "Is the displayed practice accuracy an official cutoff?",
+      "a": "No. The RO/ARO choice uses a training accuracy benchmark. The clerical choice reports diagnostic correct-word speed; the official advertisement separately requires marks in both languages and treats punctuation as full mistakes. This tool does not award those official marks."
     },
     {
       "q": "How should I interpret error penalties?",

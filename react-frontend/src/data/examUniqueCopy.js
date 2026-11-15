@@ -79,15 +79,15 @@ const examUniqueCopy = {
   },
   'up-police-test': {
     "heading": "UP Police Typing Test",
-    "pageTitle": "UP Police Typing Test in Hindi & English — Free Computer Operator Practice | TypingHub",
+    "pageTitle": "UP Police ASI Clerk & Accounts Typing Practice — Hindi & English | TypingHub",
     "description": "Independent UP Police typing practice with timed English and Hindi preparation guidance. Check the exact post and recruitment notice before choosing a target.",
     "whatDiffers": [
       "Computer Operator and ASI recruitment instructions are not interchangeable. Confirm the exact post before choosing a language, layout and duration.",
-      "The linked historical UPPRPB Computer Operator technical document describes English and Hindi sessions. It does not establish the rules for every later police recruitment.",
-      "The 85% accuracy indicator in this practice configuration is a TypingHub training target, not a universal UP Police cutoff."
+      "The UPPRPB procedure dated 23 January 2026 for recruitment 2023 specifies 15-minute ASI Clerk/SI Confidential sessions: 500 English words and 400 Hindi words. ASI Accounts instead has a 250-word Hindi task at 15 WPM.",
+      "Its 85% word accuracy uses all words in the given passage as the denominator, including untyped words. The practice report uses diagnostic correct words; character accuracy is separate feedback."
     ],
     "uniqueFaqs": [
-      { tag: "HINDI", q: "Can I practise the UP Police Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Inscript and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The UPPRPB notice asks for Hindi in Unicode on the Inscript keyboard, so this test opens Hindi on Inscript." },
+      { tag: "HINDI", q: "Can I practise the UP Police Hindi typing test here?", a: "Yes. Clerk/SI Confidential practice offers English 30 or Hindi 25 WPM. Open the passage library and select ASI Accounts for Hindi-only 15 WPM practice. Both Hindi choices use Inscript, following the dated January 2026 procedure. Shorthand is separate." },
     ]
   },
   'bihar-police-test': {
@@ -107,30 +107,30 @@ const examUniqueCopy = {
   },
   'aiims-crc-test': {
     heading: 'AIIMS CRE Test',
-    pageTitle: 'AIIMS CRE Typing Test 2026 — Free 35 WPM Medical Staff Practice | TypingHub',
-    description: 'AIIMS CRE typing practice for JAA, LDC and DEO-style posts: 10 minutes with a 35 WPM English / 30 WPM Hindi practice target. Check your CRE notice for the official standard.',
+    pageTitle: 'AIIMS CRE-5 Typing Practice — Clerical & DEO Grade A | TypingHub',
+    description: 'AIIMS CRE-5 typing practice: 15-minute JAA/LDC/UDC and English-only DEO Grade A targets, Backspace allowed, Mangal/Inscript Hindi and diagnostic error deductions.',
     whatDiffers: [
-      'AIIMS CRE practice uses a 35/30 WPM practice target in 10 minutes, with passages built around hospital, reservation, and cash-counter vocabulary.',
-      'Speed, accuracy and whether the skill test is qualifying come from the CRE notice for your post. Treat the practice result as feedback, not a pass.',
-      'It is not CGL DEST (2000 keys / 15 minutes) and not a court typing paper. Stenographer posts may follow a separate shorthand pattern.'
+      'CRE-5 Group 3 uses 15-minute typing: clerical posts require 35 WPM English or 30 WPM Hindi; DEO Grade A specifies 2,000 key depressions per 15 minutes in English only.',
+      'Annexure V permits Backspace and applies 50 strokes per full mistake, without a free allowance. Our diagnostic alignment remains a practice approximation of official error counting.',
+      'Choose Practice post inside the passage library. The separate essay/letter paper and shorthand posts are outside this typing component. Reading passages are practice references, not authenticated AIIMS papers.'
     ],
     uniqueFaqs: [
-      { tag: "HINDI", q: "Can I practise the AIIMS CRE Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 30 WPM Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. Check your skill-test instructions for the font and layout your centre offers." },
-      { tag: 'VOCAB', q: 'What kind of passage should I expect?', a: 'Medical-admin English: patient IDs, OPD notes, and cash/reservation clerk wording, not railway codes or High Court judgments.' },
-      { tag: 'SPEED', q: 'What speed does AIIMS CRE use?', a: 'TypingHub practises 35 WPM English or 30 WPM Hindi in 10 minutes. The official speed depends on the post, so check the CRE notice you applied under.' }
+      { tag: "HINDI", q: "Can I practise the AIIMS CRE Hindi typing test here?", a: "Yes, in the clerical practice choice. Select Hindi for the 30 WPM target using Inscript, following CRE-5 Annexure V. DEO Grade A is English-only. Keep the physical keyboard in English when using the built-in Hindi layout." },
+      { tag: 'VOCAB', q: 'What kind of passage should I expect?', a: 'The source notice does not prescribe medical-only vocabulary. This bank includes general reading and office practice; no patient data or fabricated medical record is needed to create a difficult passage.' },
+      { tag: 'SPEED', q: 'What speed does AIIMS CRE use?', a: 'CRE-5 Group 3 specifies 35 WPM English or 30 WPM Hindi for clerical posts in 15 minutes. DEO Grade A specifies 2,000 key depressions in 15 minutes, in English only.' }
     ]
   },
   'allahabad-high-court-test': {
     "heading": "Allahabad High Court Test",
     "pageTitle": "Allahabad High Court Typing Test 2026 — Free 25 WPM RO/ARO & Clerk Mock | TypingHub",
-    "description": "Practise Allahabad High Court typing with a 20-minute timer and legal passages. Compare dated RO/ARO guidance with the current recruitment notice.",
+    "description": "Allahabad High Court typing practice: separate RO/ARO 2021 English 20-minute and District Clerk 2024–25 English/Hindi 10-minute choices, with diagnostic reports.",
     "whatDiffers": [
-      "This practice uses a 20-minute session. Coverage of the RO/ARO/Computer Assistant 2026 syllabus describes the same pattern as the linked 2021 material; confirm it in the notice. It does not apply automatically to APS.",
+      "The default RO/ARO/Computer Assistant choice follows the dated 2021 reference: English only, 500 words and 20 minutes. Inside the passage library, the separate District Clerk 2024–25 choice sets 10 minutes with English 30 WPM or Hindi 25 WPM.",
       "Legal passages need careful handling of names, dates, references and punctuation. Review skipped text as well as speed after each session.",
       "TypingHub provides practice analytics, not an official score out of 50. Do not convert its character errors into a claimed 0.1-mark court penalty."
     ],
     "uniqueFaqs": [
-      { tag: "HINDI", q: "Can I practise the Allahabad High Court Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM Hindi target, opens on Inscript and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The 2019 notice used Mangal on Inscript only, so this test opens Hindi on Inscript." },
+      { tag: "HINDI", q: "Can I practise the Allahabad High Court Hindi typing test here?", a: "Open the passage library and choose District Clerk 2024–25, then select Hindi. That choice uses 10 minutes, a 25 WPM Hindi target and Inscript, following the Mangal/Inscript requirement in the 2024 advertisement. The default RO/ARO 2021 choice is English-only." },
     ]
   },
   'kvs-nvs-test': {

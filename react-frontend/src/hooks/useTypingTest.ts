@@ -10,6 +10,7 @@ import { readInitialPassages } from '../utils/initialPassages';
 import { PassageDetails, orderedPassageChoices } from '../utils/passagePresentation';
 import { ExamInputRules } from '../data/examRuntimeRules';
 import { GENERAL_PRACTICE_BANK, dailyPassages, practiceDay, millisecondsToNextDay } from '../utils/generalPracticeSchedule';
+import { referencePassage } from '../utils/referencePassage';
 
 export type TypingLanguage = 'english' | 'hindi';
 interface PassageItem extends PassageDetails {
@@ -25,6 +26,7 @@ interface TestConfig {
   dailyPractice?: boolean;
   normalPractice?: string;
   practiceLanguages?: TypingLanguage[];
+  referenceWordLimit?: Partial<Record<TypingLanguage, number>>;
   strictPassageCategory?: boolean;
   startDisabled?: boolean;
   beforeStart?: () => Promise<boolean>;
@@ -275,8 +277,11 @@ export const useTypingTest = (config: TestConfig) => {
     if (config.strictPassageCategory && categoryCacheRef.current.category !== config.passageCategory) return [];
     // Keep the owned bank's initial/reference order aligned with the coloured
     // library, so index zero is Easy when available. Explicit indexes still work.
-    const ownedOrder = (list: PassageItem[]) => config.strictPassageCategory
-      ? orderedPassageChoices(list).map(choice => list[choice.index]) : list;
+    const ownedOrder = (list: PassageItem[]) => {
+      const references = list.map(row => referencePassage(row, config.referenceWordLimit?.[isHindi ? 'hindi' : 'english']));
+      return config.strictPassageCategory
+        ? orderedPassageChoices(references).map(choice => references[choice.index]) : references;
+    };
     if (!isHindi) {
       // A category with only Hindi passages still types English in English.
       // While the list is still loading there is nothing to start on yet.
@@ -292,7 +297,7 @@ export const useTypingTest = (config: TestConfig) => {
     if (exclusiveGeneral||exclusiveNormal||config.strictPassageCategory) return [];
     if (hindiFallback && hindiFallback.length > 0) return hindiFallback;
     return [DEFAULT_HINDI_PASSAGE];
-  }, [allPassages, hindiFallback, isHindi, config.customPassage, config.passageCategory, config.strictPassageCategory, passageAccess, exclusiveGeneral,exclusiveNormal]);
+  }, [allPassages, hindiFallback, isHindi, config.customPassage, config.passageCategory, config.strictPassageCategory, config.referenceWordLimit, passageAccess, exclusiveGeneral,exclusiveNormal]);
   const passages = useMemo(() => dailyPracticeActive && practiceScope === 'today'
     ? dailyPassages(languagePassages, practiceDate) : languagePassages,
   [languagePassages, dailyPracticeActive, practiceScope, practiceDate]);

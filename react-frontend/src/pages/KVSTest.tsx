@@ -3,16 +3,12 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { kvsData } from '../data/examData/kvsData';
+import { kvsNvsPracticePreset } from '../data/nextExamPracticePresets';
 
 const config = {
+  ...kvsNvsPracticePreset,
   testName: 'KVS / NVS',
-  timeLimit: 600,
   passageCategory: 'KVS / NVS',
-  hindiMinWpm: 30,
-  qualificationCriteria: {
-    minWpm: 35,
-    minAccuracy: 85
-  }
 };
 
 const KVSTest: React.FC = () => (

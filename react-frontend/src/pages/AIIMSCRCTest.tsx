@@ -3,29 +3,23 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { aiimsCrcData } from '../data/examData/aiimsCrcData';
+import { aiimsCrcPracticePreset } from '../data/nextExamPracticePresets';
 
 const config = {
+  ...aiimsCrcPracticePreset,
   testName: 'AIIMS CRE Test',
-  timeLimit: 600,
   passageCategory: 'AIIMS CRC',
-  hindiMinWpm: 30,
-  qualificationCriteria: {
-    minWpm: 35,
-    minAccuracy: 95
-  },
-  // The page's speed and accuracy are TypingHub practice targets.
-  evaluation: { practiceTarget: true },
 };
 
 const AIIMSCRCTest: React.FC = () => (
   <div id="aiims-crc-test-page">
     <Helmet>
-      <title>AIIMS CRE Typing Test 2026 — Free 35 WPM Medical Staff Practice | TypingHub</title>
-      <meta name="description" content="Free AIIMS CRE typing practice for JAA / LDC aspirants: 10-minute sessions on medical-office passages with speed and accuracy reports. Check your AIIMS notice." />
+      <title>AIIMS CRE-5 Typing Practice — Clerical &amp; DEO Grade A | TypingHub</title>
+      <meta name="description" content="Free AIIMS CRE-5 typing practice: 15-minute JAA/LDC/UDC and English-only DEO targets, Backspace enabled, Mangal/Inscript Hindi and diagnostic error deductions." />
       <meta name="keywords" content="AIIMS CRE Typing Test, AIIMS CRE Typing Practice, AIIMS JAA typing online free, AIIMS LDC typing test" />
       <link rel="canonical" href="https://typinghub.in/aiims-crc-test" />
-      <meta property="og:title" content="AIIMS CRE Typing Test 2026 — Free 35 WPM Medical Staff Practice | TypingHub" />
-      <meta property="og:description" content="Practice AIIMS CRE typing test online with medical administrative passages, 10-minute timer, and WPM analytics." />
+      <meta property="og:title" content="AIIMS CRE-5 Typing Practice — Clerical & DEO Grade A | TypingHub" />
+      <meta property="og:description" content="Practice AIIMS CRE-5 clerical and DEO typing with a 15-minute timer, post-specific language targets and diagnostic error deductions." />
       <meta property="og:url" content="https://typinghub.in/aiims-crc-test" />
       <meta property="og:image" content="https://typinghub.in/images/og/exam-aiims-cre.jpg" />
       <meta property="og:type" content="website" />

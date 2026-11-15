@@ -53,13 +53,13 @@ export const examReferences: Record<string, ExamReference> = {
     ]
   },
   "AIIMS CRE Test": {
-    "scope": "AIIMS CRE · JAA reference, 2023",
-    "summary": "The official examination is CRE. The linked 2023 Junior Administrative Assistant scheme is a historical reference, not a rule for every AIIMS post.",
+    "scope": "AIIMS CRE-5 · Group 3, Notice 93/2026",
+    "summary": "Annexure V separates clerical typing from English-only DEO Grade A: 15 minutes, Hindi Mangal/Inscript and Backspace allowed. Other CRE cycles and post groups have separate instructions.",
     "sources": [
       {
-        "title": "AIIMS CRE 2023 JAA skill-test scheme (PDF)",
-        "url": "https://docs.aiimsexams.ac.in/CRE_AIIMS_Data/29_1.pdf",
-        "note": "Notice 245/2023, group post 29 (JAA/LDC): qualifying typing at 35 WPM English or 30 WPM Hindi in a 10-minute test."
+        "title": "AIIMS CRE-5 detailed recruitment advertisement (PDF)",
+        "url": "https://rrpdocuments.aiimsexams.ac.in/1781357690245-579948214.pdf",
+        "note": "Notice 93/2026, Annexure V pages 145–148: clerical 35/30 WPM; DEO Grade A 2,000 key depressions in 15 minutes; 50-stroke full-error deduction. The document host may restrict direct access; use the official notices portal if needed."
       },
       {
         "title": "AIIMS examination notices",
@@ -234,13 +234,13 @@ export const examReferences: Record<string, ExamReference> = {
     ]
   },
   "Allahabad High Court Test": {
-    "scope": "Allahabad High Court · historical RO/ARO guide",
-    "summary": "The 2021 RO/ARO/Computer Assistant pattern is a historical reference. Confirm current post-specific rules; APS and other court posts may differ.",
+    "scope": "Allahabad High Court · RO/ARO 2021 and District Clerk 2024–25",
+    "summary": "These are separate dated schemes: RO/ARO uses English and 20 minutes; District Clerk uses English and Hindi, 10 minutes per language. Practice diagnostics do not reproduce official marks or establish APS rules.",
     "sources": [
       {
         "title": "Allahabad High Court recruitment notices",
         "url": "https://www.allahabadhighcourt.in/calendar/itemWiseList.jsp?group=7",
-        "note": "Check the current notification and computer-knowledge-test instructions."
+        "note": "Find the applicable advertisement. District Clerk 2024–25 Group C instructions specify about 300 English / 250 Hindi words, 30/25 WPM and Mangal/Inscript."
       },
       {
         "title": "RO/ARO/Computer Assistant 2021 notice",
@@ -250,9 +250,14 @@ export const examReferences: Record<string, ExamReference> = {
     ]
   },
   "UP Police Typing Test": {
-    "scope": "UP Police · Computer Operator reference",
+    "scope": "UP Police · ASI / SI recruitment 2023 procedure",
     "summary": "Computer Operator, ASI clerical and other police posts have different recruitment rules. Match the post before selecting a practice pattern.",
     "sources": [
+      {
+        "title": "UPPRPB ASI / SI typing procedure — 23 January 2026 (PDF)",
+        "url": "https://uppbpb.gov.in/FilesUploaded/Notice/Adobe%20Scan%20Jan%2023,%202026%20(2)46034e8e-ab76-46d9-88e3-d0a8452fb5ca.pdf",
+        "note": "Recruitment 2023: Clerk/SI Confidential 500 English and 400 Hindi words, 15 minutes each, 20-minute interval; Accounts 250 Hindi words in 15 minutes. The 85% denominator is all given words."
+      },
       {
         "title": "UP Police official recruitment notices",
         "url": "https://uppbpb.gov.in",

@@ -24,6 +24,8 @@ export type EvaluationProfile =
   | { kind: 'fixedAllowance'; freeMistakes: number; wordsPerMistake: number; source: string }
   | { kind: 'allowance'; allowancePct: number; wordsPerMistake: number; source: string }
   | { kind: 'nwpm'; source: string }
+  | { kind: 'wordSpeed'; source: string }
+  | { kind: 'referenceAccuracy'; minPct: number; source: string }
   | { kind: 'completion'; source: string; maxMistakePct?: number }
   | { kind: 'mistakePct'; maxPct: number; source: string };
 
@@ -127,7 +129,7 @@ export function evaluateAttempt(input: EvaluationInput, evaluation: ExamEvaluati
     const charged = Math.max(0, input.weightedMistakes - profile.freeMistakes);
     assessedNetWpm = window > 0 ? Math.max(0, (input.totalTypedChars / SSC_TYPING.CHARS_PER_WORD - profile.wordsPerMistake * charged) / window) : 0;
     criteria = [
-      { label: 'Net speed after deductions', achieved: `${round1(assessedNetWpm)} WPM`, required: `${input.minWpm} WPM`, met: assessedNetWpm >= input.minWpm },
+      { label: 'Net speed after deductions', achieved: `${round1(assessedNetWpm)} WPM`, required: `${round2(input.minWpm)} WPM`, met: assessedNetWpm >= input.minWpm },
       attempt,
     ];
     formulaNote = `${profile.source}: first ${profile.freeMistakes} weighted diagnostic mistakes ignored; each excess mistake deducts ${profile.wordsPerMistake} words. Net speed = (reference characters ÷ 5 − deducted words) ÷ ${round1(window)} minutes. This is an absolute mistake allowance, not a percentage. Paragraph and physical Hindi keystroke handling are practice approximations; check your current instructions.`;
@@ -178,6 +180,25 @@ export function evaluateAttempt(input: EvaluationInput, evaluation: ExamEvaluati
       attempt,
     ];
     formulaNote = `${profile.source}: NWPM = correctly typed words ÷ minutes (${input.correctWords} correct words). A wrong word does not count; there is no separate deduction.`;
+  } else if (profile.kind === 'wordSpeed') {
+    const speed = minutes > 0 ? input.totalTypedWords / minutes : 0;
+    criteria = [
+      { label: 'Word typing speed', achieved: `${round1(speed)} WPM`, required: `${input.minWpm} WPM`, met: speed >= input.minWpm },
+      { label: 'Practice character accuracy', achieved: `${input.characterAccuracy}%`, required: `${input.minAccuracy}%`, met: input.characterAccuracy >= input.minAccuracy },
+      attempt,
+    ];
+    formulaNote = `${profile.source}: diagnostic word speed = actual words typed ÷ time used. Five-character WPM remains separate feedback. The character-accuracy threshold is a TypingHub training benchmark; this report does not award official marks.`;
+  } else if (profile.kind === 'referenceAccuracy') {
+    const referenceWords = input.passageWords && input.passageWords > 0 ? input.passageWords : 0;
+    const correct = Math.max(0, Math.min(referenceWords, input.correctWords));
+    const accuracy = referenceWords > 0 ? correct / referenceWords * 100 : 0;
+    const speed = minutes > 0 ? input.totalTypedWords / minutes : 0;
+    criteria = [
+      { label: 'Word typing speed', achieved: `${round1(speed)} WPM`, required: `${input.minWpm} WPM`, met: speed >= input.minWpm },
+      { label: 'Reference word accuracy', achieved: `${round2(accuracy)}%`, required: `${profile.minPct}% of given words`, met: referenceWords > 0 && accuracy >= profile.minPct },
+      attempt,
+    ];
+    formulaNote = `${profile.source}: reference word accuracy = diagnostic correct words ÷ all words in the given passage × 100 (${correct} ÷ ${referenceWords}); word speed = words typed ÷ time used. Untyped reference words remain in the denominator. Character accuracy and five-character WPM are separate feedback. Full/half error diagnostics are practice approximations, not the recruiter's certified result.`;
   } else if (profile.kind === 'mistakePct') {
     const pct = input.totalTypedWords > 0 ? (input.weightedMistakes / input.totalTypedWords) * 100 : 100;
     criteria = [
