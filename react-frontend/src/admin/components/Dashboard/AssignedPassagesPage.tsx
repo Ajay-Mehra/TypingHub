@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faFileAlt, 
@@ -6,8 +6,7 @@ import {
   faExclamationTriangle,
   faInfoCircle,
   faUnlink,
-  faCheck,
-  faSearch
+  faCheck
 } from '@fortawesome/free-solid-svg-icons';
 import LoadingSpinner from '../../../components/LoadingSpinner/LoadingSpinner';
 import './AssignedPassagesPage.css';
@@ -34,6 +33,10 @@ const AssignedPassagesPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isUnassigning, setIsUnassigning] = useState(false);
+  const [pendingUnassign, setPendingUnassign] = useState<{ passageId: string; testType: string; title: string; categoryName: string } | null>(null);
+  const unassigningRef = useRef(false);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const unassignTriggerRef = useRef<HTMLElement | null>(null);
   const selectedCategoryName = [...TEST_CATEGORIES, ...COURSE_CATEGORIES]
     .find(category => category.id === selectedTestType)?.name || selectedTestType;
   
@@ -74,19 +77,18 @@ const AssignedPassagesPage: React.FC = () => {
   };
 
   const handleTestTypeClick = (testType: string) => {
-    if (isUnassigning) return;
+    if (unassigningRef.current) return;
+    setPendingUnassign(null);
     setSelectedTestType(testType);
     setIsTestDropdownOpen(false);
     setIsCourseDropdownOpen(false);
     fetchPassagesByTestType(testType);
   };
 
-  const handleUnassign = async (passageId: string, testType: string) => {
-    if (isUnassigning) return;
-    if (!window.confirm(`Are you sure you want to unassign this passage from ${selectedCategoryName}?`)) {
-      return;
-    }
-
+  const handleUnassign = async () => {
+    if (unassigningRef.current || !pendingUnassign || pendingUnassign.testType !== selectedTestType) return;
+    const { passageId, testType } = pendingUnassign;
+    unassigningRef.current = true;
     setIsUnassigning(true);
     setError(null);
     try {
@@ -119,14 +121,21 @@ const AssignedPassagesPage: React.FC = () => {
         throw new Error('Failed to unassign passage');
       }
 
+      setPendingUnassign(null);
       // Refresh the passages list
       await fetchPassagesByTestType(testType);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to unassign passage');
     } finally {
+      unassigningRef.current = false;
       setIsUnassigning(false);
     }
   };
+
+  useEffect(() => {
+    if (pendingUnassign) cancelRef.current?.focus();
+    else if (unassignTriggerRef.current?.isConnected) unassignTriggerRef.current.focus();
+  }, [pendingUnassign]);
 
   // Filter categories based on search
   const filteredCourseCategories = COURSE_CATEGORIES.filter(cat => 
@@ -314,14 +323,26 @@ const AssignedPassagesPage: React.FC = () => {
                         <h3>{passage.title}</h3>
                       </div>
                       <div className="passage-actions">
+                        {pendingUnassign?.passageId === passage._id ? (
+                          <div role="group" aria-label={`Confirm unassignment of ${pendingUnassign.title}`}>
+                            <p role="alert">Remove this passage from {pendingUnassign.categoryName}? The original passage and other assignments will remain.</p>
+                            <button ref={cancelRef} type="button" disabled={isUnassigning} onClick={() => setPendingUnassign(null)}>Cancel</button>
+                            <button type="button" className="unassign-btn" disabled={isUnassigning} onClick={handleUnassign}>{isUnassigning ? 'Unassigning…' : 'Unassign passage'}</button>
+                          </div>
+                        ) : (
                         <button 
+                          type="button"
                           className="unassign-btn"
-                          disabled={isUnassigning}
-                          onClick={() => handleUnassign(passage._id, selectedTestType)}
+                          disabled={isUnassigning || !!pendingUnassign}
+                          onClick={() => {
+                            unassignTriggerRef.current = document.activeElement as HTMLElement | null;
+                            setPendingUnassign({ passageId: passage._id, testType: selectedTestType, title: passage.title, categoryName: selectedCategoryName || selectedTestType });
+                          }}
                         >
                           <FontAwesomeIcon icon={faUnlink} />
                           Unassign
                         </button>
+                        )}
                       </div>
                     </div>
                   ))}
