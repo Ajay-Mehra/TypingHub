@@ -69,6 +69,7 @@ const KNOWN_EXACT_ROUTES = new Set([
   '/rsmssb-ldc-test',
   '/upsssc-junior-assistant-test',
   '/mp-cpct-test',
+    '/cpct-hindi-typing-test',
   '/psssb-clerk-test',
   '/district-court-test',
   '/supreme-court-jca-test',

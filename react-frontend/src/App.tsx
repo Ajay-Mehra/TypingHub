@@ -189,6 +189,7 @@ Object.assign(PRELOAD_ROUTES, {
   '/competition-results': CompetitionResults,
   '/competition-test': CompetitionTypingTest,
   '/create-test': CreateTest,
+  '/cpct-hindi-typing-test': MPCPCTTest,
   '/csir-jsa-test': CSIRJSATest,
   '/custom-typing-test': CustomTypingTest,
   '/declaration': Declaration,
@@ -419,6 +420,7 @@ const App = () => {
                           <Route path="/rsmssb-ldc-test" element={<RSMSSBLDCTest />} />
                           <Route path="/upsssc-junior-assistant-test" element={<UPSSSCJATest />} />
                           <Route path="/mp-cpct-test" element={<MPCPCTTest />} />
+                          <Route path="/cpct-hindi-typing-test" element={<MPCPCTTest defaultLanguage="hindi" />} />
                           <Route path="/cpct-typing-test" element={<Navigate to="/mp-cpct-test" replace />} />
                           <Route path="/mangal-to-kruti-dev-converter" element={<Navigate to="/unicode-to-kruti-dev-converter" replace />} />
                           <Route path="/mangal-to-kruti" element={<Navigate to="/unicode-to-kruti-dev-converter" replace />} />
