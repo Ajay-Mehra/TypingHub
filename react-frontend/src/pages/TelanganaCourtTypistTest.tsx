@@ -3,15 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { telanganaCourtTypistData } from '../data/examData/telanganaCourtTypistData';
+import { telanganaCourtPractice } from '../data/courtPracticePresets';
 
 const config = {
+  ...telanganaCourtPractice,
   testName: 'Telangana Court Typist',
-  timeLimit: 600,
   passageCategory: 'Telangana Court Typist',
-  qualificationCriteria: {
-    minWpm: 45,
-    minAccuracy: 95
-  }
+  showPassageLibrary: true,
 };
 
 const PAGE_TITLE = 'Telangana Court Typist Test — Free Practice | TypingHub';
@@ -21,7 +19,7 @@ const PAGE_URL = 'https://typinghub.in/telangana-court-typist-test';
 const TelanganaCourtTypistTest: React.FC = () => (
   <div id="telangana-court-typist-test-page">
     <Helmet>
-      <title>Telangana Court Typist Test 2026 — Free No-Backspace Legal Practice | TypingHub</title>
+      <title>Telangana Court Typist Test 2026 — Free 45 WPM English Practice | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

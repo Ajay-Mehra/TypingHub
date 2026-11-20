@@ -27,6 +27,8 @@ interface TestConfig {
   normalPractice?: string;
   practiceLanguages?: TypingLanguage[];
   referenceWordLimit?: Partial<Record<TypingLanguage, number>>;
+  singleParagraphReference?: boolean;
+  maxTypedWords?: number;
   strictPassageCategory?: boolean;
   startDisabled?: boolean;
   beforeStart?: () => Promise<boolean>;
@@ -278,7 +280,7 @@ export const useTypingTest = (config: TestConfig) => {
     // Keep the owned bank's initial/reference order aligned with the coloured
     // library, so index zero is Easy when available. Explicit indexes still work.
     const ownedOrder = (list: PassageItem[]) => {
-      const references = list.map(row => referencePassage(row, config.referenceWordLimit?.[isHindi ? 'hindi' : 'english']));
+      const references = list.map(row => referencePassage(row, config.referenceWordLimit?.[isHindi ? 'hindi' : 'english'], config.singleParagraphReference));
       return config.strictPassageCategory
         ? orderedPassageChoices(references).map(choice => references[choice.index]) : references;
     };
@@ -297,7 +299,7 @@ export const useTypingTest = (config: TestConfig) => {
     if (exclusiveGeneral||exclusiveNormal||config.strictPassageCategory) return [];
     if (hindiFallback && hindiFallback.length > 0) return hindiFallback;
     return [DEFAULT_HINDI_PASSAGE];
-  }, [allPassages, hindiFallback, isHindi, config.customPassage, config.passageCategory, config.strictPassageCategory, config.referenceWordLimit, passageAccess, exclusiveGeneral,exclusiveNormal]);
+  }, [allPassages, hindiFallback, isHindi, config.customPassage, config.passageCategory, config.strictPassageCategory, config.referenceWordLimit, config.singleParagraphReference, passageAccess, exclusiveGeneral,exclusiveNormal]);
   const passages = useMemo(() => dailyPracticeActive && practiceScope === 'today'
     ? dailyPassages(languagePassages, practiceDate) : languagePassages,
   [languagePassages, dailyPracticeActive, practiceScope, practiceDate]);
@@ -536,7 +538,7 @@ export const useTypingTest = (config: TestConfig) => {
         criteria.minWpm,
         criteria.minAccuracy,
         config.timeLimit,
-        (['wpmPenalty', 'allowance', 'fixedAllowance', 'nwpm'].includes(config.evaluation?.profile?.kind || ''))
+        (['wpmPenalty', 'allowance', 'fixedAllowance', 'nwpm', 'actualWordPenalty'].includes(config.evaluation?.profile?.kind || ''))
           ? { evaluation: { ...config.evaluation, fixedWindow: false }, passageWords: passage.trim().split(/\s+/).length, withErrorLog: false }
           : {}
       );
@@ -899,6 +901,7 @@ export const useTypingTest = (config: TestConfig) => {
   const commitTypedText = useCallback(
     (raw: string) => {
       const newText = normalizeQuotes(raw);
+      if (config.maxTypedWords && (newText.match(/\S+/gu)?.length ?? 0) > config.maxTypedWords) return;
       if (config.correctionMode === 'current-and-previous-word') {
         if (!newText.startsWith(protectedPrefixRef.current)) return;
         const completed = completedWordPrefix(newText);
@@ -910,7 +913,7 @@ export const useTypingTest = (config: TestConfig) => {
       setTypedText(newText);
       scheduleLiveScore(newText);
     },
-    [scheduleLiveScore, config.correctionMode]
+    [scheduleLiveScore, config.correctionMode, config.maxTypedWords]
   );
 
   const handleTypingChange = useCallback(

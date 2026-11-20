@@ -3,18 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { apCourtTypistData } from '../data/examData/apCourtTypistData';
+import { apCourtPractice } from '../data/courtPracticePresets';
 
 const config = {
+  ...apCourtPractice,
   testName: 'AP Court Typist',
-  timeLimit: 600,
   passageCategory: 'AP Court Typist',
-  qualificationCriteria: {
-    minWpm: 0,
-    minAccuracy: 95
-  },
-  // The AP High Court instructions disable Backspace, Ctrl and arrow keys.
-  disableBackspace: true,
-  lockBackspaceSetting: true
+  showPassageLibrary: true,
 };
 
 const PAGE_TITLE = 'AP Court Typist Test — Free No-Backspace Mock | TypingHub';

@@ -281,6 +281,13 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
   }, []);
   // Live counters stay hidden in Paper Typing until the result, as in the exam.
   const paperHidden = examMode === 'Paper Typing' && !isSubmitted;
+  const profile = config.evaluation?.profile;
+  const speedTarget = `${Math.round(criteria.minWpm * 100) / 100} WPM`;
+  const benchmark = profile?.kind === 'completion' ? `Complete • ${criteria.minAccuracy}% Target`
+    : profile?.kind === 'actualWordPenalty' ? `${speedTarget} Net`
+    : profile?.kind === 'mistakePct' ? `${speedTarget} • ${profile.maxPct}% Max Errors`
+    : criteria.minWpm === 0 ? `${criteria.minAccuracy}% Accuracy Target`
+    : `${speedTarget} • ${criteria.minAccuracy}% Target`;
   const { isAuthenticated } = useAuth();
   const [showSignIn, setShowSignIn] = useState(false);
   // Signing in (or a purchase in another tab) can open course passages.
@@ -738,9 +745,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
               <div className="gov-control-badge">
                 {ICON_SHIELD_ALT_GOLD}
                 <span>Evaluation Panel</span>
-                <span className="badge-benchmark">{config.evaluation?.profile?.kind === 'completion'
-                  ? `(Complete • ${criteria.minAccuracy}% Target)`
-                  : `(${Math.round(criteria.minWpm * 100) / 100} WPM • ${criteria.minAccuracy}% Target)`}</span>
+                <span className="badge-benchmark">({benchmark})</span>
               </div>
             </div>
 

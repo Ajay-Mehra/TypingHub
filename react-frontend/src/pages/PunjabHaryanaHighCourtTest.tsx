@@ -3,14 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { punjabHaryanaHighCourtData } from '../data/examData/punjabHaryanaHighCourtData';
+import { ssscClerkPractice } from '../data/courtPracticePresets';
 
 const config = {
+  ...ssscClerkPractice,
   testName: 'Punjab & Haryana High Court',
-  timeLimit: 600,
   passageCategory: 'Punjab & Haryana High Court',
-  qualificationCriteria: { minWpm: 30, minAccuracy: 92 },
-  // The page's speed and accuracy are TypingHub practice targets.
-  evaluation: { practiceTarget: true },
+  showPassageLibrary: true,
 };
 
 const PunjabHaryanaHighCourtTest: React.FC = () => (

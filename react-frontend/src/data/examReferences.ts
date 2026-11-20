@@ -218,13 +218,18 @@ export const examReferences: Record<string, ExamReference> = {
     ]
   },
   "Punjab & Haryana High Court Test": {
-    "scope": "High Court / SSSC · identify the recruiter",
-    "summary": "Direct High Court recruitment and SSSC subordinate-court recruitment are separate. Do not apply a Punjab or Haryana Clerk scheme to every court post.",
+    "scope": "SSSC · subordinate-court Clerk computer proficiency test",
+    "summary": "The Punjab 2026 Clerk test uses 30 net WPM in English over 10 minutes and a separately evaluated spreadsheet task.",
     "sources": [
       {
-        "title": "SSSC Punjab Clerk 2022 advertisement (PDF)",
-        "url": "https://www.sssc.gov.in/storage/notices/Punjab%20clerk%202022%20Advt.pdf",
-        "note": "Notice 30C/SSSC/PB/2022 (historical): the Computer Proficiency Test included a spreadsheet test and English typing at 30 WPM."
+        "title": "SSSC Punjab Clerk 2026 advertisement (PDF)",
+        "url": "https://mail.sssc.gov.in/storage/notices/Advt%20dated%2003.10.2026%20Pb%20Clerk.pdf",
+        "note": "Notice 37C/SSSC/PB/2026, page 6. Net WPM equals words typed minus mistakes, divided by ten. The separate spreadsheet test requires 4 out of 10 marks."
+      },
+      {
+        "title": "SSSC Clerk computer proficiency criteria (PDF)",
+        "url": "https://www.sssc.gov.in/storage/notices/critria%20for%20CPT.pdf",
+        "note": "Historical joint Punjab, Haryana and Chandigarh criteria describe a supplied paper and the same 30 net WPM formula."
       },
       {
         "title": "SSSC recruitment notices",
@@ -456,17 +461,17 @@ export const examReferences: Record<string, ExamReference> = {
   },
   "Telangana Court Typist Test": {
     "scope": "Telangana High Court · Notification 3/2026",
-    "summary": "District Judiciary Typist: 10-minute English typing test on computer at 45 WPM for 100 marks. Selection is on typing marks; there is no written exam.",
+    "summary": "District Judiciary Typist: 10-minute English typing test on computer at 45 WPM for 100 marks. Selection also considers applicable experience weightage.",
     "sources": [
       {
         "title": "Typist Notification No. 3/2026 (PDF)",
-        "url": "https://tshc.gov.in/hcts/documents/NORMAL_Recruitment_2026_01_19T18_26_59.pdf",
+        "url": "https://tshc.gov.in/documents/recruit_2026_01_19T20_25_36.pdf",
         "note": "19 January 2026: English typewriting test with computers for 10 minutes at 45 WPM for 100 marks; minimum 40% OC/EWS, 35% BC, 30% SC/ST/PH."
       },
       {
         "title": "Telangana High Court recruitment documents",
         "url": "https://tshc.gov.in/hcts/showChildDocTypes?id=95",
-        "note": "The 2026 test was held on 10 April 2026. No new notification had been issued on 9 October 2026."
+        "note": "Use the notices for your post and sitting date to confirm candidate instructions."
       }
     ]
   },
@@ -481,8 +486,8 @@ export const examReferences: Record<string, ExamReference> = {
       },
       {
         "title": "Typing-test instructions (PDF)",
-        "url": "https://aphc.gov.in/docs/safe_notification_20012026125504.pdf",
-        "note": "Actual typing test of 10 minutes; Backspace key will not work; Ctrl and arrow keys disabled; candidates may type up to 450 words only."
+        "url": "https://aphc.gov.in/docs/notification_1770370440_0.pdf",
+        "note": "Instructions for the 2025 recruitment, published 6 February 2026. The 10-minute test uses a printed reference and continuous input, caps entry at 450 words and disables Backspace, Ctrl and arrow keys."
       }
     ]
   },

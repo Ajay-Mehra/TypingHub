@@ -1,5 +1,6 @@
 import { evaluateAttempt, EvaluationInput } from '../examProfiles';
 import { upPolicePracticePreset, aiimsCrcPracticePreset, allahabadHighCourtPracticePreset } from '../../data/nextExamPracticePresets';
+import { bombayClerkPractice, hpClerkPractice, ssscClerkPractice } from '../../data/courtPracticePresets';
 
 const attempt: EvaluationInput = {testName:'Local diagnostic fixture',timeSeconds:900,timeLimitSeconds:900,
   totalTypedWords:450,totalTypedChars:2800,correctWords:425,weightedMistakes:25,
@@ -56,4 +57,31 @@ test('District Clerk needs its own full ten-minute sitting even after completing
  const full={...attempt,timeSeconds:600,timeLimitSeconds:600,totalTypedWords:300,correctWords:300,passageWords:300,minWpm:30,minAccuracy:95,characterAccuracy:100,weightedMistakes:0};
  expect(evaluateAttempt(full,clerk).isQualified).toBe(true);
  expect(evaluateAttempt({...full,timeSeconds:200,passageFinished:true},clerk).isQualified).toBe(false);
+});
+
+test('SSSC scores actual typed words minus mistakes over the full ten-minute denominator', () => {
+  const evaluation = { ...ssscClerkPractice.evaluation, fixedWindow: true };
+  const input = { ...attempt, timeSeconds: 600, timeLimitSeconds: 600,
+    totalTypedWords: 320, totalTypedChars: 2000, weightedMistakes: 20, characterAccuracy: 80, passageWords: 600 };
+  const result = evaluateAttempt(input, evaluation);
+  expect(result.assessedNetWpm).toBe(30);
+  expect(result.isQualified).toBe(true);
+  expect(result.criteria).toHaveLength(2);
+  expect(evaluateAttempt({ ...input, weightedMistakes: 20.5 }, evaluation).isQualified).toBe(false);
+  expect(evaluateAttempt({ ...input, timeSeconds: 540, passageFinished: false }, evaluation).isQualified).toBe(false);
+  expect(evaluateAttempt({ ...input, timeSeconds: 540, passageFinished: true }, evaluation).assessedNetWpm).toBe(30);
+  const server = require('../../../../backend/utils/typingScoring/examProfiles');
+  expect(server.evaluateAttempt(input, evaluation)).toEqual(result);
+});
+
+test('Bombay evaluates 400 actual words in ten minutes and HP uses the Hindi speed and mistake allowance', () => {
+  const input = { ...attempt, timeSeconds: 600, timeLimitSeconds: 600, totalTypedWords: 400,
+    weightedMistakes: 40, characterAccuracy: 90, netWpm: 25, minWpm: 40, minAccuracy: 90 };
+  const bombay = evaluateAttempt(input, { ...bombayClerkPractice.evaluation, fixedWindow: true });
+  expect(bombay.isQualified).toBe(true);
+  expect(bombay.criteria[0]).toMatchObject({ achieved: '40 WPM', required: '40 WPM' });
+  const hindi = { ...input, minWpm: hpClerkPractice.hindiMinWpm! };
+  const evaluation = { ...hpClerkPractice.evaluation, fixedWindow: true };
+  expect(evaluateAttempt(hindi, evaluation).isQualified).toBe(true);
+  expect(evaluateAttempt({ ...hindi, weightedMistakes: 40.5 }, evaluation).isQualified).toBe(false);
 });

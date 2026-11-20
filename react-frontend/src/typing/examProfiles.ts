@@ -24,6 +24,7 @@ export type EvaluationProfile =
   | { kind: 'fixedAllowance'; freeMistakes: number; wordsPerMistake: number; source: string }
   | { kind: 'allowance'; allowancePct: number; wordsPerMistake: number; source: string }
   | { kind: 'nwpm'; source: string }
+  | { kind: 'actualWordPenalty'; source: string }
   | { kind: 'wordSpeed'; source: string }
   | { kind: 'referenceAccuracy'; minPct: number; source: string }
   | { kind: 'completion'; source: string; maxMistakePct?: number }
@@ -180,6 +181,14 @@ export function evaluateAttempt(input: EvaluationInput, evaluation: ExamEvaluati
       attempt,
     ];
     formulaNote = `${profile.source}: NWPM = correctly typed words ÷ minutes (${input.correctWords} correct words). A wrong word does not count; there is no separate deduction.`;
+  } else if (profile.kind === 'actualWordPenalty') {
+    const window = fixedWindow && input.timeLimitSeconds ? input.timeLimitSeconds / 60 : minutes;
+    assessedNetWpm = window > 0 ? Math.max(0, (input.totalTypedWords - input.weightedMistakes) / window) : 0;
+    criteria = [
+      { label: 'Net speed after deductions', achieved: `${round1(assessedNetWpm)} WPM`, required: `${input.minWpm} WPM`, met: assessedNetWpm >= input.minWpm },
+      attempt,
+    ];
+    formulaNote = `${profile.source}: net speed = (actual words typed − weighted diagnostic mistakes) ÷ ${round1(window)} minutes. TypingHub estimates mistakes from the passage and your typed text.`;
   } else if (profile.kind === 'wordSpeed') {
     const speed = minutes > 0 ? input.totalTypedWords / minutes : 0;
     criteria = [

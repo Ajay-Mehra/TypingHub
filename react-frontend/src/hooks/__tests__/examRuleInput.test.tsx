@@ -59,6 +59,18 @@ test('RRB cannot bypass no-editing by Delete, navigation, replacement or undo', 
     input(area, 'new two', inputType); expect(area.value).toBe('one two');
   }
 });
+test.each(['AP Court Typist', 'AP Court Typist Course'])('%s uses continuous paper typing with a 450-word cap', category => {
+  const area = setup(category);
+  expect(current.examMode).toBe('Paper Typing');
+  for (const key of ['Backspace', 'Delete', 'ArrowLeft', 'Enter']) {
+    expect(fireEvent.keyDown(area, { key })).toBe(false);
+  }
+  expect(fireEvent.keyDown(area, { key: 'v', ctrlKey: true })).toBe(false);
+  for (let i = 1; i <= 75; i++) input(area, 'one '.repeat(i * 6));
+  expect(area.value).toBe('one '.repeat(450));
+  input(area, area.value + 'next');
+  expect(area.value).toBe('one '.repeat(450));
+});
 test.each(['english', 'hindi'] as const)('UPSSSC %s two-word window never retreats after repeated deletion', language => {
   const area = setup('UPSSSC Junior Assistant', { defaultLanguage: language, hindiMinWpm: 25,
     ...(language === 'hindi' ? { customPassage: 'एक अपना अभ्यास है। '.repeat(50) } : {}) });

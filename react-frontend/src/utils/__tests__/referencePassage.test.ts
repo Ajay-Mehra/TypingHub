@@ -22,3 +22,12 @@ test('the extracted classifier remains identical on server and frontend for both
   expect(analysePassage(text)).toEqual(server.analysePassage(text));
  }
 });
+
+test('a continuous practice reference removes paragraph breaks before applying the word cap', () => {
+  const row = { content: 'One   two.\n\nThree four. Five.', contentHash: 'stored-full-hash' };
+  const reference = referencePassage(row, 4, true);
+  expect(reference.content).toBe('One two. Three four.');
+  expect(reference.wordCount).toBe(4);
+  expect(reference.contentHash).toBeUndefined();
+  expect(row.content).toContain('\n\n');
+});

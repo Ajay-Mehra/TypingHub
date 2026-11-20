@@ -327,16 +327,15 @@ const examUniqueCopy = {
   'punjab-haryana-high-court-test': {
     heading: 'Punjab & Haryana High Court Test',
     pageTitle: 'Punjab & Haryana High Court Clerk Typing Test 2026 — Free 30 WPM Practice | TypingHub',
-    description: 'Punjab & Haryana High Court (SSSC) clerk typing practice: a 2019 SSSC notice set 10 minutes at 30 WPM net in English on a 600–700 word passage. Confirm your own notice. Not the PSSSB Punjabi clerk test.',
+    description: 'SSSC subordinate-court Clerk typing practice in English at 30 net WPM over 10 minutes. The 2026 Punjab Clerk advertisement has a separate spreadsheet test.',
     whatDiffers: [
-      'A 2019 SSSC notice for subordinate-court clerks (U.T. Chandigarh) set English 30 WPM net in 10 minutes, worked out as (words typed − mistakes) / 10 on a 600–700 word passage. That test was qualifying and also had an Excel part. Later notices can differ, so confirm yours. There is no Punjabi Raavi paper on this page.',
+      'Punjab Clerk advertisement 37C/SSSC/PB/2026 sets a 10-minute English test at 30 net WPM. The score is (words typed − mistakes) / 10. A historical Haryana Clerk notice described a 600–700 word paper passage.',
       'PSSSB state clerk is reported to need Punjabi 30 WPM on Raavi as well. Practising only this High Court page leaves that keyboard untested.',
       'Practise it as a qualifying English sheet, then confirm the notice. It is not Delhi HC’s 40 WPM SPA/PA bar or the Supreme Court JCA pattern.'
     ],
     uniqueFaqs: [
-      { tag: 'LANGUAGE', q: 'Do I need Punjabi for this High Court clerk test?', a: 'The 2019 SSSC clerk pattern practised here is English 30 WPM. Punjabi Raavi belongs on the PSSSB clerk page unless your notice says otherwise.' },
-      { tag: 'ERRORS', q: 'How are mistakes counted?', a: 'The 2019 SSSC notice deducted mistakes from words typed: speed = (words − mistakes) / 10, with 30 WPM net to qualify. Confirm the method printed in your own clerk notice.' },
-      { tag: "2026 STATUS", q: "Is there a new SSSC clerk notice in 2026?", a: "Yes. Advertisement No. 37C/SSSC/PB/2026 dated 3 October 2026 is for 1,270 Clerk posts in the District Courts of Punjab, with online applications from 7 October to 4 November 2026 at sssc.gov.in. As of October 2026 reports list a qualifying Computer Proficiency Test with English typing at 30 WPM and a spreadsheet test; check the notice for the timing and the Punjabi requirement." }
+      { tag: 'LANGUAGE', q: 'Which language is used in the SSSC Clerk typing test?', a: 'The 2026 Punjab Clerk computer proficiency test specifies English typing at 30 net WPM.' },
+      { tag: 'ERRORS', q: 'How are mistakes counted?', a: 'The 2026 Punjab Clerk criteria deduct mistakes from words typed and divide by 10 minutes. The typing sheet is evaluated after a candidate earns at least 4 of 10 marks in the separate spreadsheet test.' }
     ]
   },
   'mp-high-court-test': {
@@ -368,7 +367,7 @@ const examUniqueCopy = {
       "Marathi is tested in the screening paper (10 marks) and as a language requirement, not in the typing test. Stenographer and district-court posts publish their own skill rules."
     ],
     "uniqueFaqs": [
-      { tag: "RE-TEST", q: "What happened to the 16 August 2026 Clerk typing test?", a: "News reports say the High Court cancelled it by a notice dated 29 August 2026 after technical failures at several centres. No re-test date had been announced by 17 October 2026; the schedule will be posted on bombayhighcourt.nic.in." },
+      { tag: "RE-TEST", q: "What happened to the 16 August 2026 Clerk typing test?", a: "The High Court issued a re-test notice for 16 and 17 November 2026. Refer to the High Court recruitment page for notices about your sitting." },
       { tag: "SPEED", q: "What speed do I need for the Bombay High Court Clerk typing test?", a: "The passage is 400 words in 10 minutes, and applicants must already hold a 40 w.p.m. English typing certificate (GCC, ITI or GCC-TBC). Practise at 40 WPM or above." },
       { tag: "MARKS", q: "Does the typing test add marks?", a: "Yes. It is 20 marks (minimum 10), counted with the screening test (90) and viva-voce (40) for the select list, under the Clerk advertisement dated 8 December 2025." }
     ]
@@ -437,26 +436,26 @@ const examUniqueCopy = {
   },
   'hp-court-clerk-test': {
     heading: 'HP District Court Clerk Typing Test',
-    pageTitle: 'HP Court Clerk Typing Test 2026 — Free 30 WPM Hindi & English Practice | TypingHub',
+    pageTitle: 'HP Court Clerk Typing Test 2026 — Free English 30 / Hindi 25 WPM Practice | TypingHub',
     description: 'HP District Judiciary Clerk typing practice: 30 WPM English and 25 WPM Hindi (Kruti Dev 10) are both required, 10 minutes each, only 10% mistakes allowed.',
     whatDiffers: [
-      'The High Court of Himachal Pradesh requires both languages: 30 WPM in English and 25 WPM in Hindi on computer, using the Kruti Dev 10 font. This page practises the English half only.',
+      'The High Court of Himachal Pradesh requires both languages: 30 WPM in English and 25 WPM in Hindi on computer. Choose either language to practise here. The Hindi test uses Kruti Dev 10.',
       'Each typing test lasts 10 minutes and only 10% mistakes are permitted. The instructions do not say how mistakes are counted. The test is merely qualifying; merit comes from the written test.',
       'The High Court supplies the typing software and keyboards, and candidates may not bring their own. Practise on a standard full-size keyboard rather than a laptop keyboard.'
     ],
     uniqueFaqs: [
-      { tag: "HINDI", q: "Can I practise the HP Court Clerk Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the 25 WPM, 10% mistakes allowed Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The HP High Court instructions name Kruti Dev 10, typed on the same Remington keys." },
+      { tag: "HINDI", q: "Can I practise the HP Court Clerk Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu for the 25 WPM target, the Kruti Dev 010 keyboard layout and Hindi passages. Keep your physical keyboard on English when using the site's Hindi layout." },
       { tag: 'HINDI', q: 'Do I need Hindi typing for HP court Clerk?', a: 'Yes. Advt DJ-ADVT./2026 (1) requires 30 WPM in English and 25 WPM in Hindi on computer, in Kruti Dev 10. Both tests must be qualified.' },
-      { tag: 'ERRORS', q: 'How many mistakes are allowed?', a: 'The typing-test instructions permit only 10% mistakes. They do not explain how mistakes are counted, so keep your practice accuracy well above 90%.' }
+      { tag: 'ERRORS', q: 'How many mistakes are allowed?', a: 'The typing-test instructions allow up to 10% mistakes. This report estimates mistakes from the words you type.' }
     ]
   },
   'telangana-court-typist-test': {
     heading: 'Telangana Court Typist Test',
-    pageTitle: 'Telangana Court Typist Test 2026 — Free No-Backspace Legal Practice | TypingHub',
+    pageTitle: 'Telangana Court Typist Test 2026 — Free 45 WPM English Practice | TypingHub',
     description: 'Telangana District Judiciary Typist and Copyist practice: a 10-minute English typing test on computer at 45 WPM for 100 marks, per Notification 3/2026.',
     whatDiffers: [
-      'The skill test decides selection. Notification 3/2026 sets a 10-minute English typing test on computer at 45 WPM for 100 marks, and the method of recruitment has no written exam.',
-      'Minimum qualifying marks are 40% for OC/EWS, 35% for BC and 30% for SC/ST/PH. The score decides selection, unlike a pass/fail CAPF or SSC typing test, so treat every practice run as a scored one.',
+      'Notification 3/2026 sets a 10-minute English typing test on computer at 45 WPM for 100 marks. Selection also considers applicable experience weightage.',
+      'Minimum qualifying marks are 40% for OC/EWS, 35% for BC and 30% for SC/ST/PH.',
       'The notification does not state how mistakes are counted, whether Backspace works or the passage length. Check the hall-ticket instructions; AP’s district courts, for comparison, disable Backspace.'
     ],
     uniqueFaqs: [

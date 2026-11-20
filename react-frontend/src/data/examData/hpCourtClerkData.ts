@@ -11,7 +11,7 @@ export const hpCourtClerkData: ExamInfoData = {
   ...examUniqueCopy['hp-court-clerk-test'],
   overview: [
     'The <strong>HP District Court Clerk typing test</strong> is run by the High Court of Himachal Pradesh for Clerk (Group-C) posts in the District Judiciary. Advt DJ-ADVT./2026 (1), dated 5 August 2026, covers 141 posts (84 regular and 57 on contract) and asks for <strong>30 WPM in English and 25 WPM in Hindi</strong> on computers, using the <strong>Kruti Dev-10</strong> font. Both languages must be qualified.',
-    'The typing-test instructions give <strong>10 minutes</strong> for each test and permit <strong>only 10% mistakes</strong>, without saying how mistakes are counted. The test is merely qualifying; merit comes from the written test. The High Court provides the software and keyboards. This page practises the English test with a 10-minute timer, a 30 WPM target and a 90% accuracy target; it does not cover the Hindi test.'
+    'The district judiciary instructions give <strong>10 minutes</strong> per language and allow <strong>up to 10% mistakes</strong>. The test is qualifying and the High Court provides the software and keyboards. Use the Language menu to practise both tests. The report estimates word mistakes from your typed text.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
@@ -40,7 +40,7 @@ export const hpCourtClerkData: ExamInfoData = {
     ],
     tableFooter: 'Both tests must be qualified. The instructions permit only 10% mistakes "as per rules" but do not explain how mistakes are counted.',
     notes: [
-      { text: 'Practise both halves here: choose Hindi in the Language menu for the Hindi test, typed on the Remington keys that Kruti Dev-10 uses' },
+      { text: 'Choose Hindi in the Language menu to practise with the Kruti Dev 010 keyboard layout.' },
       { text: 'The typing test follows the screening and written tests; its date had not been announced on 9 October 2026' },
       { text: 'Whether Backspace works and the passage length are not stated', isWarning: true }
     ]

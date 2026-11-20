@@ -10,14 +10,14 @@ export const telanganaCourtTypistData: ExamInfoData = {
   ...examUniqueCopy['telangana-court-typist-test'],
   overview: [
     'The <strong>Telangana District Court Typist test</strong> is the skill test for Typist and Copyist posts in the Telangana Judicial Ministerial and Subordinate Service, recruited by the High Court for the State of Telangana. Typist Notification No. 3/2026 (19 January 2026) says the <strong>English typewriting test with the use of computers</strong> will be for <strong>10 minutes</strong>, with a speed of <strong>45 WPM</strong>, for <strong>100 marks</strong>.',
-    'The method of recruitment has no written exam, so the typing marks decide selection. Minimum qualifying marks are 40% for OC/EWS, 35% for BC and 30% for SC/ST/PH. The notification does not state how mistakes are counted, whether Backspace works or the passage length. This page practises the English test with a 10-minute timer, a 45 WPM target and a 95% accuracy target.'
+    'The selection uses typing marks and applicable experience weightage. Minimum qualifying marks are 40% for OC/EWS, 35% for BC and 30% for SC/ST/PH. The notice leaves mistake counting, Backspace and passage length unspecified. Use the 10-minute timer and 45 WPM target here to practise. The 95% accuracy target is for training.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
     { icon: '⏱️', label: 'Duration', value: '10 minutes', sub: 'Notification 3/2026' },
     { icon: '⌨️', label: 'Speed', value: '45 WPM', sub: 'English typewriting on computer' },
-    { icon: '🏆', label: 'Marks', value: '100', sub: 'Selection is on typing marks' },
+    { icon: '🏆', label: 'Typing marks', value: '100', sub: 'Applicable experience weightage is considered separately' },
     { icon: '🎯', label: 'Minimum marks', value: '40% / 35% / 30%', sub: 'OC/EWS / BC / SC, ST, PH' },
     { icon: '🌐', label: 'Language', value: 'English only', sub: 'Typing test in English' },
     { icon: '📄', label: 'Error rule', value: 'Not stated', sub: 'Check the hall-ticket instructions' }
@@ -40,7 +40,7 @@ export const telanganaCourtTypistData: ExamInfoData = {
     ],
     tableFooter: 'The typing test is 10 minutes at 45 WPM for 100 marks. The notification does not explain how speed and mistakes are converted into marks.',
     notes: [
-      { text: 'There is no written exam in the method of recruitment; the typing marks decide selection' },
+      { text: 'Selection uses typing marks and applicable experience weightage' },
       { text: 'The notification does not explain how speed and mistakes become marks, so practise for both speed and accuracy' },
       { text: 'How mistakes are counted and whether Backspace works are not stated', isWarning: true }
     ]
@@ -69,7 +69,7 @@ export const telanganaCourtTypistData: ExamInfoData = {
   preparationTips: {
     title: 'Preparing for a Marks-Based Test',
     tips: [
-      { num: 1, title: 'Aim above 45 WPM', text: 'At 45 WPM you type about 450 words in 10 minutes. Because marks decide selection, train beyond the bar.' },
+      { num: 1, title: 'Aim above 45 WPM', text: 'Practise holding the advertised pace for the full 10 minutes while reducing mistakes.' },
       { num: 2, title: 'Protect accuracy', text: 'The mistake rule is not published, so keep accuracy above 95% while you build speed.' },
       { num: 3, title: 'Practise legal text', text: 'Court passages carry long words and punctuation. Use the legal passages on this page.' }
     ]
@@ -91,7 +91,7 @@ export const telanganaCourtTypistData: ExamInfoData = {
     {
       tag: 'WRITTEN EXAM',
       q: 'Is there a written exam for Telangana court Typist?',
-      a: 'No written exam is listed in the method of recruitment. Selection is on the typing test marks.'
+      a: 'Notification 3/2026 lists the English typing test and applicable experience weightage for selection.'
     },
     {
       tag: 'BACKSPACE',

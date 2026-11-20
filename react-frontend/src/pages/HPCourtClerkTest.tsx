@@ -3,20 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { hpCourtClerkData } from '../data/examData/hpCourtClerkData';
+import { hpClerkPractice } from '../data/courtPracticePresets';
 
 const config = {
+  ...hpClerkPractice,
   testName: 'HP Court Clerk',
-  timeLimit: 600,
   passageCategory: 'HP Court Clerk',
-  hindiMinWpm: 25,
-  // The court tests Hindi in Kruti Dev 10.
-  hindiLayout: 'krutidev' as const,
-  qualificationCriteria: {
-    minWpm: 30,
-    minAccuracy: 90
-  },
-  // The instructions permit only 10% mistakes.
-  evaluation: { profile: { kind: 'mistakePct' as const, maxPct: 10, source: 'HP High Court typing instructions (practice estimate)' } },
+  showPassageLibrary: true,
 };
 
 const PAGE_TITLE = 'HP Court Clerk Typing Test in Hindi & English — Free Practice | TypingHub';
@@ -26,7 +19,7 @@ const PAGE_URL = 'https://typinghub.in/hp-court-clerk-test';
 const HPCourtClerkTest: React.FC = () => (
   <div id="hp-court-clerk-test-page">
     <Helmet>
-      <title>HP Court Clerk Typing Test 2026 — Free 30 WPM Hindi &amp; English Practice | TypingHub</title>
+      <title>HP Court Clerk Typing Test 2026 — Free English 30 / Hindi 25 WPM Practice | TypingHub</title>
       <meta name="description" content={PAGE_DESCRIPTION} />
       <link rel="canonical" href={PAGE_URL} />
       <meta property="og:title" content={PAGE_TITLE} />

@@ -7,16 +7,16 @@ export const punjabHaryanaHighCourtData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['punjab-haryana-high-court-test'],
   overview: [
-    '<strong>Punjab & Haryana High Court typing practice</strong> on this page uses a 10-minute session on English legal text. Clerk and similar posts in the High Court and the subordinate courts of Punjab, Haryana and Chandigarh have included a typing test, but the recruiting body, duration, language, speed, error allowance and whether the test is qualifying are set by each advertisement.',
-    'The 30 WPM and 92% accuracy figures on this tool are TypingHub practice targets, not official qualifying standards. Check the recruiting body named in your advertisement and confirm your post and recruitment year before choosing a practice pattern.'
+    '<strong>SSSC subordinate-court Clerk typing practice</strong> follows the 10-minute English test in the Punjab Clerk advertisement 37C/SSSC/PB/2026. The qualifying speed is <strong>30 net WPM</strong>, calculated by subtracting mistakes from words typed and dividing by 10.',
+    'The same advertisement requires at least 4 of 10 marks on a separate spreadsheet test before the English typing sheet is evaluated. This page practises the typing part and estimates errors from your typed text.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
     { icon: '⏱️', label: 'Practice duration', value: '10 minutes', sub: 'Default timer on this page' },
-    { icon: '⌨️', label: 'Practice speed', value: '30 WPM', sub: 'Tool target; check your recruitment notice' },
+    { icon: '⌨️', label: 'Net speed', value: '30 WPM', sub: 'SSSC Punjab Clerk computer proficiency test' },
     { icon: '🌐', label: 'Language preparation', value: 'English legal text', sub: 'Confirm the required language and keyboard layout' },
-    { icon: '🎯', label: 'Practice accuracy', value: '92%', sub: 'TypingHub target, not a universal recruitment cutoff' },
+    { icon: '🎯', label: 'Spreadsheet test', value: '4 of 10 marks', sub: 'Separate from the English typing test' },
     { icon: '📄', label: 'Report', value: 'Speed and error analysis', sub: 'Does not establish official marks' },
     { icon: '🏛️', label: 'Recruitment scope', value: 'Post-specific', sub: 'Avoid mixing different advertisements' },
     { icon: '⚙️', label: 'Recruiting body', value: 'Named in your advertisement', sub: 'High Court and subordinate-court posts may differ' },
@@ -170,12 +170,12 @@ export const punjabHaryanaHighCourtData: ExamInfoData = {
     {
       tag: 'SPEED WPM',
       q: 'Which speed should I practise for?',
-      a: '30 WPM is the TypingHub practice target on this page. Use the speed stated in your advertisement as the real requirement and practise a little above it.'
+      a: 'SSSC Punjab Clerk advertisement 37C/SSSC/PB/2026 requires 30 net WPM in English over 10 minutes.'
     },
     {
       tag: 'ERROR LIMIT',
       q: 'What error limit applies in the real test?',
-      a: 'The permitted error allowance is set by your recruitment notice. The 92% accuracy figure here is a TypingHub practice target, not an official limit.'
+      a: 'The Punjab Clerk criteria subtract mistakes from the number of words typed and divide the result by 10. This practice report estimates mistakes from your text.'
     },
     {
       tag: 'PASSAGE CONTENT',

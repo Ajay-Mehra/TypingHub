@@ -12,6 +12,16 @@ import AIIMSCRCTest from '../AIIMSCRCTest';
 import AIIMSCRCCourse from '../courses/AIIMSCRCCourse';
 import AllahabadHighCourtTest from '../AllahabadHighCourtTest';
 import AllahabadHighCourtCourse from '../courses/AllahabadHighCourtCourse';
+import APCourtTypistTest from '../APCourtTypistTest';
+import APCourtTypistCourse from '../courses/APCourtTypistCourse';
+import TelanganaCourtTypistTest from '../TelanganaCourtTypistTest';
+import TelanganaCourtTypistCourse from '../courses/TelanganaCourtTypistCourse';
+import PunjabHaryanaHighCourtTest from '../PunjabHaryanaHighCourtTest';
+import PunjabHaryanaHighCourtCourse from '../courses/PunjabHaryanaHighCourtCourse';
+import BombayHighCourtTest from '../BombayHighCourtTest';
+import BombayHighCourtCourse from '../courses/BombayHighCourtCourse';
+import HPCourtClerkTest from '../HPCourtClerkTest';
+import HPCourtClerkCourse from '../courses/HPCourtClerkCourse';
 import TypingEngine from '../../components/common/TypingEngine';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { applyReviewedExamRules } from '../../data/examRuntimeRules';
@@ -23,6 +33,7 @@ jest.mock('../../contexts/CourseContext',()=>({useCourse:()=>({isCoursePurchased
 jest.mock('../../services/courseService',()=>({courseService:{getAllCourses:jest.fn().mockResolvedValue([])}}));
 jest.mock('../../components/Auth/UserAuthModal',()=>({__esModule:true,default:()=>null}));
 jest.mock('../../components/Checkout/CourseCheckoutModal',()=>({CourseCheckoutModal:()=>null}));
+beforeEach(() => { jest.requireMock('../../services/courseService').courseService.getAllCourses.mockResolvedValue([]); });
 afterEach(()=>{cleanup();jest.clearAllMocks()});
 const cases=[
  {name:'UP',Free:UPPoliceTest,Paid:UPPoliceCourse,free:'UP Police',paid:'UP Police Course',seconds:900},
@@ -43,10 +54,42 @@ test.each(cases)('$name free/paid have independent banks but identical actual pr
  if(free==='AIIMS CRC'){expect(rules.disableBackspace).toBe(false);expect(rules.lockBackspaceSetting).toBe(true)}
  else expect(rules.disableBackspace).toBeUndefined();
 });
+
+const courtCases = [
+  { name: 'AP Court Typist', Free: APCourtTypistTest, Paid: APCourtTypistCourse, minWpm: 0, wordLimit: 450, profile: undefined },
+  { name: 'Telangana Court Typist', Free: TelanganaCourtTypistTest, Paid: TelanganaCourtTypistCourse, minWpm: 45, profile: undefined },
+  { name: 'Punjab & Haryana High Court', Free: PunjabHaryanaHighCourtTest, Paid: PunjabHaryanaHighCourtCourse, minWpm: 30, profile: 'actualWordPenalty' },
+  { name: 'Bombay High Court', Free: BombayHighCourtTest, Paid: BombayHighCourtCourse, minWpm: 40, wordLimit: 400, profile: 'wordSpeed' },
+  { name: 'HP Court Clerk', Free: HPCourtClerkTest, Paid: HPCourtClerkCourse, minWpm: 30, hindiMinWpm: 25, hindiLayout: 'krutidev', profile: 'mistakePct' },
+];
+
+test.each(courtCases)('$name keeps the free settings and paid layout in sync through the real layout', async ({ name, Free, Paid, minWpm, wordLimit, hindiMinWpm, hindiLayout, profile }) => {
+  render(<HelmetProvider><Free /><Paid /></HelmetProvider>);
+  const free = (TypingEngine as jest.Mock).mock.calls[0][0];
+  const props = (CoursePageLayout as jest.Mock).mock.calls[0][0];
+  cleanup();
+  (TypingEngine as jest.Mock).mockClear();
+  const Layout = jest.requireActual('../../components/common/CoursePageLayout').default;
+  await act(async () => { render(<MemoryRouter><HelmetProvider><Layout {...props} /></HelmetProvider></MemoryRouter>); });
+  const paid = (TypingEngine as jest.Mock).mock.calls.slice(-1)[0][0];
+  const freeConfig = applyReviewedExamRules(free.config);
+  const paidConfig = applyReviewedExamRules(paid.config);
+  expect(freeConfig).toMatchObject({ passageCategory: name, timeLimit: 600, strictPassageCategory: true, showPassageLibrary: true });
+  expect(paidConfig).toMatchObject({ passageCategory: `${name} Course`, timeLimit: 600, strictPassageCategory: true, showPassageLibrary: true });
+  expect(free.hideDurationSelector).toBe(true);
+  expect(paid.hideDurationSelector).toBe(true);
+  for (const config of [freeConfig, paidConfig]) {
+    expect(config.qualificationCriteria.minWpm).toBe(minWpm);
+    expect(config.referenceWordLimit?.english).toBe(wordLimit);
+    expect(config.hindiMinWpm).toBe(hindiMinWpm);
+    expect(config.hindiLayout).toBe(hindiLayout);
+    expect(config.evaluation.practiceTarget).toBe(true);
+    expect(config.evaluation.profile?.kind).toBe(profile);
+  }
+});
 test.each(cases)('$name real paid layout forwards its own bank, language/window and post choices',async({Paid,paid,seconds})=>{
  render(<HelmetProvider><Paid/></HelmetProvider>);const props=(CoursePageLayout as jest.Mock).mock.calls[0][0];cleanup();(TypingEngine as jest.Mock).mockClear();
  const Layout=jest.requireActual('../../components/common/CoursePageLayout').default;
- jest.requireMock('../../services/courseService').courseService.getAllCourses.mockResolvedValue([]);
  await act(async()=>{render(<MemoryRouter><HelmetProvider><Layout {...props}/></HelmetProvider></MemoryRouter>);await Promise.resolve()});
  const config=(TypingEngine as jest.Mock).mock.calls.slice(-1)[0][0].config;
  expect(config.passageCategory).toBe(paid);expect(config.timeLimit).toBe(seconds);expect(config.practiceTargets).toEqual(props.practiceTargets);expect(config.practiceLanguages).toEqual(props.practiceLanguages);expect(config.strictPassageCategory).toBe(true);

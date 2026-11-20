@@ -8,7 +8,7 @@ export const bombayHighCourtData: ExamInfoData = {
   ...examUniqueCopy['bombay-high-court-test'],
   overview: [
     "<strong>Bombay High Court Clerk typing practice</strong> on this page uses a 10-minute session on legal text. Under the Clerk advertisement dated 8 December 2025 (1,332 posts across the Principal Seat and the Nagpur and Aurangabad Benches), the typing test is in English on computer only: a 400-word passage in 10 minutes, 20 marks, with a minimum of 10. It comes after a 90-mark screening test and before a 40-mark viva-voce.",
-    "Applicants must already hold a 40 w.p.m. English typing certificate, so this page sets a 40 WPM practice target with 90% accuracy. News reports say the 16 August 2026 typing test was cancelled by a notice dated 29 August 2026; no re-test date had been announced by 17 October 2026. Stenographer and district-court posts publish their own skill rules. TypingHub does not reproduce the official marking system."
+    "Applicants must hold a 40 w.p.m. English typing certificate. Practise at 40 actual words per minute and use 90% character accuracy as a training target. The High Court publishes separate skill rules for Stenographer and district-court posts. Check its recruitment notices for your test instructions."
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',

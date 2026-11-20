@@ -47,6 +47,10 @@ export function explainProfile(p: EvaluationProfile | undefined): string[] {
       'A wrong word earns nothing, and there is no separate deduction.',
     ];
   }
+  if (p.kind === 'actualWordPenalty') return [
+    'Subtract weighted diagnostic mistakes from the number of actual words typed.',
+    'Divide the result by the test duration in minutes to get net WPM.',
+  ];
   if (p.kind === 'completion') {
     return [
       'Complete the reference passage within the selected time and meet the displayed character-accuracy and word-error training targets.',

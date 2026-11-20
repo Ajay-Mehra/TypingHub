@@ -10,11 +10,16 @@ export interface ExamInputRules {
   allowCursorNavigation?: boolean;
   allowParagraphKeys?: boolean;
   defaultExamMode?: 'Paper Typing' | 'Screen Typing';
+  singleParagraphReference?: boolean;
+  maxTypedWords?: number;
 }
 
 const configurable: ExamInputRules = { allowCursorNavigation: true };
 const allowed: ExamInputRules = { ...configurable, disableBackspace: false, lockBackspaceSetting: true };
 const noEditing: ExamInputRules = { disableBackspace: true, lockBackspaceSetting: true, allowCursorNavigation: false };
+
+const apCourt = ['AP Court Typist', 'AP Court Typist Course'] as const;
+const ssscClerk = ['Punjab & Haryana High Court', 'Punjab & Haryana High Court Course'] as const;
 
 export const REVIEWED_EXAM_BANKS = [
   ['SSC CGL', 'SSC CGL Course'], ['SSC CHSL', 'SSC CHSL Course'],
@@ -30,6 +35,9 @@ export const REVIEWED_EXAM_BANKS = [
   ['UP Police', 'UP Police Course'], ['KVS / NVS', 'KVS / NVS Course'],
   ['EMRS JSA', 'EMRS JSA Course'], ['AIIMS CRC', 'AIIMS CRC Course'],
   ['Allahabad High Court', 'Allahabad High Court Course'],
+  apCourt, ['Telangana Court Typist', 'Telangana Court Typist Course'],
+  ssscClerk, ['Bombay High Court', 'Bombay High Court Course'],
+  ['HP Court Clerk', 'HP Court Clerk Course'],
 ] as const;
 const reviewed = new Set<string>(REVIEWED_EXAM_BANKS.flatMap(pair => [...pair]));
 
@@ -52,6 +60,10 @@ set(REVIEWED_EXAM_BANKS[18], allowed);
 // Backspace policy is unstated. CRE-5 Annexure V explicitly permits Backspace.
 set(REVIEWED_EXAM_BANKS[20], { ...configurable, allowParagraphKeys: true });
 set(REVIEWED_EXAM_BANKS[23], { ...allowed, allowParagraphKeys: true });
+// AP skill-test instructions (Feb 2026) use a supplied paper and continuous input.
+set(apCourt, { ...noEditing, disableDelete: true, disableEnter: true, defaultExamMode: 'Paper Typing', singleParagraphReference: true, maxTypedWords: 450 });
+// SSSC's published CPT criteria use a supplied paper.
+set(ssscClerk, { defaultExamMode: 'Paper Typing' });
 
 export function applyReviewedExamRules<T extends { passageCategory: string; customPassage?: string }>(config: T): T & ExamInputRules & { strictPassageCategory?: boolean } {
   if (!reviewed.has(config.passageCategory) || config.customPassage) return config;
