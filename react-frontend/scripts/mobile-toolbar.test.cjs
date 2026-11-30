@@ -121,8 +121,11 @@ const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.woff
     await go('/mp-high-court-test',390);await page.waitForSelector('.sample-text.is-hindi');
     assert.equal(await page.$('#timer-duration'),null,'Fixed exam duration remains fixed');
     await page.click('.test-mobile-settings-toggle');
-    assert.equal(await page.$eval('#typing-language',e=>e.value),'hindi','Hindi-only route retains default');
-    console.log('PASS fixed-duration Hindi exam');
+    assert.equal(await page.$('#typing-language'),null,'Hindi-only route has no language switch');
+    assert.deepEqual(await page.$eval('#hindi-layout',e=>({value:e.value,disabled:e.disabled})),{value:'remington',disabled:true},'Hindi layout is fixed to Remington GAIL');
+    assert.deepEqual(await page.$eval('#exam-mode',e=>({value:e.value,disabled:e.disabled})),{value:'Screen Typing',disabled:true},'Exam uses fixed screen typing');
+    assert.deepEqual(await page.$eval('#backspace-setting',e=>({label:e.selectedOptions[0].textContent,disabled:e.disabled})),{label:'Allowed',disabled:true},'Backspace stays available for corrections');
+    console.log('PASS fixed-duration Hindi exam and its locked mobile controls');
     await go('/courses/wbpsc-clerkship',390);
     assert.equal(await page.$('.typing-test-container'),null,'Signed-out course gate stays closed');
     signedIn=true;
