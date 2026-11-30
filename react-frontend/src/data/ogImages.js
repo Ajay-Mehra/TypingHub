@@ -27,6 +27,7 @@ const ogImageNames = {
   'ssc-chsl-test': 'exam-ssc-chsl',
   'rrb-ntpc-test': 'exam-rrb-ntpc',
   'mp-cpct-test': 'exam-mp-cpct',
+  'cpct-hindi-typing-test': 'exam-mp-cpct',
   'delhi-police-hcm-test': 'exam-delhi-police-hcm',
   'up-police-test': 'exam-up-police',
   'bihar-police-test': 'exam-bihar-police',

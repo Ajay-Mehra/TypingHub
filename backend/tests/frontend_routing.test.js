@@ -169,6 +169,10 @@ async function main() {
   assert.match(examHtml, /MP CPCT Typing Test/);
   assert.match(examHtml, /7 years/);
   assert.ok(!examHtml.includes('2000 key depressions'), 'CPCT copy must not reuse CGL DEST text');
+  const cpctHindiHtml = applyExamPageSnapshot(articleShell, '/cpct-hindi-typing-test');
+  assert.match(cpctHindiHtml, /data-prerendered="cpct-hindi-typing-test"/);
+  assert.match(cpctHindiHtml, /MP CPCT Hindi Typing Test/);
+  assert.match(cpctHindiHtml, /Remington GAIL/);
   assert.equal(
     applyExamPageSnapshot(examHtml, '/ssc-cgl-test'),
     examHtml,

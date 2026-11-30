@@ -42,7 +42,7 @@ const hindiExams = [
   { exam: 'RRB NTPC (CBTST)', speed: '25 WPM, at least 250 words', layout: 'Kruti Dev or Mangal', source: 'RRB CEN 05/2024 notice', path: '/rrb-ntpc-test' },
   { exam: 'Delhi Police HCM', speed: '25 WPM, scored out of 25 marks', layout: 'Not stated', source: 'SSC DPHCM 2025 notice', path: '/delhi-police-hcm-test' },
   { exam: 'CAPF HC (Ministerial)', speed: '30 WPM', layout: 'Mangal with Remington GAIL only', source: 'CRPF notice 2023', path: '/capf-hcm-test' },
-  { exam: 'MP CPCT', speed: '20 net WPM (Hindi is compulsory)', layout: 'Unicode, Remington GAIL or Inscript', source: 'CPCT Rule Book', path: '/mp-cpct-test' },
+  { exam: 'MP CPCT', speed: '20 net WPM (Hindi is compulsory)', layout: 'Unicode, Remington GAIL or Inscript', source: 'CPCT Rule Book', path: '/cpct-hindi-typing-test' },
   { exam: 'MP High Court Assistant Gr III', speed: 'About 350 words in 10 minutes (Hindi only)', layout: 'Remington GAIL', source: 'MPHC advertisement 2026', path: '/mp-high-court-test' },
   { exam: 'Patna High Court', speed: '30 WPM, 85% accuracy', layout: 'Mangal with Remington GAIL', source: 'PHC/02/2026', path: '/patna-high-court-test' },
   { exam: 'Allahabad HC / UP civil courts', speed: '25 WPM', layout: 'Mangal with Inscript (2019 pattern)', source: 'Allahabad HC notice 2019', path: '/allahabad-high-court-test' },

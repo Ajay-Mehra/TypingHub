@@ -5,6 +5,7 @@ const path = require('path');
 const puppeteer = require('puppeteer');
 const { execFileSync } = require('child_process');
 const { withRouteAssets, deferSnapshotMain, compactPassageMarkup, withVisiblePassageFallback } = require('./route-assets');
+const { fetchJsonEndpoint } = require('./prerender-fetch');
 const {
   applyBlogArticleSnapshot,
   articleSeo,
@@ -235,7 +236,8 @@ const loadFreePassages = (pathname) => {
     passageLists.set(pathname, (async () => {
       for (const origin of [process.env.PASSAGE_PRERENDER_API, 'http://127.0.0.1:9501', 'https://typinghub.in'].filter(Boolean)) {
         try {
-          const response = await fetchWithTimeout(`${origin}${pathname}`);
+          const response = await fetchJsonEndpoint(`${origin}${pathname}`, `passages ${pathname}`);
+          if (!response) continue;
           if (response.status === 401 || response.status === 403) {
             deniedPassageCategories.add(decodeURIComponent(pathname.slice('/api/passages/test/'.length)));
             return [];
@@ -396,19 +398,6 @@ const deferHomepageAssets = (html) => {
     .replace('</body>', `${loader}</body>`);
 };
 
-const fetchWithTimeout = async (url, ms = 8000) => {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ms);
-  try {
-    return await fetch(url, {
-      headers: { Accept: 'application/json' },
-      signal: controller.signal
-    });
-  } finally {
-    clearTimeout(timer);
-  }
-};
-
 const loadPublishedArticles = async () => {
   const candidates = [
     process.env.BLOG_PRERENDER_API,
@@ -418,9 +407,9 @@ const loadPublishedArticles = async () => {
 
   for (const url of candidates) {
     try {
-      const response = await fetchWithTimeout(url);
-      if (!response.ok) {
-        console.warn(`[Prerender] ${url} returned ${response.status}; trying the next article source.`);
+      const response = await fetchJsonEndpoint(url, 'catalog');
+      if (!response || !response.ok) {
+        console.warn(`[Prerender] ${url} returned ${response?.status || 'no response'}; trying the next article source.`);
         continue;
       }
       const data = await response.json();
@@ -459,8 +448,8 @@ const registerArticlePages = (articles) => {
 const loadPublishedCourses = async () => {
   for (const url of [process.env.COURSE_PRERENDER_API, 'http://127.0.0.1:9501/api/courses', 'https://typinghub.in/api/courses'].filter(Boolean)) {
     try {
-      const response = await fetchWithTimeout(url);
-      if (!response.ok) continue;
+      const response = await fetchJsonEndpoint(url, 'catalog');
+      if (!response || !response.ok) continue;
       const data = await response.json();
       const courses = (Array.isArray(data) ? data : Array.isArray(data.data) ? data.data : [])
         .filter(course => course && course.courseId && course.isActive !== false);
@@ -477,8 +466,8 @@ const loadPublishedCourses = async () => {
 const loadPublishedProducts = async () => {
   for (const url of [process.env.PRODUCT_PRERENDER_API, 'http://127.0.0.1:9501/api/products?limit=100', 'https://typinghub.in/api/products?limit=100'].filter(Boolean)) {
     try {
-      const response = await fetchWithTimeout(url);
-      if (!response.ok) continue;
+      const response = await fetchJsonEndpoint(url, 'catalog');
+      if (!response || !response.ok) continue;
       const data = await response.json();
       const products = (Array.isArray(data.products) ? data.products : [])
         .filter(product => product && product.slug && product.title && product.isActive !== false);

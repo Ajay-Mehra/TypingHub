@@ -113,6 +113,7 @@ const byRoute = {
   'rsmssb-ldc-test': pack('mistakes', 'hindi', 'routine'),
   'upsssc-junior-assistant-test': pack('hindi', 'mistakes', 'routine'),
   'mp-cpct-test': pack('cpct', 'hindi', 'wpm'),
+  'cpct-hindi-typing-test': pack('cpct', 'hindi', 'wpm'),
   'psssb-clerk-test': pack('mistakes', 'hindi', 'routine'),
   'district-court-test': pack('highcourt', 'mistakes', 'wpm'),
   'supreme-court-jca-test': pack('supremeCourt', 'highcourt', 'fourWeek'),

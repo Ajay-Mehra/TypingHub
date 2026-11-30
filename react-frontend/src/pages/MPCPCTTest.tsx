@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { mpCpctData } from '../data/examData/mpCpctData';
+import { examUniqueCopy } from '../data/examUniqueCopy';
 import { MP_CPCT_EVALUATION, MP_CPCT_PRACTICE_CRITERIA } from '../utils/mpCpctPractice';
 
 interface MPCPCTTestProps {
@@ -30,6 +31,9 @@ const MPCPCTTest: React.FC<MPCPCTTestProps> = ({ defaultLanguage }) => {
   }), [activeDefaultLanguage]);
 
   const isHindiMode = activeDefaultLanguage === 'hindi';
+  const pageData = useMemo(() => (
+    isHindiPath ? { ...mpCpctData, ...examUniqueCopy['cpct-hindi-typing-test'] } : mpCpctData
+  ), [isHindiPath]);
   const pageTitle = isHindiMode
     ? 'MP CPCT Hindi Typing Test 15 Minutes [Remington GAIL] — Free Mock (20 WPM) | TypingHub'
     : 'MP CPCT Typing Test 2026 [TCS Pattern] — Free 15-Min Hindi & English Mock (30 WPM) | TypingHub';
@@ -38,7 +42,7 @@ const MPCPCTTest: React.FC<MPCPCTTestProps> = ({ defaultLanguage }) => {
     : 'Free MP CPCT typing test practice 2026: 15-minute English (30 WPM) and Hindi (20 WPM in Remington GAIL & Inscript). Instant NWPM score, net speed & error report.';
 
   return (
-    <div id="mp-cpct-test-page">
+    <div id={isHindiPath ? 'cpct-hindi-typing-test-page' : 'mp-cpct-test-page'}>
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={metaDesc} />
@@ -58,7 +62,7 @@ const MPCPCTTest: React.FC<MPCPCTTestProps> = ({ defaultLanguage }) => {
         })}</script>
       </Helmet>
       <TypingEngine config={config} hideDurationSelector={true} />
-      <ExamInfoContent data={mpCpctData} />
+      <ExamInfoContent data={pageData} />
     </div>
   );
 };

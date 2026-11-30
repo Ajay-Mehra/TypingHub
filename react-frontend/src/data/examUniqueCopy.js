@@ -236,6 +236,21 @@ const examUniqueCopy = {
       { tag: 'HINDI SPEED', q: 'Why is Hindi only 20 WPM?', a: 'CPCT’s Hindi bar is 20 WPM over 15 minutes. Other Hindi clerk exams on this site use 25 or 30 WPM in shorter slots.' }
     ]
   },
+  'cpct-hindi-typing-test': {
+    heading: 'MP CPCT Hindi Typing Test',
+    pageTitle: 'MP CPCT Hindi Typing Test 15 Minutes [Remington GAIL] — Free Mock (20 WPM) | TypingHub',
+    description: 'Free MP CPCT Hindi typing test 15-minute practice: Remington GAIL & Inscript layout, 20 WPM qualifying speed, exact MAP_IT TCS exam pattern, instant NWPM score & error report.',
+    whatDiffers: [
+      'This URL opens straight into the 15-minute MP CPCT Hindi test in Unicode on Remington GAIL, with Inscript selectable in the Layout menu, rather than starting on English.',
+      'CPCT requires 20 net WPM over 15 full minutes in Hindi; words typed wrongly earn no credit under the net speed formula without a separate 5% error waiver.',
+      'Official CPCT Hindi passages cover general, cultural, scientific and office prose, and Backspace editing remains unlocked throughout the 15-minute timer.'
+    ],
+    uniqueFaqs: [
+      { tag: 'HINDI LAYOUT', q: 'How does MP CPCT Hindi typing work on Remington GAIL vs Inscript?', a: 'MAP_IT CPCT conducts Hindi typing in Unicode and lets applicants attempt on either Remington GAIL (the Kruti Dev key arrangement) or Inscript. Keep your computer keyboard on English here and select your chosen layout in the toolbar.' },
+      { tag: '15 MIN SPEED', q: 'How much net speed is needed to pass CPCT Hindi typing?', a: 'You need at least 20 net WPM in the 15-minute Hindi typing test (about 300 net words). Typing toward 28–30 WPM in practice gives a safe buffer on exam day.' },
+      { tag: 'SCORING', q: 'Are English and Hindi scored separately in MP CPCT?', a: 'Yes. Qualification is recorded per skill on the 7-year valid CPCT scorecard—Computer MCQ, English Typing (30 NWPM) and Hindi Typing (20 NWPM) are graded independently.' }
+    ]
+  },
   'psssb-clerk-test': {
     "heading": "PSSSB Clerk Test",
     "pageTitle": "PSSSB Clerk Typing Test — Free Punjab Practice | TypingHub",

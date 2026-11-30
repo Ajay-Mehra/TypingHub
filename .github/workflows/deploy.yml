@@ -38,6 +38,8 @@ jobs:
         run: node react-frontend/scripts/publish-build.test.js
       - name: Check initial route asset discovery
         run: node react-frontend/scripts/route-assets.test.js
+      - name: Check prerender endpoint retries and timeouts
+        run: node react-frontend/scripts/prerender-fetch.test.cjs
       - name: Check Analytics loading and collection policy
         run: node react-frontend/scripts/analytics.test.js
       - name: Check read-only affiliate audit isolation
