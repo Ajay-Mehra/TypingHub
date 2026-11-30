@@ -3,18 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { districtCourtData } from '../data/examData/districtCourtData';
+import { districtCourtPractice } from '../data/clerkPracticePresets';
 
 const config = {
+  ...districtCourtPractice,
   testName: 'District Court',
-  timeLimit: 600,
   passageCategory: 'District Court',
-  hindiMinWpm: 25,
-  qualificationCriteria: {
-    minWpm: 30,
-    minAccuracy: 90
-  },
-  // The page's speed and accuracy are TypingHub practice targets.
-  evaluation: { practiceTarget: true },
+  showPassageLibrary: true,
 };
 
 const DistrictCourtTest: React.FC = () => (

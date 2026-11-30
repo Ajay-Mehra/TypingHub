@@ -518,7 +518,7 @@ const examUniqueCopy = {
     ],
     uniqueFaqs: [
       { tag: 'SPEED', q: 'What typing speed does WBPSC Clerkship need?', a: '20 words per minute in English or 10 in Bengali, typed on computer, per Advt 12/2024. The same test also judges elementary knowledge of computer operation.' },
-      { tag: 'DATE', q: 'When is the WBPSC Clerkship typing test?', a: 'Not announced. The application window is 6 to 26 October 2026, Part-I is tentatively in December 2026, and the typing test follows Part-I and Part-II.' }
+      { tag: 'DATE', q: 'When is the WBPSC Clerkship typing test?', a: 'The typing test follows Parts I and II. Check the Commission’s examination notices for the separate typing schedule for Advt 12/2024.' }
     ]
   },
   'uksssc-junior-assistant-test': {

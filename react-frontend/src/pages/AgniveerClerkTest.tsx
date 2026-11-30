@@ -3,19 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { agniveerClerkData } from '../data/examData/agniveerClerkData';
+import { agniveerClerkPractice } from '../data/clerkPracticePresets';
 
 const config = {
+  ...agniveerClerkPractice,
   testName: 'Agniveer Clerk',
-  timeLimit: 600,
   passageCategory: 'Agniveer Clerk',
-  // Army notification (Recruiting Year 2027, para 21.9): 30 WPM in English
-  // is desirable. Duration and error rule are not stated.
-  qualificationCriteria: {
-    minWpm: 30,
-    minAccuracy: 90
-  },
-  // The page's speed and accuracy are TypingHub practice targets.
-  evaluation: { practiceTarget: true },
+  showPassageLibrary: true,
 };
 
 const PAGE_TITLE = 'Agniveer Clerk Typing Test — Free 30 WPM English Practice | TypingHub';

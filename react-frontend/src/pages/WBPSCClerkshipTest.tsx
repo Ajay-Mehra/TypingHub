@@ -3,15 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { wbpscClerkshipData } from '../data/examData/wbpscClerkshipData';
+import { wbpscClerkshipPractice } from '../data/clerkPracticePresets';
 
 const config = {
+  ...wbpscClerkshipPractice,
   testName: 'WBPSC Clerkship',
-  timeLimit: 600,
   passageCategory: 'WBPSC Clerkship',
-  qualificationCriteria: {
-    minWpm: 20,
-    minAccuracy: 90
-  }
+  showPassageLibrary: true,
 };
 
 const PAGE_TITLE = 'WBPSC Clerkship Typing Test — Free Practice | TypingHub';

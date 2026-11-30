@@ -530,7 +530,12 @@ export const examReferences: Record<string, ExamReference> = {
       {
         "title": "Clerkship Examination 2024 advertisement (PDF)",
         "url": "https://psc.wb.gov.in/Download?param1=CLERKSHIP2024.pdf&param2=advertisement",
-        "note": "Advt 12/2024, published 6 October 2026, applications 6–26 October 2026: final merit on Part-I and Part-II provided the candidate qualifies in elementary computer operation and typing at 20 WPM English or 10 WPM Bengali."
+        "note": "Advt 12/2024, published 6 October 2026: computer operation and typing follow Parts I and II. Choose 20 WPM English or 10 WPM Bengali in the application."
+      },
+      {
+        "title": "Clerkship 2019 computer type-test instructions, issued March 2022 (PDF)",
+        "url": "https://psc.wb.gov.in/Download?param1=An_20220315165358_GI_5-2019.pdf&param2=advertisement",
+        "note": "Historical sitting: 10 minutes, minimum 200 English or 100 Bengali words for standard candidates, and Backspace and arrow keys expressly permitted. The later advertisement has not specified these operating rules."
       }
     ]
   },
@@ -604,7 +609,12 @@ export const examReferences: Record<string, ExamReference> = {
       {
         "title": "Join Indian Army",
         "url": "https://joinindianarmy.nic.in",
-        "note": "Agniveer notifications by Army Recruiting Office. The Recruiting Office (HQ) Jaipur notification for Recruiting Year 2027 (registration 13 February to 1 April 2026), para 21.9, states the typing rule; duration and error rule are not stated."
+        "note": "Use the notice for the applicant’s recruiting office and year."
+      },
+      {
+        "title": "Indian Army Agniveer Recruiting Year 2027 notification (PDF)",
+        "url": "https://www.telangana.gov.in/wp-content/uploads/2026/02/Recruitment-Notification-for-AGNIVEER-2027.pdf",
+        "note": "Paragraph 21.9 describes English typing during the online CEE and a desirable speed of 30 WPM. It does not specify typing duration, correction keys or mistake calculation."
       }
     ]
   }

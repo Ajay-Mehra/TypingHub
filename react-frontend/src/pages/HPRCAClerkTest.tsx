@@ -3,16 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { hprcaClerkData } from '../data/examData/hprcaClerkData';
+import { hprcaClerkPractice } from '../data/clerkPracticePresets';
 
 const config = {
+  ...hprcaClerkPractice,
   testName: 'HPRCA JOA (IT) & Clerk',
-  timeLimit: 600,
   passageCategory: 'HPRCA Clerk',
-  hindiMinWpm: 25,
-  qualificationCriteria: {
-    minWpm: 30,
-    minAccuracy: 90
-  }
+  showPassageLibrary: true,
 };
 
 const PAGE_TITLE = 'HPRCA JOA IT & Clerk Typing Test in Hindi & English — Free Practice | TypingHub';

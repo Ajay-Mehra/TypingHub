@@ -39,7 +39,7 @@ export const COURSE_PASSAGES: Record<string, { en: number; hi: number }> = {
   'rsmssb-ldc': { en: 200, hi: 100 },
   'upsssc-ja': { en: 200, hi: 100 },
   'psssb-clerk': { en: 200, hi: 0 },
-  'district-court': { en: 200, hi: 100 },
+  'district-court': { en: 220, hi: 140 },
   'delhi-high-court': { en: 200, hi: 0 },
   'patna-high-court': { en: 200, hi: 100 },
   'rajasthan-high-court': { en: 200, hi: 100 },

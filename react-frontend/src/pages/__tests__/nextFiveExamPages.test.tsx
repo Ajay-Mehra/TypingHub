@@ -22,6 +22,16 @@ import BombayHighCourtTest from '../BombayHighCourtTest';
 import BombayHighCourtCourse from '../courses/BombayHighCourtCourse';
 import HPCourtClerkTest from '../HPCourtClerkTest';
 import HPCourtClerkCourse from '../courses/HPCourtClerkCourse';
+import HPRCAClerkTest from '../HPRCAClerkTest';
+import HPRCAClerkCourse from '../courses/HPRCAClerkCourse';
+import WBPSCClerkshipTest from '../WBPSCClerkshipTest';
+import WBPSCClerkshipCourse from '../courses/WBPSCClerkshipCourse';
+import PSSSBClerkTest from '../PSSSBClerkTest';
+import PSSSBClerkCourse from '../courses/PSSSBClerkCourse';
+import AgniveerClerkTest from '../AgniveerClerkTest';
+import AgniveerClerkCourse from '../courses/AgniveerClerkCourse';
+import DistrictCourtTest from '../DistrictCourtTest';
+import DistrictCourtCourse from '../courses/DistrictCourtCourse';
 import TypingEngine from '../../components/common/TypingEngine';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { applyReviewedExamRules } from '../../data/examRuntimeRules';
@@ -55,15 +65,20 @@ test.each(cases)('$name free/paid have independent banks but identical actual pr
  else expect(rules.disableBackspace).toBeUndefined();
 });
 
-const courtCases = [
+const singlePresetCases = [
   { name: 'AP Court Typist', Free: APCourtTypistTest, Paid: APCourtTypistCourse, minWpm: 0, wordLimit: 450, profile: undefined },
   { name: 'Telangana Court Typist', Free: TelanganaCourtTypistTest, Paid: TelanganaCourtTypistCourse, minWpm: 45, profile: undefined },
   { name: 'Punjab & Haryana High Court', Free: PunjabHaryanaHighCourtTest, Paid: PunjabHaryanaHighCourtCourse, minWpm: 30, profile: 'actualWordPenalty' },
   { name: 'Bombay High Court', Free: BombayHighCourtTest, Paid: BombayHighCourtCourse, minWpm: 40, wordLimit: 400, profile: 'wordSpeed' },
   { name: 'HP Court Clerk', Free: HPCourtClerkTest, Paid: HPCourtClerkCourse, minWpm: 30, hindiMinWpm: 25, hindiLayout: 'krutidev', profile: 'mistakePct' },
+  { name: 'HPRCA Clerk', Free: HPRCAClerkTest, Paid: HPRCAClerkCourse, minWpm: 30, hindiMinWpm: 25, configurableCorrections: true },
+  { name: 'WBPSC Clerkship', Free: WBPSCClerkshipTest, Paid: WBPSCClerkshipCourse, minWpm: 20, configurableCorrections: true },
+  { name: 'PSSSB Clerk', Free: PSSSBClerkTest, Paid: PSSSBClerkCourse, minWpm: 30, configurableCorrections: true },
+  { name: 'Agniveer Clerk', Free: AgniveerClerkTest, Paid: AgniveerClerkCourse, minWpm: 30, configurableCorrections: true },
+  { name: 'District Court', Free: DistrictCourtTest, Paid: DistrictCourtCourse, minWpm: 30, hindiMinWpm: 25, configurableCorrections: true },
 ];
 
-test.each(courtCases)('$name keeps the free settings and paid layout in sync through the real layout', async ({ name, Free, Paid, minWpm, wordLimit, hindiMinWpm, hindiLayout, profile }) => {
+test.each(singlePresetCases)('$name keeps the free settings and paid layout in sync through the real layout', async ({ name, Free, Paid, minWpm, wordLimit, hindiMinWpm, hindiLayout, profile, configurableCorrections }) => {
   render(<HelmetProvider><Free /><Paid /></HelmetProvider>);
   const free = (TypingEngine as jest.Mock).mock.calls[0][0];
   const props = (CoursePageLayout as jest.Mock).mock.calls[0][0];
@@ -85,6 +100,10 @@ test.each(courtCases)('$name keeps the free settings and paid layout in sync thr
     expect(config.hindiLayout).toBe(hindiLayout);
     expect(config.evaluation.practiceTarget).toBe(true);
     expect(config.evaluation.profile?.kind).toBe(profile);
+    if (configurableCorrections) {
+      expect(config.lockBackspaceSetting).toBeUndefined();
+      expect(config.allowCursorNavigation).toBe(true);
+    }
   }
 });
 test.each(cases)('$name real paid layout forwards its own bank, language/window and post choices',async({Paid,paid,seconds})=>{

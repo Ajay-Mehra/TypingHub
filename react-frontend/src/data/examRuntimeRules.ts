@@ -38,6 +38,9 @@ export const REVIEWED_EXAM_BANKS = [
   apCourt, ['Telangana Court Typist', 'Telangana Court Typist Course'],
   ssscClerk, ['Bombay High Court', 'Bombay High Court Course'],
   ['HP Court Clerk', 'HP Court Clerk Course'],
+  ['HPRCA Clerk', 'HPRCA Clerk Course'], ['WBPSC Clerkship', 'WBPSC Clerkship Course'],
+  ['PSSSB Clerk', 'PSSSB Clerk Course'], ['Agniveer Clerk', 'Agniveer Clerk Course'],
+  ['District Court', 'District Court Course'],
 ] as const;
 const reviewed = new Set<string>(REVIEWED_EXAM_BANKS.flatMap(pair => [...pair]));
 

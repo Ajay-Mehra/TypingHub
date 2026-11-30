@@ -10,7 +10,7 @@ export const wbpscClerkshipData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['wbpsc-clerkship-test'],
   overview: [
-    'The <strong>WBPSC Clerkship typing test</strong> checks elementary knowledge of computer operation and the ability to type on computer at <strong>20 WPM in English</strong> or <strong>10 WPM in Bengali</strong>. It applies to Lower Division Assistant / Clerk posts in the Secretariat, Directorates and district and regional offices, under the Clerkship Examination 2024 (Advt No. 12/2024, published 6 October 2026, applications 6 to 26 October 2026).',
+    'The <strong>WBPSC Clerkship typing test</strong> checks elementary computer operation and the ability to type at <strong>20 WPM in English</strong> or <strong>10 WPM in Bengali</strong>. Candidates choose the language in their application. It applies to Lower Division Assistant / Clerk posts under the Clerkship Examination 2024 (Advt No. 12/2024, published 6 October 2026).',
     'Final merit is on Part-I and Part-II marks, <strong>provided the candidate is found qualified</strong> in the computer operation and typing test. Part-I is tentatively in December 2026, and the typing test comes after Part-I and Part-II. The advertisement does not state the duration, how mistakes are counted or the Backspace rule, so the 10-minute timer, 20 WPM target and 90% accuracy target here are practice settings.'
   ],
   basicDetailsTitle: 'Basic Details',
@@ -21,7 +21,7 @@ export const wbpscClerkshipData: ExamInfoData = {
     { icon: '🏆', label: 'Nature of test', value: 'Must be qualified', sub: 'Merit on Part-I and Part-II marks' },
     { icon: '💻', label: 'Also tested', value: 'Computer operation', sub: 'Elementary knowledge' },
     { icon: '⏱️', label: 'Duration', value: 'Not stated', sub: '10 minutes here is a practice setting' },
-    { icon: '📢', label: 'Applications', value: '6–26 Oct 2026', sub: 'Vacancies to be announced later' }
+    { icon: '📢', label: 'Recruitment', value: 'Advt 12/2024', sub: 'Check Commission notices for dates' }
   ],
   eligiblePosts: {
     title: 'Posts Covered on This Page',
@@ -97,7 +97,7 @@ export const wbpscClerkshipData: ExamInfoData = {
     {
       tag: 'BACKSPACE',
       q: 'Is Backspace allowed in the WBPSC Clerkship typing test?',
-      a: 'The advertisement does not say. Check WBPSC’s typing-test instructions. This practice page leaves Backspace on by default; you can switch it off.'
+      a: 'The 2019 Clerkship instructions allowed Backspace and arrow keys. Advt 12/2024 leaves the typing console rules to later instructions. English practice here leaves Backspace on by default and lets you switch it off.'
     }
   ],
   relatedTests: [
