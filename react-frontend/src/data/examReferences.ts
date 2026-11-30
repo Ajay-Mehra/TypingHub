@@ -187,7 +187,7 @@ export const examReferences: Record<string, ExamReference> = {
       {
         "title": "MP High Court Assistant Grade-III 2026 advertisement (PDF)",
         "url": "https://mphc.gov.in/storage/PDF/web_pdf/ME/Advertisement%20AG-III%20District%20Court-2026.pdf",
-        "note": "Hindi typing about 350 words, 10 minutes, 50 marks; Remington Gail; 0.50 marks deducted per error or omitted word, 0.10 per Backspace."
+        "note": "Section D, printed pages 17–18: Hindi Remington GAIL, about 350 words in 10 minutes, 50 marks. Only Backspace may be used for corrections. The notice specifies deductions of 0.50 per error or omission and 0.10 per Backspace."
       },
       {
         "title": "MP High Court JJA 2022 advertisement (PDF)",
@@ -335,9 +335,9 @@ export const examReferences: Record<string, ExamReference> = {
     "summary": "This is a financial-vocabulary typing exercise. It does not imply that IBPS or every bank recruitment includes a separate typing test.",
     "sources": [
       {
-        "title": "IBPS official recruitment notices",
-        "url": "https://www.ibps.in",
-        "note": "Example recruiting authority only. Selection stages depend on the employer and post."
+        "title": "IBPS Customer Service Associate XVI recruitment notice",
+        "url": "https://www.ibps.in/wp-content/uploads/Notification_CRP_CSA_XVI-Final.pdf",
+        "note": "This notice describes preliminary and main exams and local-language proficiency. The course provides separate English typing practice using banking vocabulary."
       }
     ]
   },
@@ -355,7 +355,11 @@ export const examReferences: Record<string, ExamReference> = {
   "Junior Assistant Typing Test": {
     "scope": "General Junior Assistant practice",
     "summary": "Different departments use different Junior Assistant schemes. The figures on this page are TypingHub practice targets, not a common government cutoff.",
-    "sources": []
+    "sources": [{
+      "title": "CBSE Direct Recruitment Quota 2026 detailed advertisement",
+      "url": "https://www.cbse.gov.in/cbsenew/documents/Detailed_Advertisement_Direct_Recruitment_02122025.pdf",
+      "note": "CBSE specifies 35 WPM English or 30 WPM Hindi for its own Junior Assistant recruitment. Other Junior Assistant posts can use different thresholds and controls."
+    }]
   },
   "Junior Court Assistant Typing Test": {
     "scope": "General court-assistant practice",
@@ -367,9 +371,9 @@ export const examReferences: Record<string, ExamReference> = {
     "summary": "The recruiting organisation defines the skill test. CBSE recruitment is one example, not a universal Superintendent typing scheme.",
     "sources": [
       {
-        "title": "CBSE recruitment notices",
-        "url": "https://www.cbse.gov.in/cbsenew/recruitment.html",
-        "note": "Choose the Superintendent advertisement and its later skill-test notice only if CBSE is your recruiter."
+        "title": "CBSE Direct Recruitment Quota 2026 detailed advertisement",
+        "url": "https://www.cbse.gov.in/cbsenew/documents/Detailed_Advertisement_Direct_Recruitment_02122025.pdf",
+        "note": "CBSE requires qualifying computer typing at 35 WPM English or 30 WPM Hindi for Superintendent in this cycle."
       }
     ]
   },

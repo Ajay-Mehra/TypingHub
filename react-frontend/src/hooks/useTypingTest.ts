@@ -50,6 +50,9 @@ interface TestConfig {
   /** Individual exam controls; do not infer them from another exam's preset. */
   disableDelete?: boolean;
   disableEnter?: boolean;
+  backspaceOnlyCorrection?: boolean;
+  lockHindiLayout?: boolean;
+  lockExamMode?: boolean;
   /**
    * The exam also allows a Hindi typing test. Setting this shows the Language
    * selector on the same test, and is the Hindi qualifying speed.
@@ -205,7 +208,8 @@ export const useTypingTest = (config: TestConfig) => {
   const normalPublishedRef=useRef(allPassages.some(p=>p.practiceBank==='normal-practice-v1'));
   const exclusiveNormal=!!config.normalPractice&&!allPassages.some(p=>p.legacyNormalPractice);
   const [language, setLanguage] = useState<TypingLanguage>(config.defaultLanguage === 'hindi' ? 'hindi' : 'english');
-  const [hindiLayout, setHindiLayout] = useState<HindiLayout>(() => defaultHindiLayout(config.hindiLayout));
+  const [hindiLayout, setHindiLayout] = useState<HindiLayout>(() =>
+    config.lockHindiLayout && config.hindiLayout ? config.hindiLayout : defaultHindiLayout(config.hindiLayout));
   const hindiEnabled = typeof config.hindiMinWpm === 'number';
   const isHindi = hindiEnabled && language === 'hindi';
   const [selectedPassageIndex, setSelectedPassageIndex] = useState(config.initialPassageIndex ?? 0);
@@ -878,7 +882,7 @@ export const useTypingTest = (config: TestConfig) => {
   };
 
   const handleHindiLayoutChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    if (isRunning) return;
+    if (isRunning || config.lockHindiLayout) return;
     const v = e.target.value;
     setHindiLayout(v === 'inscript' || v === 'krutidev' || v === 'system' ? v : 'remington');
     pendingIRef.current = false;
@@ -891,7 +895,7 @@ export const useTypingTest = (config: TestConfig) => {
   };
 
   const handleExamModeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    if (!isRunning) setExamMode(e.target.value as 'Paper Typing' | 'Screen Typing');
+    if (!isRunning && !config.lockExamMode) setExamMode(e.target.value as 'Paper Typing' | 'Screen Typing');
   };
 
   const handleBackspaceSettingChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -933,6 +937,12 @@ export const useTypingTest = (config: TestConfig) => {
       const composing = native.isComposing || inputType === 'insertCompositionText';
       const keyCounted = deleteKeyRef.current;
       deleteKeyRef.current = 0;
+      if (config.backspaceOnlyCorrection && !next.startsWith(typedText)) {
+        const currentWordStart = typedText.search(/\S*$/u);
+        const editingComposition = composing && next.startsWith(typedText.slice(0, currentWordStart));
+        const backspacingAtEnd = (inputType === 'deleteContentBackward' || keyCounted > 0) && typedText.startsWith(next);
+        if (!editingComposition && !backspacingAtEnd) return;
+      }
       // Text that arrives without typing — a clipboard chip, drag and drop,
       // voice typing, a text expander — is refused like a paste. A phone
       // keyboard commits one word at a time, well under the limit.
@@ -967,7 +977,7 @@ export const useTypingTest = (config: TestConfig) => {
       }
       commitTypedText(next);
     },
-    [isRunning, isPaused, backspaceEnabled, typedText, commitTypedText, config.correctionMode, config.disableDelete, config.disableEnter]
+    [isRunning, isPaused, backspaceEnabled, typedText, commitTypedText, config.correctionMode, config.disableDelete, config.disableEnter, config.backspaceOnlyCorrection]
   );
 
   const handleKeyDown = useCallback(
@@ -978,6 +988,16 @@ export const useTypingTest = (config: TestConfig) => {
       if ((config.disableDelete && e.key === 'Delete') || (config.disableEnter && e.key === 'Enter')) {
         e.preventDefault();
         return;
+      }
+      if (config.backspaceOnlyCorrection) {
+        if (e.key === 'Backspace' && (e.ctrlKey || e.metaKey || e.altKey)) {
+          e.preventDefault();
+          return;
+        }
+        const area = e.currentTarget;
+        if (!e.nativeEvent.isComposing && (area.selectionStart !== area.value.length || area.selectionEnd !== area.value.length)) {
+          area.setSelectionRange(area.value.length, area.value.length);
+        }
       }
 
       if (config.correctionMode) {
@@ -1096,7 +1116,7 @@ export const useTypingTest = (config: TestConfig) => {
         }
       }
     },
-    [isRunning, isPaused, backspaceEnabled, isHindi, hindiLayout, typedText, commitTypedText, config.correctionMode, config.disableDelete, config.disableEnter, config.allowCursorNavigation, config.allowParagraphKeys]
+    [isRunning, isPaused, backspaceEnabled, isHindi, hindiLayout, typedText, commitTypedText, config.correctionMode, config.disableDelete, config.disableEnter, config.allowCursorNavigation, config.allowParagraphKeys, config.backspaceOnlyCorrection]
   );
 
   const preventClipboard = (e: React.ClipboardEvent) => e.preventDefault();

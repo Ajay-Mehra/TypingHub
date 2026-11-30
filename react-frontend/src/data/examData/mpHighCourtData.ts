@@ -7,15 +7,15 @@ export const mpHighCourtData: ExamInfoData = {
   sharedSectionsHidden: ['testDayInstructions', 'guidelines', 'commonMistakes', 'pwdAccommodations'],
   ...examUniqueCopy['mp-high-court-test'],
   overview: [
-    '<strong>MP High Court typing practice</strong> on this page uses a 10-minute session on legal text. Posts such as Assistant Grade-3 and Steno-Typist in the High Court and district courts of Madhya Pradesh have included a typing or skill test, but each advertisement sets its own duration, language, Hindi font and keyboard layout, and marking.',
-    'The 30 WPM and 90% accuracy figures on this tool are TypingHub practice targets, not official qualifying standards. Confirm your post and recruitment year before choosing a practice pattern; TypingHub does not reproduce the official marking system.'
+    '<strong>MP High Court Assistant Grade-III 2026 practice</strong> uses a 350-word Hindi reference, Remington GAIL and the 10-minute district court skill-test window. Use Backspace to correct text from the end. Delete and cursor navigation are blocked in the typing area.',
+    'The notice describes CPCT-based speed and accuracy marking, with 0.50 marks deducted for each omission or error and 0.10 for each Backspace. TypingHub reports practice speed, errors and Backspace use. The 35 WPM and 90% accuracy figures are practice targets.'
   ],
   basicDetailsTitle: 'Basic Details',
   basicDetailsIconColor: '#2563eb',
   basicDetails: [
     { icon: '⏱️', label: 'Practice duration', value: '10 minutes', sub: 'Default timer on this page' },
-    { icon: '⌨️', label: 'Practice speed', value: '30 WPM', sub: 'Tool target; check your recruitment notice' },
-    { icon: '🌐', label: 'Language preparation', value: 'Hindi / English legal text', sub: 'Confirm the required language, font and keyboard layout' },
+    { icon: '⌨️', label: 'Practice speed', value: '35 WPM', sub: 'TypingHub target for the 10-minute drill' },
+    { icon: '🌐', label: 'Practice language and layout', value: 'Hindi · Remington GAIL', sub: '350-word screen reference' },
     { icon: '🎯', label: 'Practice accuracy', value: '90%', sub: 'TypingHub target, not a universal recruitment cutoff' },
     { icon: '📄', label: 'Report', value: 'Speed and error analysis', sub: 'Does not establish official marks' },
     { icon: '🏛️', label: 'Recruitment scope', value: 'Post-specific', sub: 'Avoid mixing different advertisements' },
@@ -175,7 +175,7 @@ export const mpHighCourtData: ExamInfoData = {
     {
       tag: 'SPEED WPM',
       q: 'Which speed should I practise for?',
-      a: '30 WPM is the TypingHub practice target on this page. Use the speed stated in your advertisement as the real requirement and practise a little above it.'
+      a: 'The page uses 35 WPM as a practice target for the 350-word, 10-minute drill. The official result is based on the notice’s 50-mark evaluation.'
     },
     {
       tag: 'HINDI FONTS',

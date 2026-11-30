@@ -3,18 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { superintendentData } from '../data/examData/superintendentData';
+import { superintendentPractice } from '../data/finalExamPracticePresets';
 
 const config = {
+  ...superintendentPractice,
   testName: 'Superintendent Test',
-  timeLimit: 600,
   passageCategory: 'Superintendent',
-  hindiMinWpm: 30,
-  qualificationCriteria: {
-    minWpm: 35,
-    minAccuracy: 95
-  },
-  // The page's speed and accuracy are TypingHub practice targets.
-  evaluation: { practiceTarget: true },
+  showPassageLibrary: true,
 };
 
 const SuperintendentTest: React.FC = () => (

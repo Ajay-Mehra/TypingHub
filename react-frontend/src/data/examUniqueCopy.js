@@ -348,13 +348,13 @@ const examUniqueCopy = {
       "MP CPCT is a separate proficiency certificate; it replaces a court skill test only if the advertisement explicitly accepts it."
     ],
     "uniqueFaqs": [
-      { tag: "HINDI", q: "Can I practise the MP High Court Hindi typing test here?", a: "Yes. Choose Hindi in the Language menu of this test. It sets the about 350 words in 10 minutes Hindi target, opens on Remington GAIL (the Kruti Dev keys) and lists Hindi passages. Keep your keyboard on English; the test types the Hindi letters for the layout you pick. The Assistant Grade III test is in Hindi only on Remington GAIL, so this test opens in Hindi." },
+      { tag: "HINDI", q: "Can I practise the MP High Court Hindi typing test here?", a: "Yes. This test opens directly in Hindi Remington GAIL with a 350-word reference and a 10-minute timer. Keep your physical keyboard on its English setting and the page maps the keys to Hindi. Use Backspace for corrections." },
       {
         "tag": "REFERENCE",
         "q": "Is the JJA 2022 pattern the AG-III pattern?",
         "a": "No. AG-III 2026 is a Hindi-only 50-mark skill test. JJA 2022 tested Hindi and English separately. Use the notice for your post."
       },
-      { tag: "2026 STATUS", q: "When is the MP High Court Assistant Grade-III 2026 exam?", a: "Notice No. 676/Exam/26 dated 9 October 2026, under Advertisement No. 614/Exam/2026, schedules the online preliminary examination for 23 and 25 November 2026 at seven centres in Madhya Pradesh. As of October 2026 the Hindi typing skill test date has not been announced." }
+      { tag: "2026 STATUS", q: "Where is the MP High Court AG-III typing test date published?", a: "Check the Madhya Pradesh High Court examination cell for the skill-test schedule and admit-card instructions under Advertisement No. 614/Exam/2026. The preliminary exam notice is separate." }
     ]
   },
   'bombay-high-court-test': {

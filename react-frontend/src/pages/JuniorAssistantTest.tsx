@@ -3,16 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { juniorAssistantData } from '../data/examData/juniorAssistantData';
+import { juniorAssistantPractice } from '../data/finalExamPracticePresets';
 
 const config = {
+  ...juniorAssistantPractice,
   testName: 'Junior Assistant Test',
-  timeLimit: 600,
   passageCategory: 'Junior Assistant',
-  hindiMinWpm: 25,
-  qualificationCriteria: {
-    minWpm: 30,
-    minAccuracy: 90
-  }
+  showPassageLibrary: true,
 };
 
 const JuniorAssistantTest: React.FC = () => (
@@ -35,7 +32,7 @@ const JuniorAssistantTest: React.FC = () => (
         "url": "https://typinghub.in/junior-assistant-test"
       })}</script>
     </Helmet>
-    <TypingEngine config={config} />
+    <TypingEngine config={config} hideDurationSelector />
     <ExamInfoContent data={juniorAssistantData} />
   </div>
 );

@@ -84,6 +84,10 @@ export interface TypingEngineConfig {
   defaultExamMode?: 'Paper Typing' | 'Screen Typing';
   disableDelete?: boolean;
   disableEnter?: boolean;
+  backspaceOnlyCorrection?: boolean;
+  lockHindiLayout?: boolean;
+  lockExamMode?: boolean;
+  maxTypedWords?: number;
   /** The exam also has a Hindi typing test: shows Language on the same test. */
   hindiMinWpm?: number;
   defaultLanguage?: 'english' | 'hindi';
@@ -482,7 +486,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
                       id="hindi-layout"
                       value={hindiLayout}
                       onChange={handleHindiLayoutChange}
-                      disabled={isRunning}
+                      disabled={isRunning || config.lockHindiLayout}
                     >
                       <option value="remington">Remington GAIL</option>
                       <option value="krutidev">Kruti Dev</option>
@@ -520,7 +524,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
                     id="exam-mode"
                     value={examMode}
                     onChange={handleExamModeChange}
-                    disabled={isRunning}
+                    disabled={isRunning || config.lockExamMode}
                   >
                     <option value="Screen Typing">Screen Typing</option>
                     <option value="Paper Typing">Paper Typing</option>
@@ -645,6 +649,9 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
             <textarea
               ref={typingAreaRef}
               value={typedText}
+              onMouseDown={event => {
+                if (isRunning && config.backspaceOnlyCorrection) event.preventDefault();
+              }}
               onChange={handleTypingChange}
               onKeyDown={handleKeyDown}
               onPaste={handlePaste}

@@ -12,6 +12,9 @@ export interface ExamInputRules {
   defaultExamMode?: 'Paper Typing' | 'Screen Typing';
   singleParagraphReference?: boolean;
   maxTypedWords?: number;
+  backspaceOnlyCorrection?: boolean;
+  lockHindiLayout?: boolean;
+  lockExamMode?: boolean;
 }
 
 const configurable: ExamInputRules = { allowCursorNavigation: true };
@@ -20,6 +23,7 @@ const noEditing: ExamInputRules = { disableBackspace: true, lockBackspaceSetting
 
 const apCourt = ['AP Court Typist', 'AP Court Typist Course'] as const;
 const ssscClerk = ['Punjab & Haryana High Court', 'Punjab & Haryana High Court Course'] as const;
+const mpHighCourt = ['MP High Court'] as const;
 
 export const REVIEWED_EXAM_BANKS = [
   ['SSC CGL', 'SSC CGL Course'], ['SSC CHSL', 'SSC CHSL Course'],
@@ -41,8 +45,9 @@ export const REVIEWED_EXAM_BANKS = [
   ['HPRCA Clerk', 'HPRCA Clerk Course'], ['WBPSC Clerkship', 'WBPSC Clerkship Course'],
   ['PSSSB Clerk', 'PSSSB Clerk Course'], ['Agniveer Clerk', 'Agniveer Clerk Course'],
   ['District Court', 'District Court Course'],
+  ['Junior Assistant', 'Junior Assistant Course'], ['Superintendent', 'Superintendent Course'],
 ] as const;
-const reviewed = new Set<string>(REVIEWED_EXAM_BANKS.flatMap(pair => [...pair]));
+const reviewed = new Set<string>([...REVIEWED_EXAM_BANKS.flatMap(pair => [...pair]), 'Banking Exams Course', ...mpHighCourt]);
 
 const overrides: Record<string, ExamInputRules> = {};
 const set = (categories: readonly string[], rules: ExamInputRules) => categories.forEach(c => { overrides[c] = rules; });
@@ -67,6 +72,17 @@ set(REVIEWED_EXAM_BANKS[23], { ...allowed, allowParagraphKeys: true });
 set(apCourt, { ...noEditing, disableDelete: true, disableEnter: true, defaultExamMode: 'Paper Typing', singleParagraphReference: true, maxTypedWords: 450 });
 // SSSC's published CPT criteria use a supplied paper.
 set(ssscClerk, { defaultExamMode: 'Paper Typing' });
+// MP High Court district courts AG-III 2026, section D(d), notes 2–7.
+set(mpHighCourt, {
+  ...allowed,
+  defaultExamMode: 'Screen Typing',
+  lockExamMode: true,
+  lockHindiLayout: true,
+  allowCursorNavigation: false,
+  disableDelete: true,
+  backspaceOnlyCorrection: true,
+  maxTypedWords: 350,
+});
 
 export function applyReviewedExamRules<T extends { passageCategory: string; customPassage?: string }>(config: T): T & ExamInputRules & { strictPassageCategory?: boolean } {
   if (!reviewed.has(config.passageCategory) || config.customPassage) return config;

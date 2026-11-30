@@ -52,6 +52,29 @@ test('Delhi High Court practice permits Backspace after Space and old-word navig
   input(area, 'one', 'deleteContentBackward'); expect(area.value).toBe('one');
   expect(fireEvent.keyDown(area, { key: 'ArrowLeft' })).toBe(true);
 });
+test('MP High Court locks Remington and screen mode, permits only tail Backspace and caps 350 words', () => {
+  const area = setup('MP High Court', { defaultLanguage: 'hindi', hindiMinWpm: 35, hindiLayout: 'remington',
+    customPassage: 'एक अभ्यास के लिए वाक्य है। '.repeat(80) });
+  expect(current.hindiLayout).toBe('remington');
+  expect(current.examMode).toBe('Screen Typing');
+  input(area, 'एक दो ');
+  area.setSelectionRange(0, 2);
+  for (const key of ['Delete', 'ArrowLeft', 'Home']) expect(fireEvent.keyDown(area, { key })).toBe(false);
+  expect(fireEvent.keyDown(area, { key: 'Backspace', ctrlKey: true })).toBe(false);
+  input(area, 'एक ', 'deleteWordBackward');
+  input(area, 'नई दो ', 'insertReplacementText');
+  expect(area.value).toBe('एक दो ');
+  area.setSelectionRange(0, 2);
+  expect(fireEvent.keyDown(area, { key: 'Backspace' })).toBe(true);
+  expect(area.selectionStart).toBe(area.value.length);
+  input(area, 'एक दो', 'deleteContentBackward');
+  expect(area.value).toBe('एक दो');
+  input(area, 'एक दो ');
+  for (let i = 0; i < 58; i++) input(area, area.value + 'एक '.repeat(6));
+  expect(area.value.trim().split(/\s+/u)).toHaveLength(350);
+  input(area, area.value + 'अतिरिक्त');
+  expect(area.value.trim().split(/\s+/u)).toHaveLength(350);
+});
 test('RRB cannot bypass no-editing by Delete, navigation, replacement or undo', () => {
   const area = setup('RRB NTPC'); input(area, 'one two'); area.setSelectionRange(0, 3);
   for (const key of ['Backspace', 'Delete', 'ArrowLeft', 'Home']) expect(fireEvent.keyDown(area, { key })).toBe(false);

@@ -32,6 +32,12 @@ import AgniveerClerkTest from '../AgniveerClerkTest';
 import AgniveerClerkCourse from '../courses/AgniveerClerkCourse';
 import DistrictCourtTest from '../DistrictCourtTest';
 import DistrictCourtCourse from '../courses/DistrictCourtCourse';
+import JuniorAssistantTest from '../JuniorAssistantTest';
+import JuniorAssistantCourse from '../courses/JuniorAssistantCourse';
+import SuperintendentTest from '../SuperintendentTest';
+import SuperintendentCourse from '../courses/SuperintendentCourse';
+import MPHighCourtTest from '../MPHighCourtTest';
+import BankingExamCourse from '../courses/BankingExamCourse';
 import TypingEngine from '../../components/common/TypingEngine';
 import CoursePageLayout from '../../components/common/CoursePageLayout';
 import { applyReviewedExamRules } from '../../data/examRuntimeRules';
@@ -76,6 +82,8 @@ const singlePresetCases = [
   { name: 'PSSSB Clerk', Free: PSSSBClerkTest, Paid: PSSSBClerkCourse, minWpm: 30, configurableCorrections: true },
   { name: 'Agniveer Clerk', Free: AgniveerClerkTest, Paid: AgniveerClerkCourse, minWpm: 30, configurableCorrections: true },
   { name: 'District Court', Free: DistrictCourtTest, Paid: DistrictCourtCourse, minWpm: 30, hindiMinWpm: 25, configurableCorrections: true },
+  { name: 'Junior Assistant', Free: JuniorAssistantTest, Paid: JuniorAssistantCourse, minWpm: 30, hindiMinWpm: 25, configurableCorrections: true },
+  { name: 'Superintendent', Free: SuperintendentTest, Paid: SuperintendentCourse, minWpm: 35, hindiMinWpm: 30, configurableCorrections: true },
 ];
 
 test.each(singlePresetCases)('$name keeps the free settings and paid layout in sync through the real layout', async ({ name, Free, Paid, minWpm, wordLimit, hindiMinWpm, hindiLayout, profile, configurableCorrections }) => {
@@ -95,6 +103,7 @@ test.each(singlePresetCases)('$name keeps the free settings and paid layout in s
   expect(paid.hideDurationSelector).toBe(true);
   for (const config of [freeConfig, paidConfig]) {
     expect(config.qualificationCriteria.minWpm).toBe(minWpm);
+    expect(config.qualificationCriteria.minAccuracy).toBe(freeConfig.qualificationCriteria.minAccuracy);
     expect(config.referenceWordLimit?.english).toBe(wordLimit);
     expect(config.hindiMinWpm).toBe(hindiMinWpm);
     expect(config.hindiLayout).toBe(hindiLayout);
@@ -105,6 +114,23 @@ test.each(singlePresetCases)('$name keeps the free settings and paid layout in s
       expect(config.allowCursorNavigation).toBe(true);
     }
   }
+});
+test('the MP High Court free route and Banking paid route use their own sole-language banks', () => {
+  render(<HelmetProvider><MPHighCourtTest /><BankingExamCourse /></HelmetProvider>);
+  const [{ config, hideDurationSelector }] = (TypingEngine as jest.Mock).mock.calls[0];
+  const [banking] = (CoursePageLayout as jest.Mock).mock.calls[0];
+  expect(hideDurationSelector).toBe(true);
+  expect(applyReviewedExamRules(config)).toMatchObject({
+    passageCategory: 'MP High Court', strictPassageCategory: true, practiceLanguages: ['hindi'],
+    defaultLanguage: 'hindi', hindiLayout: 'remington', lockHindiLayout: true, maxTypedWords: 350,
+    referenceWordLimit: { hindi: 350 }, disableDelete: true, allowCursorNavigation: false,
+    lockBackspaceSetting: true, disableBackspace: false,
+  });
+  expect(applyReviewedExamRules(banking)).toMatchObject({
+    passageCategory: 'Banking Exams Course', strictPassageCategory: true,
+    evaluation: { practiceTarget: true },
+  });
+  expect(banking.hindiMinWpm).toBeUndefined();
 });
 test.each(cases)('$name real paid layout forwards its own bank, language/window and post choices',async({Paid,paid,seconds})=>{
  render(<HelmetProvider><Paid/></HelmetProvider>);const props=(CoursePageLayout as jest.Mock).mock.calls[0][0];cleanup();(TypingEngine as jest.Mock).mockClear();
