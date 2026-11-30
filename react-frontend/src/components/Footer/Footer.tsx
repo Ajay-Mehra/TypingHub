@@ -136,7 +136,7 @@ const Footer: React.FC = () => {
 
       {/* Footer Bottom Bar */}
       <div className="footer-bottom">
-        <p className="footer-disclaimer">
+        <p className="footer-disclaimer" data-nosnippet="">
           <strong>Disclaimer:</strong> TypingHub is an independent practice platform, not affiliated with any government body. Check official exam notifications for final rules.
         </p>
         <p className="copyright">© 2026 TypingHub.in — All Rights Reserved</p>

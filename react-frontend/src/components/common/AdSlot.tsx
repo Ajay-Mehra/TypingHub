@@ -44,14 +44,19 @@ interface AdSlotProps {
   className?: string;
 }
 
+const canMountAdUnit = (host: HTMLElement, kind: AdSlotKind, win: AdsWindow): boolean => {
+  if (host.querySelector('ins.adsbygoogle')) return false;
+  if (!adsAllowedHere(win)) return false;
+  if ((kind === 'below-test' || kind === 'top-banner') && win.innerWidth < DESKTOP_MIN) return false;
+  return true;
+};
+
 /** Adds one AdSense unit inside `host` (an empty .th-ad-slot box). Used by
  *  <AdSlot> and by pages that place slots inside HTML they do not render
  *  with React (blog article bodies). Does nothing where ads are not allowed. */
 export const mountAdUnit = (host: HTMLElement, kind: AdSlotKind): void => {
   const win = window as AdsWindow;
-  if (host.querySelector('ins.adsbygoogle')) return;
-  if (!adsAllowedHere(win)) return;
-  if ((kind === 'below-test' || kind === 'top-banner') && win.innerWidth < DESKTOP_MIN) return;
+  if (!canMountAdUnit(host, kind, win)) return;
   const unit = UNITS[kind];
 
   const ins = document.createElement('ins');
@@ -69,6 +74,13 @@ export const mountAdUnit = (host: HTMLElement, kind: AdSlotKind): void => {
   }
 };
 
+// Below-test and top-banner sit near the top and load immediately; lower
+// section/article/footer slots wait until the reader scrolls within 150px so
+// off-screen units do not register unviewed impressions.
+const DEFERRED_KINDS: ReadonlySet<AdSlotKind> = new Set<AdSlotKind>(['display', 'in-article', 'multiplex']);
+const PENDING_CLASS = 'th-ad-slot--pending';
+const VIEWPORT_ROOT_MARGIN = '150px 0px';
+
 /** An empty slot box for HTML built outside React. */
 export const createAdSlotBox = (kind: AdSlotKind): HTMLDivElement => {
   const box = document.createElement('div');
@@ -77,12 +89,49 @@ export const createAdSlotBox = (kind: AdSlotKind): HTMLDivElement => {
   return box;
 };
 
+/** Mounts a below-the-fold unit once the reader scrolls near it, returning a
+ *  cleanup callback. Falls back to immediate mount if IntersectionObserver is
+ *  unavailable. */
+export const observeAndMountAdUnit = (host: HTMLElement, kind: AdSlotKind): (() => void) => {
+  const win = window as AdsWindow;
+  if (!canMountAdUnit(host, kind, win)) return () => {};
+
+  if (!DEFERRED_KINDS.has(kind) || typeof IntersectionObserver === 'undefined') {
+    mountAdUnit(host, kind);
+    return () => {};
+  }
+
+  host.classList.add(PENDING_CLASS);
+  let active = true;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!active) return;
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      active = false;
+      observer.disconnect();
+      host.classList.remove(PENDING_CLASS);
+      mountAdUnit(host, kind);
+    },
+    { rootMargin: VIEWPORT_ROOT_MARGIN, threshold: 0 },
+  );
+  observer.observe(host);
+
+  return () => {
+    active = false;
+    observer.disconnect();
+    host.classList.remove(PENDING_CLASS);
+  };
+};
+
 const AdSlot: React.FC<AdSlotProps> = ({ kind, className }) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const host = ref.current;
     if (!host) return undefined;
+    if (DEFERRED_KINDS.has(kind)) {
+      return observeAndMountAdUnit(host, kind);
+    }
     mountAdUnit(host, kind);
     // The top banner keeps its height reserved (AdSlot.css) so the page does
     // not jump when the ad arrives. A requested unit may answer late: only

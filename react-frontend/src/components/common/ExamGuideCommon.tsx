@@ -135,7 +135,7 @@ const ExamGuideCommon: React.FC<ExamGuideCommonProps> = ({ examName, coursePath,
           <div className="th-card th-feature-card orange">
             <div className="th-icon orange exam-tip-num">3</div>
             <h3>Repeat with a new passage</h3>
-            <p>Retype your missed words, then try a fresh passage. For structured lessons and the available practice catalogue, see the <Link to={coursePath || '/typing-course'}>{coursePath ? `${examName} course` : 'typing courses'}</Link>.</p>
+            <p>Retype your missed words, then try a fresh passage. For structured lessons and the available practice catalogue, see the <Link to={coursePath || '/typing-course'}>{coursePath ? `${examName} course` : 'Government Exam Typing Course'}</Link>.</p>
           </div>
         </div>
       </div>

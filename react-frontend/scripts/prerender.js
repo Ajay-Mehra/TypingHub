@@ -61,8 +61,8 @@ try {
 
 const pages = {
   'typing-course': {
-    title: 'Government Exam Typing Course | SSC, RRB Typing Training',
-    description: 'Typing courses for SSC CGL, CHSL, RRB NTPC, court and police exams, plus a 30-level touch typing course with speed and accuracy tracking.',
+    title: 'Government Exam Typing Course 2026 — Hindi & English Speed Training | TypingHub',
+    description: 'Government Exam Typing Course for SSC CGL, CHSL, RRB NTPC, court and police exams, plus the 30-level Complete Typing Course with speed and accuracy tracking.',
     canonical: 'https://typinghub.in/typing-course'
   },
   'about-us': {

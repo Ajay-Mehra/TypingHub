@@ -58,7 +58,7 @@ import { courseForTestPath } from '../utils/examCourseMap';
 import { getCourseRoute } from '../utils/coursePlans';
 import { coursePassageTotal } from '../utils/coursePassages';
 import './Blog.css';
-import AdSlot, { createAdSlotBox, mountAdUnit } from '../components/common/AdSlot';
+import AdSlot, { createAdSlotBox, observeAndMountAdUnit } from '../components/common/AdSlot';
 import './IndividualBlog.css';
 
 interface BlogComment {
@@ -484,16 +484,20 @@ const IndividualBlog: React.FC = () => {
   const articleBodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const body = articleBodyRef.current;
-    if (!body || !article.html) return;
+    if (!body || !article.html) return undefined;
     const paragraphs = Array.from(body.children).filter((el) => el.tagName === 'P' && (el.textContent || '').trim().length > 80);
-    if (paragraphs.length < 6) return;
+    if (paragraphs.length < 6) return undefined;
     const spots = [paragraphs[2], paragraphs[Math.floor(paragraphs.length * 0.6)]];
+    const cleanups: Array<() => void> = [];
     spots.forEach((p) => {
       if (!p || (p.nextElementSibling && p.nextElementSibling.classList.contains('th-ad-slot'))) return;
       const box = createAdSlotBox('in-article');
       p.after(box);
-      mountAdUnit(box, 'in-article');
+      cleanups.push(observeAndMountAdUnit(box, 'in-article'));
     });
+    return () => {
+      cleanups.forEach((fn) => fn());
+    };
   }, [article.html]);
 
   const faqInfo = useMemo(

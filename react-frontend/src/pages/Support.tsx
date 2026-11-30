@@ -402,7 +402,7 @@ const Support: React.FC = () => {
                 </p>
                 <p>
                   <strong>Not Course Checkout:</strong> Guided curriculum access is purchased separately via
-                  the <Link to="/typing-course">Typing Courses</Link> page. Keyboards on TypeGear are external purchases.
+                  the <Link to="/typing-course">Government Exam Typing Course</Link> page. Keyboards on TypeGear are external purchases.
                 </p>
                 <div style={{ marginTop: '14px', padding: '10px 14px', background: '#fff7ed', borderRadius: '8px', border: '1px solid #fed7aa', fontSize: '12.5px', color: '#9a3412' }}>
                   <FontAwesomeIcon icon={faInfoCircle} style={{ marginRight: '6px' }} />
