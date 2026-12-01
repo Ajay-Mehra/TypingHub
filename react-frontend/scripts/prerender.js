@@ -1101,6 +1101,13 @@ const prerenderCrawlerPages = async (pageDefs) => {
         // value rather than relying on child/attribute mutation notifications.
         await page.waitForFunction(() => !document.querySelector('.course-enroll-actions')?.textContent.includes('Loading course price'), { timeout: 30000, polling: 100 });
       }
+      // A heading can render before the typing hook's fetch effect runs.
+      // Give public typing snapshots a chance to discover their category
+      // before choosing the reference and embedding its bootstrap data.
+      if (!capture.passageFetches.length && !pageDef.route.startsWith('courses/') && pageDef.route !== 'custom-typing-test'
+          && await page.evaluate(() => Boolean(document.querySelector('.typing-test-container .sample-text')))) {
+        await page.waitForNetworkIdle({ idleTime: 500, timeout: 20000 }).catch(() => {});
+      }
       if (capture.passageFetches.length) {
         // Passages now come from the API: let the list (and a Hindi fallback
         // list, fetched after it) arrive and render before the capture.

@@ -1,4 +1,5 @@
 import { trackEvent, currentPagePath, GA_MEASUREMENT_ID } from './analytics';
+import type { CLSMetricWithAttribution, INPMetricWithAttribution, LCPMetricWithAttribution, Metric } from 'web-vitals/attribution';
 
 /**
  * Field Core Web Vitals reporting (RUM) for GA4.
@@ -8,9 +9,8 @@ import { trackEvent, currentPagePath, GA_MEASUREMENT_ID } from './analytics';
  * typing interactions on exam pages vs Home slider dots).
  *
  * Same rules as the funnel events in analytics.ts:
- * - Fixed labels, buckets and page paths only. Element selectors come from
- *   tag/class names and are scrubbed of anything outside that alphabet, so
- *   neither typed text nor free-form user input can reach GA4.
+ * - Fixed target labels, buckets and document entry paths only. Element text,
+ *   IDs, raw selectors, URL queries and admin paths never reach GA4.
  * - Never blocks or breaks the page: the library loads after the load event
  *   on an idle callback, every send is wrapped by trackEvent's try/catch.
  * - Prerender/regression browsers (navigator.webdriver) and the localhost
@@ -22,81 +22,67 @@ import { trackEvent, currentPagePath, GA_MEASUREMENT_ID } from './analytics';
  * visit adds at most ~5 events.
  */
 
-interface VitalAttributionLike {
-  element?: unknown;
-  interactionTarget?: unknown;
-  interactionType?: unknown;
-  loadState?: unknown;
-  inputDelay?: number;
-  processingDuration?: number;
-  presentationDelay?: number;
-  timeToFirstByte?: number;
-  resourceLoadDelay?: number;
-  resourceLoadTime?: number;
-  elementRenderDelay?: number;
-  largestShiftTarget?: unknown;
-  largestShiftValue?: number;
-}
+const targetLabels = [
+  ['.adsbygoogle, .google-auto-placed', 'ad_slot'],
+  ['.sample-text-container', 'passage'],
+  ['.typing-area', 'typing_input'],
+  ['.control-buttons .btn-success', 'start_button'],
+  ['.control-buttons', 'test_controls'],
+  ['.hero-slider-controls', 'hero_controls'],
+  ['.hero-slider', 'home_hero'],
+  ['.typing-test-container', 'typing_test'],
+  ['header', 'header'],
+  ['footer', 'footer'],
+];
 
-interface VitalMetricLike {
-  name: string;
-  value: number;
-  rating: string;
-  attribution?: VitalAttributionLike;
-}
-
-/** Tag + class names only; strip anything class-alphabet-shaped data. */
-const scrubTarget = (value: unknown): string =>
-  String(value ?? '')
-    .replace(/[^\w\-./: [\]#]/g, '')
-    .slice(0, 60);
+const targetLabel = (node: Node | null | undefined): string => {
+  const element = node instanceof Element ? node : node?.parentElement;
+  if (!element) return 'unknown';
+  return targetLabels.find(([selector]) => element.closest(selector))?.[1] ?? 'other';
+};
 
 const quantize = (value: number, step: number): number =>
   Math.max(0, Math.round(value / step) * step);
 
-const sendVital = (metric: VitalMetricLike, params: Record<string, string | number | undefined> = {}) => {
+const sendVital = (metric: Metric, pagePath: string, params: Record<string, string | number | undefined> = {}) => {
   const step = metric.name === 'CLS' ? 0.05 : metric.name === 'INP' ? 50 : metric.name === 'TTFB' ? 100 : 250;
   trackEvent('web_vitals', {
     metric_name: metric.name.toLowerCase(),
     metric_value: quantize(metric.value, step),
     metric_rating: metric.rating,
-    page_path: currentPagePath(),
+    page_path: pagePath,
     ...params
   });
 };
 
-const sendCLS = (metric: VitalMetricLike) => {
-  const a = metric.attribution || {};
-  sendVital(metric, {
-    shift_target: scrubTarget(a.largestShiftTarget)
+const sendCLS = (metric: CLSMetricWithAttribution, pagePath: string) => {
+  sendVital(metric, pagePath, {
+    shift_target: targetLabel(metric.attribution.largestShiftSource?.node)
   });
 };
 
-const sendLCP = (metric: VitalMetricLike) => {
-  const a = metric.attribution || {};
-  sendVital(metric, {
-    lcp_element: scrubTarget(a.element),
-    load_state: scrubTarget(a.loadState),
+const sendLCP = (metric: LCPMetricWithAttribution, pagePath: string) => {
+  const a = metric.attribution;
+  sendVital(metric, pagePath, {
+    lcp_element: targetLabel(a.lcpEntry?.element),
     ttfb_ms: quantize(a.timeToFirstByte || 0, 100),
     resource_delay_ms: quantize(a.resourceLoadDelay || 0, 100),
-    resource_load_ms: quantize(a.resourceLoadTime || 0, 100),
+    resource_load_ms: quantize(a.resourceLoadDuration || 0, 100),
     render_delay_ms: quantize(a.elementRenderDelay || 0, 100)
   });
 };
 
-const sendINP = (metric: VitalMetricLike) => {
-  const a = metric.attribution || {};
-  sendVital(metric, {
-    inp_target: scrubTarget(a.interactionTarget),
-    interaction_type: scrubTarget(a.interactionType),
-    load_state: scrubTarget(a.loadState),
+const sendINP = (metric: INPMetricWithAttribution, pagePath: string) => {
+  const a = metric.attribution;
+  sendVital(metric, pagePath, {
+    inp_target: targetLabel(a.interactionTargetElement),
+    interaction_type: a.interactionType,
+    load_state: a.loadState,
     input_delay_ms: quantize(a.inputDelay || 0, 50),
     processing_ms: quantize(a.processingDuration || 0, 50),
     presentation_delay_ms: quantize(a.presentationDelay || 0, 50)
   });
 };
-
-const sendSimple = (metric: VitalMetricLike) => sendVital(metric);
 
 export const startWebVitalsRum = (): void => {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -107,22 +93,26 @@ export const startWebVitalsRum = (): void => {
     if (w[`ga-disable-${GA_MEASUREMENT_ID}`] === true) return;
     if (typeof navigator !== 'undefined' && navigator.webdriver) return;
 
+    // These observers measure the whole document. Hold its entry path when
+    // the user navigates in-app before the final callback fires.
+    const pagePath = currentPagePath();
+    if (/^\/admin(?:[./-]|$)/i.test(pagePath)) return;
+
     const begin = () => {
       try {
-        const idle = (typeof w.requestIdleCallback === 'function'
-          ? w.requestIdleCallback
-          : (cb: () => void) => setTimeout(cb, 900)) as (cb: () => void) => void;
-        idle(() => {
-          import('web-vitals')
+        const observe = () => {
+          import('web-vitals/attribution')
             .then(({ onCLS, onFCP, onINP, onLCP, onTTFB }) => {
-              onCLS(sendCLS);
-              onFCP(sendSimple);
-              onINP(sendINP);
-              onLCP(sendLCP);
-              onTTFB(sendSimple);
+              onCLS(metric => sendCLS(metric, pagePath));
+              onFCP(metric => sendVital(metric, pagePath));
+              onINP(metric => sendINP(metric, pagePath));
+              onLCP(metric => sendLCP(metric, pagePath));
+              onTTFB(metric => sendVital(metric, pagePath));
             })
             .catch(() => { /* never break the page */ });
-        });
+        };
+        if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(observe, { timeout: 2000 });
+        else setTimeout(observe, 900);
       } catch { /* never break the page */ }
     };
 

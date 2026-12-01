@@ -19,6 +19,21 @@
   color: var(--gov-text);
 }
 
+/* Keep the guide and its links in the page while deferring off-screen layout
+   on phones. Chrome remembers each section's measured height after reveal. */
+@media (max-width: 900px) {
+  .exam-info-container .info-subsection,
+  .exam-info-container .exam-shared-guide {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 420px;
+  }
+
+  .app:has(.exam-info-container) > footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1200px;
+  }
+}
+
 /* Same 0.9 scale as the header, footer and every other page on desktop */
 @media (min-width: 901px) {
   .exam-info-container {

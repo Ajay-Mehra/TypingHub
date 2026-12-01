@@ -11,6 +11,7 @@ import { PassageDetails, orderedPassageChoices } from '../utils/passagePresentat
 import { ExamInputRules } from '../data/examRuntimeRules';
 import { GENERAL_PRACTICE_BANK, dailyPassages, practiceDay, millisecondsToNextDay } from '../utils/generalPracticeSchedule';
 import { referencePassage } from '../utils/referencePassage';
+import { clearWordHighlight, paintWordHighlight, PassageWord } from '../utils/passageHighlightDom';
 
 export type TypingLanguage = 'english' | 'hindi';
 interface PassageItem extends PassageDetails {
@@ -123,35 +124,6 @@ const defaultHindiLayout = (examLayout?: HindiLayout): HindiLayout => {
   return examLayout || 'remington';
 };
 
-/**
- * Splits a passage into the units drawn as one span: a base character with its
- * matras and signs, and a consonant joined to the next through a halant, so a
- * Devanagari letter is never split across spans (which breaks its shaping).
- * Latin text yields one unit per character, exactly as before.
- */
-const clusterRanges = (text: string): Array<[number, number]> => {
-  const ranges: Array<[number, number]> = [];
-  let start = -1;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === ' ') {
-      if (start >= 0) ranges.push([start, i]);
-      start = -1;
-      continue;
-    }
-    const prev = text[i - 1];
-    const joins =
-      start >= 0 &&
-      (/\p{M}/u.test(ch) || ch === '\u200C' || ch === '\u200D' || prev === '\u094D' || prev === '\u200D');
-    if (!joins) {
-      if (start >= 0) ranges.push([start, i]);
-      start = i;
-    }
-  }
-  if (start >= 0) ranges.push([start, text.length]);
-  return ranges;
-};
-
 const INITIAL_STATS: SscTypingStats = {
   grossSpeed: 0,
   netSpeed: 0,
@@ -239,14 +211,12 @@ export const useTypingTest = (config: TestConfig) => {
   const typingAreaRef = useRef<HTMLTextAreaElement>(null);
   const sampleTextContainerRef = useRef<HTMLDivElement>(null);
   const sampleTextRef = useRef<HTMLParagraphElement>(null);
-  const charElementsRef = useRef<HTMLSpanElement[]>([]);
-  // Passage index range [start, end) drawn by each span in charElementsRef.
-  const spanRangesRef = useRef<Array<[number, number]>>([]);
-  const spanStatesRef = useRef<PassageHighlight[]>([]);
+  const passageWordsRef = useRef<PassageWord[]>([]);
   // A typewriter-order ि is waiting for its consonant (Remington layout).
   const pendingIRef = useRef(false);
   const renderedPassageRef = useRef<string | null>(null);
   const previousHighlightsRef = useRef<PassageHighlight[]>([]);
+  const lastHighlightedOffsetRef = useRef(-1);
   const lastKeypressTimeRef = useRef(Date.now());
   const IDLE_THRESHOLD_SEC = 10;
   // Characters a Backspace/Delete keydown already counted, until its input event.
@@ -345,14 +315,7 @@ export const useTypingTest = (config: TestConfig) => {
     const p = passages[selectedPassageIndex];
     // Collapse ALL whitespace runs to a single space.
     //
-    // Three components index into this string with different assumptions:
-    // buildPassageDom splits on /\s+/, alignTexts computes indices over the raw
-    // string, and applyHighlights/scrollToTypingPosition walk it skipping only
-    // the literal ' ' character. A passage containing a newline or tab
-    // therefore desynchronised the span stream from the passage indices by one
-    // position per whitespace character — real mistakes were painted green and
-    // the tail of the passage was never highlighted at all. Normalising once,
-    // here, gives all three a single coordinate system.
+    // Alignment, word rendering and scrolling share the same text offsets.
     return normalizeQuotes(p?.content || '').replace(/\s+/g, ' ').trim();
   }, [passages, selectedPassageIndex]);
 
@@ -391,126 +354,75 @@ export const useTypingTest = (config: TestConfig) => {
     lastKeypressTimeRef.current = Date.now();
   }, []);
 
+  const clearPassageHighlights = useCallback(() => {
+    for (const word of passageWordsRef.current) {
+      if (word.start > lastHighlightedOffsetRef.current) break;
+      clearWordHighlight(word);
+    }
+    previousHighlightsRef.current = [];
+    lastHighlightedOffsetRef.current = -1;
+  }, []);
+
   const buildPassageDom = useCallback((text: string) => {
-    if (!sampleTextRef.current) return;
+    const passage = sampleTextRef.current;
+    if (!passage) return;
     // A new attempt, passage or language starts at the top of the passage.
     if (sampleTextContainerRef.current) sampleTextContainerRef.current.scrollTop = 0;
 
-    // Starting/restarting normally uses the passage already on screen. Reuse
-    // its nodes: rebuilding thousands of spans during focus delayed the tap.
-    if (renderedPassageRef.current === text && sampleTextRef.current.hasChildNodes()) {
-      for (const el of charElementsRef.current) {
-        if (el.classList.contains('correct-char') || el.classList.contains('incorrect-char')) {
-          el.classList.remove('correct-char', 'incorrect-char');
-        }
-      }
-      previousHighlightsRef.current = [];
-      spanStatesRef.current = [];
+    // Keep the same compact word wrappers on startup and focus. Only input
+    // that receives feedback creates coloured runs inside those words.
+    if (renderedPassageRef.current === text && passage.hasChildNodes()) {
+      clearPassageHighlights();
       return;
     }
 
-    sampleTextRef.current.innerHTML = '';
     renderedPassageRef.current = text;
     previousHighlightsRef.current = [];
-    spanStatesRef.current = [];
+    lastHighlightedOffsetRef.current = -1;
     const fragment = document.createDocumentFragment();
-    const elements: HTMLSpanElement[] = [];
-    const ranges = clusterRanges(text);
-
-    let wordSpan: HTMLSpanElement | null = null;
-    let lastEnd = -1;
-    for (const [start, end] of ranges) {
-      // A gap before this unit is the single space between two words.
-      if (!wordSpan || start !== lastEnd) {
-        if (wordSpan) fragment.appendChild(document.createTextNode(' '));
-        wordSpan = document.createElement('span');
-        wordSpan.className = 'word';
-        fragment.appendChild(wordSpan);
-      }
-      const charSpan = document.createElement('span');
-      charSpan.className = 'passage-char';
-      charSpan.textContent = text.slice(start, end);
-      wordSpan.appendChild(charSpan);
-      elements.push(charSpan);
-      lastEnd = end;
+    const words: PassageWord[] = [];
+    let start = 0;
+    for (const value of text ? text.split(' ') : []) {
+      if (start) fragment.append(' ');
+      const element = document.createElement('span');
+      element.className = 'word';
+      element.textContent = value;
+      fragment.appendChild(element);
+      words.push({ element, start, text: value });
+      start += value.length + 1;
     }
+    passage.replaceChildren(fragment);
+    passageWordsRef.current = words;
+  }, [clearPassageHighlights]);
 
-    sampleTextRef.current.appendChild(fragment);
-    charElementsRef.current = elements;
-    spanRangesRef.current = ranges;
+  const applyHighlights = useCallback((highlights: PassageHighlight[], lastActive: number) => {
+    const limit = Math.max(lastActive, lastHighlightedOffsetRef.current);
+    for (const word of passageWordsRef.current) {
+      if (word.start > limit) break;
+      paintWordHighlight(word, highlights, previousHighlightsRef.current);
+    }
+    previousHighlightsRef.current = highlights;
+    lastHighlightedOffsetRef.current = lastActive;
   }, []);
 
-  const applyHighlights = useCallback(
-    (highlights: PassageHighlight[]) => {
-      if (examMode === 'Paper Typing') return;
-
-      const chars = charElementsRef.current;
-      const ranges = spanRangesRef.current;
-      if (!chars.length) return;
-
-      for (let k = 0; k < chars.length && k < ranges.length; k++) {
-        const [start, end] = ranges[k];
-        // One state per drawn letter: red if any part is wrong, green when
-        // every part is right, otherwise untouched.
-        let state: PassageHighlight = highlights[start] || 'none';
-        for (let i = start + 1; i < end && state !== 'error'; i++) {
-          const h = highlights[i] || 'none';
-          if (h === 'error') state = 'error';
-          else if (h !== state) state = 'none';
-        }
-        // Most of a passage has not changed since the last key. Avoid touching
-        // thousands of future character nodes on every input event.
-        if ((spanStatesRef.current[k] || 'none') === state) continue;
-        spanStatesRef.current[k] = state;
-        const el = chars[k];
-        if (state === 'correct') {
-          el.classList.remove('incorrect-char');
-          el.classList.add('correct-char');
-        } else if (state === 'error') {
-          el.classList.remove('correct-char');
-          el.classList.add('incorrect-char');
-        } else {
-          el.classList.remove('correct-char', 'incorrect-char');
-        }
-      }
-      previousHighlightsRef.current = highlights;
-    },
-    [examMode]
-  );
-
-  const scrollToTypingPosition = useCallback((highlights: PassageHighlight[]) => {
+  const scrollToTypingPosition = useCallback((lastActive: number) => {
     const container = sampleTextContainerRef.current;
-    const chars = charElementsRef.current;
-    const ranges = spanRangesRef.current;
-    if (!container || !chars.length) return;
+    if (!container || lastActive < 0) return;
 
-    let lastActive = -1;
-    for (let i = highlights.length - 1; i >= 0; i--) {
-      if (highlights[i] !== 'none') {
-        lastActive = i;
-        break;
-      }
-    }
-    if (lastActive < 0) return;
-
-    for (let k = 0; k < chars.length && k < ranges.length; k++) {
-      if (ranges[k][1] > lastActive) {
-        // The next letter to type, so a new line is in view before its first
-        // key, plus one line of read-ahead below it.
-        const character = chars[Math.min(k + 1, chars.length - 1)];
-        // scrollIntoView also scrolls the page, pulling a phone's focused
-        // keyboard/input away on every keystroke. Move only the passage pane.
-        const pane = container.getBoundingClientRect();
-        const caret = character.getBoundingClientRect();
-        const scale = container.offsetHeight ? pane.height / container.offsetHeight : 1;
-        const top = pane.top + container.clientTop * scale;
-        const bottom = top + container.clientHeight * scale;
-        const lookahead = caret.height;
-        if (caret.top < top) container.scrollTop += (caret.top - top) / scale;
-        else if (caret.bottom + lookahead > bottom) container.scrollTop += (caret.bottom + lookahead - bottom) / scale;
-        break;
-      }
-    }
+    // Words do not wrap internally; locate the next word's line using its
+    // stable wrapper, even when it has no highlight elements yet.
+    const words = passageWordsRef.current;
+    const next = words.find(word => word.start + word.text.length > lastActive + 1) ?? words[words.length - 1];
+    if (!next) return;
+    const pane = container.getBoundingClientRect();
+    const caret = next.element.getBoundingClientRect();
+    const scale = container.offsetHeight ? pane.height / container.offsetHeight : 1;
+    const top = pane.top + container.clientTop * scale;
+    const bottom = top + container.clientHeight * scale;
+    const lookahead = caret.height;
+    // Move only the passage pane so the phone's typing input stays in view.
+    if (caret.top < top) container.scrollTop += (caret.top - top) / scale;
+    else if (caret.bottom + lookahead > bottom) container.scrollTop += (caret.bottom + lookahead - bottom) / scale;
   }, []);
 
   const runAlignment = useCallback(
@@ -561,12 +473,15 @@ export const useTypingTest = (config: TestConfig) => {
       setTypingStats(stats);
 
       if (examMode === 'Screen Typing') {
+        const generation = liveScoreRef.current.generation;
         requestAnimationFrame(() => {
-          // Highlight colours/underlines do not change geometry. Read the
-          // caret position before those class writes, so this frame does not
-          // force a synchronous style/layout flush for thousands of spans.
-          scrollToTypingPosition(alignment.passageHighlights);
-          applyHighlights(alignment.passageHighlights);
+          if (!startMountedRef.current || generation !== liveScoreRef.current.generation) return;
+          const highlights = alignment.passageHighlights;
+          let lastActive = highlights.length - 1;
+          while (lastActive >= 0 && highlights[lastActive] === 'none') lastActive--;
+          // Read geometry before doing any highlight DOM updates this frame.
+          scrollToTypingPosition(lastActive);
+          applyHighlights(highlights, lastActive);
         });
       }
 
@@ -1236,11 +1151,7 @@ export const useTypingTest = (config: TestConfig) => {
 
   useEffect(() => {
     if (examMode === 'Paper Typing') {
-      previousHighlightsRef.current = [];
-      spanStatesRef.current = [];
-      charElementsRef.current.forEach((el) =>
-        el.classList.remove('correct-char', 'incorrect-char')
-      );
+      clearPassageHighlights();
     } else if (typedText && isRunning) {
       processTyping(typedText, false);
     }

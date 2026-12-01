@@ -211,31 +211,55 @@ async function main() {
     assert.equal(await page.$('.text-typed'), null, 'The old auto-playing demo is gone from the course page');
     console.log('Blog sharing controls and course page on phones passed.');
 
+    // Off-screen guide sections and the footer can defer layout on phones.
+    // Their shortcuts and links still need to reveal the actual content.
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    await go('/mp-cpct-test');
+    const sourceLink = '.exam-guide-nav a[href$="-sources"]';
+    const sourceSection = await page.$eval(sourceLink, link => link.getAttribute('href'));
+    assert.equal(await page.$eval(sourceSection, el => getComputedStyle(el).contentVisibility), 'auto');
+    await page.click(sourceLink);
+    const inViewport = selector => {
+      const box = document.querySelector(selector)?.getBoundingClientRect();
+      return box && box.top >= 0 && box.bottom <= innerHeight && box.height > 0;
+    };
+    await page.waitForFunction(inViewport, {}, `${sourceSection} h2`);
+    const footerLink = '#site-footer a[href="/about-us"]';
+    await page.focus(footerLink);
+    await page.waitForFunction(inViewport, {}, footerLink);
+    assert.equal(await page.$eval(footerLink, link => link === document.activeElement), true);
+    console.log('Mobile exam guide shortcuts and deferred footer focus passed.');
+
     // Simulate the shortened viewport while typing with a software keyboard.
     await page.setViewport({ width: 390, height: 420, isMobile: true, hasTouch: true });
     await go('/typing-test');
-    await page.evaluate(() => { window.__firstPassageChar = document.querySelector('.passage-char'); });
+    await page.waitForSelector('.sample-text .word');
+    await page.evaluate(() => { window.__firstPassageWord = document.querySelector('.sample-text .word'); });
+    assert.equal(await page.$$eval('.sample-text .passage-char', nodes => nodes.length), 0, 'Startup keeps the passage compact');
     await page.click('.typing-area');
-    assert.ok(await page.evaluate(() => window.__firstPassageChar === document.querySelector('.passage-char')), 'Starting must reuse the existing passage instead of rebuilding it during focus');
+    assert.ok(await page.evaluate(() => window.__firstPassageWord === document.querySelector('.sample-text .word')), 'Starting must reuse the same word wrappers during focus');
+    assert.equal(await page.$$eval('.sample-text .passage-char', nodes => nodes.length), 0, 'Focus does not create highlight spans');
     await page.evaluate(() => {
       window.__highlightMutations = 0;
-      new MutationObserver(records => { window.__highlightMutations += records.length; }).observe(document.querySelector('.sample-text'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(records => { window.__highlightMutations += records.length; }).observe(document.querySelector('.sample-text'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     });
     const beforeY = await page.evaluate(() => scrollY);
     await page.type('.typing-area', 'The ', { delay: 40 });
-    await new Promise(r => setTimeout(r, 100));
-    const state = await page.evaluate(() => ({ y: scrollY, correct: document.querySelectorAll('.correct-char').length, mutations: window.__highlightMutations, typed: document.querySelector('.typing-area').value }));
+    const correctChars = () => Array.from(document.querySelectorAll('.sample-text .correct-char'))
+      .reduce((length, node) => length + node.textContent.length, 0);
+    await page.waitForFunction(() => document.querySelector('.sample-text .correct-char')?.textContent === 'The');
+    const state = await page.evaluate(() => ({ y: scrollY, mutations: window.__highlightMutations }));
     assert.ok(Math.abs(state.y - beforeY) <= 2, 'Passage highlighting must not scroll the page away from the input');
-    assert.ok(state.correct >= 3);
+    assert.equal(await page.evaluate(correctChars), 3);
     assert.ok(state.mutations < 40, `One word must not rewrite a whole passage: ${state.mutations} mutations`);
     await page.keyboard.press('Backspace');
     await page.keyboard.press('Backspace');
     // Live highlights intentionally run after a frame and a queued task. Wait
     // for the observable result instead of racing a fixed 100ms sleep on CI.
     await page.waitForFunction(() => document.querySelector('.typing-area')?.value === 'Th'
-      && document.querySelectorAll('.correct-char').length === 2, { timeout: 2000 });
+      && document.querySelector('.sample-text .correct-char')?.textContent === 'Th', { timeout: 2000 });
     assert.equal(await page.$eval('.typing-area', e => e.value), 'Th');
-    assert.equal(await page.$$eval('.correct-char', els => els.length), 2);
+    assert.equal(await page.evaluate(correctChars), 2);
     // Software keyboards can insert text without dispatching keydown. They
     // commit a word at a time; one huge insert is refused like a paste.
     for (const chunk of passage.slice(2, 450).match(/\S*\s*/g).filter(Boolean)) {

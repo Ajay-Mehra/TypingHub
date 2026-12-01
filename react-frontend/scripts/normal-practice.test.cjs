@@ -13,6 +13,10 @@ const banks=new Map(normalPracticeProfiles.map((p,index)=>{
 const rows=[...banks.values()].flat();
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp'};
 const normalise=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g,'').normalize('NFC').replace(/\s+/g,' ').trim();
+const passageReady=()=>{
+ const input=document.querySelector('.typing-area');
+ return input&&Object.keys(input).some(key=>key.startsWith('__reactProps'))&&document.querySelector('.sample-text .word');
+};
 (async()=>{
  const old={find:Passage.find,pub:Publication.findById};
  Passage.find=filter=>({lean:async()=>rows.filter(p=>filter._id.$in.map(String).includes(p._id))});
@@ -51,11 +55,13 @@ const normalise=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/
   for(const width of [320,390,1365])for(const profile of normalPracticeProfiles){
    if(process.env.NORMAL_FOCUS_PARAGRAPH)continue;
    await page.setViewport({width,height:900});await page.goto(origin+'/'+profile.slug,{waitUntil:'domcontentloaded'});
-   await page.waitForSelector('.sample-text');await page.waitForFunction(()=>!!document.querySelector('.sample-text .passage-char'));
+   await page.waitForFunction(passageReady);
    const expected=normalise(banks.get(profile.slug).find(p=>decoratePassage(p).language===(profile.defaultLanguage||'english')).content);
    await page.waitForFunction(text=>document.querySelector('.sample-text')?.textContent===text,{},expected);
    assert.equal(await page.$eval('html',e=>e.scrollWidth>innerWidth+1),false,profile.slug+' overflow '+width);
    await page.click('[aria-label="Open passage library"]');await page.waitForSelector('[role="dialog"] .th-passage-choice');
+   // The HTML can supply the first reference before the full bank arrives.
+   await page.waitForFunction(()=>document.querySelectorAll('[role="dialog"] .th-passage-choice').length===12);
    const count=await page.$$eval('.th-passage-choice',r=>r.length);assert.equal(count,12);
    await page.click('.th-passage-choice[data-passage-index="1"]');
    await page.waitForFunction(text=>document.querySelector('.sample-text')?.textContent!==text,{},expected);
@@ -85,7 +91,7 @@ const normalise=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/
   await page.waitForFunction(text=>location.pathname==='/english-typing-test'&&document.querySelector('.sample-text')?.textContent===text,{},englishExpected);
   assert.equal(await page.$eval('textarea',e=>e.value),'');
   apiFailure=true;await page.goto(origin+'/hindi-typing-paragraph',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>!!document.querySelector('.sample-text .passage-char'));
+  await page.waitForFunction(passageReady);
   const own=await page.$eval('.sample-text',e=>e.textContent);assert(own.includes('hindi-typing-paragraph')||process.env.NORMAL_PRACTICE_PACKAGES);
   await new Promise(r=>setTimeout(r,400));assert.equal(await page.$eval('.sample-text',e=>e.textContent),own,'own HTML cache survives API outage');
   assert.equal(errors.length,0,errors.join('\n'));assert.deepEqual(writes,[]);
