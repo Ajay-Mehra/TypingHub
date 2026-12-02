@@ -178,8 +178,10 @@
 }
 
 .typing-course-landing .tcl-festive.is-christmas {
-  --fest-bg: var(--christmas-background);
-  --fest-accent: var(--christmas-gold);
+  --fest-bg:
+    radial-gradient(ellipse at 40% 115%, #b71e2c 0%, transparent 62%),
+    linear-gradient(115deg, #650c1b 0%, #9e1324 52%, #640d1a 100%);
+  --fest-accent: #ffe39a;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr) auto;
   grid-template-areas: 'offer sleigh prices actions';
   gap: 16px;
@@ -202,8 +204,13 @@
 .typing-course-landing .tcl-christmas-sleigh {
   grid-area: sleigh;
   position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
   max-width: 420px;
   justify-self: center;
+  filter: drop-shadow(0 7px 9px rgba(51, 0, 10, 0.48));
 }
 
 .typing-course-landing .is-christmas .tcl-festive-headline {
@@ -236,6 +243,17 @@
 @keyframes tcl-christmas-shimmer {
   from { background-position: left top, 100% 0; }
   to { background-position: left top, 0 0; }
+}
+
+@media (min-width: 366px) and (prefers-reduced-motion: no-preference) {
+  .typing-course-landing .tcl-christmas-sleigh {
+    animation: tcl-christmas-glide 2.1s cubic-bezier(0.18, 0.75, 0.28, 1) both;
+  }
+}
+
+@keyframes tcl-christmas-glide {
+  from { transform: translate(-20px, 8px) rotate(-2deg); }
+  to { transform: translate(0, 0) rotate(0); }
 }
 
 /* A string of small glowing lamps along the top edge. */

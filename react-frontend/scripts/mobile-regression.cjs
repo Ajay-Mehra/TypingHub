@@ -359,18 +359,11 @@ async function main() {
     }];
     await page.setViewport({ width: 390, height: 780, isMobile: true, hasTouch: true });
     await go('/');
-    await page.waitForFunction(() => document.querySelector('.home-hero-ticker-group')?.textContent.includes('XMAS15'));
-    const offerLink = await page.$eval('.home-hero-ticker-group a', link => ({ href: link.getAttribute('href'), text: link.textContent }));
-    assert.equal(offerLink.href, '/typing-course');
-    assert.match(offerLink.text, /View Offer/);
-    const offerTicker = await page.$eval('.home-hero-ticker-group', el => el.textContent);
-    assert.match(offerTicker, /15% off paid typing courses.*XMAS15.*IST/);
-    assert.doesNotMatch(offerTicker, /Christmas Offer/);
-    assert.match(await page.$eval('.hero-slide.is-active.hero-promotion', el => el.textContent), /15% OFF.*XMAS15/);
-    assert.equal(await page.$eval('.hero-slide.is-active.hero-promotion a', el => el.getAttribute('href')), '/typing-course');
-    assert.equal(await page.$$eval('.hero-slider h1', headings => headings.length), 1);
-    await fits('.hero-slide.is-active.hero-promotion .th-christmas-offer');
-    console.log('Active December coupon leads the Home ticker without an extra heading.');
+    assert.doesNotMatch(await page.$eval('.home-hero-ticker-group', el => el.textContent), /XMAS15/);
+    assert.equal(await page.$('.hero-slide img[src*="christmas-santa-sleigh"]'), null);
+    await go('/exam-wise-test');
+    assert.equal(await page.$('img[src*="christmas-santa-sleigh"]'), null);
+    console.log('The active December banner stays off Home and the exam directory.');
     assert.deepEqual(failures, [], 'No uncaught browser errors');
     console.log('Product 404/transient-error/valid-data checks passed.');
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }

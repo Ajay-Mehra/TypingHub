@@ -28,7 +28,6 @@ import { coursePassageTotal } from '../utils/coursePassages';
 
 import '../styles/th-system.css';
 import AdSlot from '../components/common/AdSlot';
-import { CurrentChristmasCourseOffer } from '../components/common/ChristmasCourseOffer';
 import '../components/common/CourseStoreHeader.css';
 import './ExamWiseTest.css';
 
@@ -857,7 +856,6 @@ const ExamWiseTest: React.FC = () => {
             <h1>Government Exam Typing Tests</h1>
             <p>Pick your exam and practise on an exam-style mock set up from its notice: timing, language and error rules.</p>
           </div>
-          <CurrentChristmasCourseOffer />
         </div>
 
         {/* Exams Grid */}

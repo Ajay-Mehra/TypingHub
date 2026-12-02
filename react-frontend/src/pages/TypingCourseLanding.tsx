@@ -34,7 +34,6 @@ import {
   getOwnedCourseRoute
 } from '../utils/coursePlans';
 import CourseStoreHeader from '../components/common/CourseStoreHeader';
-import { ChristmasCourseArtwork } from '../components/common/ChristmasCourseOffer';
 import { formatCourseCouponExpiry } from '../utils/courseCouponDates';
 
 const iconMap: Record<string, any> = {
@@ -175,7 +174,7 @@ const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) =
 
   return (
     <aside
-      className={`tcl-festive${festive ? ' is-festive' : ''}${christmas ? ' is-christmas th-christmas-theme' : ''}${endingSoon ? ' is-ending' : ''}`}
+      className={`tcl-festive${festive ? ' is-festive' : ''}${christmas ? ' is-christmas' : ''}${endingSoon ? ' is-ending' : ''}`}
       aria-label={`${(!christmas && coupon.title) || 'Course offer'}: ${off} ${allCourses ? 'on all courses' : 'on selected courses'}, ${endLine}`}
     >
       {festive && <span className="tcl-festive-lights" aria-hidden="true" />}
@@ -195,7 +194,16 @@ const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) =
         </p>
       </div>
 
-      {christmas && <ChristmasCourseArtwork className="tcl-christmas-sleigh" />}
+      {christmas && (
+        <img
+          className="tcl-christmas-sleigh"
+          src="/images/offers/christmas-santa-sleigh.webp"
+          alt="Santa Claus in a golden sleigh with presents and two reindeer"
+          width={800}
+          height={341}
+          decoding="async"
+        />
+      )}
 
       {examples.length > 0 && (
         <ul className="tcl-festive-prices" aria-label="Offer prices">

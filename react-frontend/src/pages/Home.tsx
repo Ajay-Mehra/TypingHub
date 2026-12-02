@@ -49,11 +49,9 @@ import { homeExamSpotlight } from '../data/homeExamSpotlight';
 import { courseForTestPath } from '../utils/examCourseMap';
 import { getCourseRoute } from '../utils/coursePlans';
 import { coursePassageTotal } from '../utils/coursePassages';
-import { formatCourseCouponExpiry } from '../utils/courseCouponDates';
 import AdSlot from '../components/common/AdSlot';
 import VerifiedSelections from '../components/common/VerifiedSelections';
 import PlatformMetrics from '../components/common/PlatformMetrics';
-import { CHRISTMAS_COURSE_CODE, ChristmasCourseOffer } from '../components/common/ChristmasCourseOffer';
 import './Home.css';
 
 // These dialogs are sizeable and are never visible during the initial page
@@ -90,7 +88,6 @@ interface ActiveCoupon {
   title?: string;
   discountType: 'percentage' | 'flat';
   discountValue: number;
-  validTo: string;
 }
 
 interface TickerItem {
@@ -332,12 +329,9 @@ const HERO_SLIDES: HeroSlideData[] = [
   }
 ];
 
-const HERO_SLIDE_NAMES = HERO_SLIDES.map((slide) => slide.name);
+const HERO_SLIDE_COUNT = HERO_SLIDES.length;
 
-const HeroSlider = memo(({ promotion }: { promotion?: ActiveCoupon }) => {
-  const slideOffset = promotion ? 1 : 0;
-  const slideNames = promotion ? ['Paid courses discount', ...HERO_SLIDE_NAMES] : HERO_SLIDE_NAMES;
-  const slideCount = slideNames.length;
+const HeroSlider = memo(() => {
   const [active, setActive] = useState(0);
   const [leaving, setLeaving] = useState<number | null>(null);
   const [reverse, setReverse] = useState(false);
@@ -363,14 +357,14 @@ const HeroSlider = memo(({ promotion }: { promotion?: ActiveCoupon }) => {
 
   const goTo = useCallback((target: number, backwards?: boolean) => {
     const current = activeRef.current;
-    const next = ((target % slideCount) + slideCount) % slideCount;
+    const next = ((target % HERO_SLIDE_COUNT) + HERO_SLIDE_COUNT) % HERO_SLIDE_COUNT;
     if (next === current) return;
     activeRef.current = next;
     setReverse(backwards ?? next < current);
     setLeaving(current);
     setActive(next);
     setHasMoved(true);
-  }, [slideCount]);
+  }, []);
 
   const goNext = useCallback(() => goTo(activeRef.current + 1, false), [goTo]);
   const goPrev = useCallback(() => goTo(activeRef.current - 1, true), [goTo]);
@@ -425,7 +419,6 @@ const HeroSlider = memo(({ promotion }: { promotion?: ActiveCoupon }) => {
   };
 
   const running = autoplay && !paused && !focusPaused;
-  const transitionClass = (index: number) => index === active ? ' is-active' : index === leaving ? ' is-leaving' : '';
 
   return (
     <div
@@ -466,14 +459,14 @@ const HeroSlider = memo(({ promotion }: { promotion?: ActiveCoupon }) => {
           <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
         </button>
         <div className="hero-slider-dots" role="group" aria-label="Choose a slide">
-          {slideNames.map((name, index) => (
+          {HERO_SLIDES.map((slide, index) => (
             <button
-              key={name}
+              key={slide.name}
               type="button"
               className={`hero-slider-dot${index === active ? ' is-active' : ''}`}
               onClick={() => goTo(index)}
               aria-controls="home-hero-slides"
-              aria-label={`Slide ${index + 1} of ${slideCount}: ${name}`}
+              aria-label={`Slide ${index + 1} of ${HERO_SLIDE_COUNT}: ${slide.name}`}
               aria-current={index === active ? 'true' : undefined}
             >
               <span className="hero-slider-dot-track">
@@ -506,32 +499,21 @@ const HeroSlider = memo(({ promotion }: { promotion?: ActiveCoupon }) => {
         onPointerUp={handlePointerUp}
         onPointerCancel={() => { swipeStart.current = null; }}
       >
-        {promotion && (
-          <div
-            className={`hero-slide hero-promotion${transitionClass(0)}`}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`1 of ${slideCount}: ${slideNames[0]}`}
-            aria-hidden={active === 0 ? undefined : true}
-            onAnimationEnd={handleSlideAnimationEnd(0)}
-          >
-            <ChristmasCourseOffer coupon={promotion} variant="hero" tabIndex={active === 0 ? undefined : -1} />
-          </div>
-        )}
-        {HERO_SLIDES.map((slide, originalIndex) => {
-          const index = originalIndex + slideOffset;
+        {HERO_SLIDES.map((slide, index) => {
           const isActive = index === active;
-          const isMain = originalIndex === 0;
+          const isMain = index === 0;
           const Title = isMain ? 'h1' : 'h2';
-          const className = `hero-slide tone-${slide.tone}${isMain ? ' is-main' : ''}${transitionClass(index)}`;
+          let className = `hero-slide tone-${slide.tone}${isMain ? ' is-main' : ''}`;
+          if (isActive) className += ' is-active';
+          else if (index === leaving) className += ' is-leaving';
           return (
             <div
               key={slide.name}
               className={className}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${index + 1} of ${slideCount}: ${slide.name}`}
-              // The practice slide holds the h1, which stays in the accessibility
+              aria-label={`${index + 1} of ${HERO_SLIDE_COUNT}: ${slide.name}`}
+              // Slide 1 holds the page's h1, which stays in the accessibility
               // tree on every slide; only its links drop out of the tab order.
               aria-hidden={isActive || isMain ? undefined : true}
               onAnimationEnd={handleSlideAnimationEnd(index)}
@@ -750,7 +732,8 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
         }
 
         if (isMounted && couponsResponse && Array.isArray(couponsResponse.data)) {
-          setActiveCoupons(couponsResponse.data.filter((coupon) => Date.parse(coupon.validTo) >= Date.now()));
+          // XMAS15 is displayed on the Typing Course landing page only.
+          setActiveCoupons(couponsResponse.data.filter((coupon) => coupon.code !== 'XMAS15'));
         }
       } catch (error) {
         // silent fallback
@@ -770,17 +753,7 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
     };
   }, []);
 
-  useEffect(() => {
-    if (!activeCoupons.length) return undefined;
-    const expiry = Math.min(...activeCoupons.map((coupon) => Date.parse(coupon.validTo)));
-    const delay = Math.min(2_147_483_647, Math.max(0, expiry - Date.now() + 1));
-    const timer = window.setTimeout(() => {
-      setActiveCoupons(activeCoupons.filter((coupon) => Date.parse(coupon.validTo) >= Date.now()));
-    }, delay);
-    return () => window.clearTimeout(timer);
-  }, [activeCoupons]);
-
-  // The December promotion leads only while its checkout coupon is active.
+  // SSC practice and the live schedule lead; admin news/coupons follow.
   const tickerItems = useMemo(() => {
     const items: TickerItem[] = [...examSpotlight];
 
@@ -800,23 +773,13 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
       const discountText = coupon.discountType === 'percentage'
         ? `${coupon.discountValue}%`
         : `₹${coupon.discountValue}`;
-      if (coupon.code === CHRISTMAS_COURSE_CODE) {
-        items.unshift({
-          text: `**${discountText} off paid typing courses** with code **${coupon.code}**. Ends ${formatCourseCouponExpiry(coupon.validTo)}.`,
-          link: '/typing-course',
-          linkText: 'View Offer',
-          tag: 'OFFER',
-          tagClass: 'success'
-        });
-      } else {
-        items.push({
-          text: `${coupon.title || 'Special Offer'}: Get ${discountText} discount on Typing Courses! Use promo code **${coupon.code}** at checkout.`,
-          link: '/typing-course',
-          linkText: 'Claim Coupon',
-          tag: 'OFFER',
-          tagClass: 'success'
-        });
-      }
+      items.push({
+        text: `${coupon.title || 'Special Offer'}: Get ${discountText} discount on Typing Courses! Use promo code **${coupon.code}** at checkout.`,
+        link: '/typing-course',
+        linkText: 'Claim Coupon',
+        tag: 'OFFER',
+        tagClass: 'success'
+      });
     });
 
     // Add competition items (Competition Manager)
@@ -854,7 +817,6 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
   }, [examSpotlight, customSlides, activeCoupons, competitionStatus, onRegisterClick, onJoinClick]);
 
   const hasTicker = tickerItems.length > 0;
-  const promotion = activeCoupons.find((coupon) => coupon.code === CHRISTMAS_COURSE_CODE);
 
   useEffect(() => {
     const group = tickerGroupRef.current;
@@ -876,7 +838,7 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
   return (
     <section className="hero-section">
       <div className="hero-content">
-        <HeroSlider key={promotion?.code ?? 'practice'} promotion={promotion} />
+        <HeroSlider />
         <HeroTypingMascot />
       </div>
 
