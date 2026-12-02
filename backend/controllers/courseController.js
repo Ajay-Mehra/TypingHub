@@ -490,12 +490,12 @@ exports.getActiveCoupons = async (req, res) => {
     const rawCourseId = typeof req.query.courseId === 'string' ? req.query.courseId : '';
     const courseId = /^[a-zA-Z0-9-]{1,64}$/.test(rawCourseId) ? rawCourseId : '';
     const cacheKey = `courses:coupons:active:${courseId || 'all'}`;
+    const now = new Date();
     const cachedCoupons = cache.get(cacheKey);
     if (cachedCoupons) {
-      return res.json(cachedCoupons);
+      return res.json(cachedCoupons.filter((coupon) => new Date(coupon.validTo) >= now));
     }
     
-    const now = new Date();
     const query = {
       isActive: true,
       validFrom: { $lte: now },

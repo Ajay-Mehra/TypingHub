@@ -41,6 +41,7 @@ async function main() {
   const failures = [];
   let productStatus = 200;
   let courseStatus = 200;
+  let activeCoupons = [];
   try {
     const pending = new Set();
     const createPage = async () => {
@@ -60,7 +61,7 @@ async function main() {
             ...(decodeURIComponent(url.pathname).endsWith('/General Daily Practice') ? {legacyGeneralPractice:true} : {}) }];
           else if (url.pathname === '/api/courses') { body = courseStatus === 200 ? [course, cglCourse] : { message: 'Unavailable' }; status = courseStatus; }
           else if (url.pathname === '/api/live-exams') body = sscLiveSchedule;
-          else if (url.pathname.includes('/coupons/')) body = [];
+          else if (url.pathname.includes('/coupons/')) body = activeCoupons;
           else if (url.pathname.includes('/hero-slides/')) body = [];
           else if (url.pathname.includes('/products/slug/')) { body = productStatus === 200 ? product : { message: 'Fixture error' }; status = productStatus; }
           else if (url.pathname.includes('/products/')) { body = { message: 'Unavailable' }; status = 503; }
@@ -126,7 +127,8 @@ async function main() {
       await page.setViewport({ width, height: 780, isMobile: true, hasTouch: true });
       await go('/');
       const ticker = await page.$eval('.home-hero-ticker-group:not([aria-hidden])', el => el.textContent);
-      assert.ok(ticker.includes('December 2026 (tentative)') && ticker.includes('7:00 PM – 9:00 PM IST'), 'SSC spotlight must show tentative dates and the API-provided live window');
+      assert.ok(ticker.includes('SSC CGL DEST practice') && ticker.includes('7:00 PM – 9:00 PM IST'), 'SSC spotlight must show the practice link and the API-provided live window');
+      assert.ok(!ticker.includes('December 2026 (tentative)'), 'SSC spotlight must not repeat the old tentative exam date');
       assert.equal(await page.$eval('.home-hero-ticker-group a', el => el.getAttribute('href')), '/ssc-cgl-test');
       await fits('header .brand-logo-lockup,header .mobile-menu-btn,header .header-telegram-mobile');
       await page.click('.mobile-menu-btn');
@@ -351,6 +353,24 @@ async function main() {
       if (status === 503) assert.ok(!data.noindex && data.text.includes('temporarily unavailable'));
       if (status === 200) assert.ok(data.text.includes('Test keyboard') && !data.text.includes('(0 ratings)'));
     }
+    activeCoupons = [{
+      code: 'XMAS15', title: 'Christmas Offer', discountType: 'percentage', discountValue: 15,
+      validTo: new Date(Date.now() + 86_400_000).toISOString(),
+    }];
+    await page.setViewport({ width: 390, height: 780, isMobile: true, hasTouch: true });
+    await go('/');
+    await page.waitForFunction(() => document.querySelector('.home-hero-ticker-group')?.textContent.includes('XMAS15'));
+    const offerLink = await page.$eval('.home-hero-ticker-group a', link => ({ href: link.getAttribute('href'), text: link.textContent }));
+    assert.equal(offerLink.href, '/typing-course');
+    assert.match(offerLink.text, /View Offer/);
+    const offerTicker = await page.$eval('.home-hero-ticker-group', el => el.textContent);
+    assert.match(offerTicker, /15% off paid typing courses.*XMAS15.*IST/);
+    assert.doesNotMatch(offerTicker, /Christmas Offer/);
+    assert.match(await page.$eval('.hero-slide.is-active.hero-promotion', el => el.textContent), /15% OFF.*XMAS15/);
+    assert.equal(await page.$eval('.hero-slide.is-active.hero-promotion a', el => el.getAttribute('href')), '/typing-course');
+    assert.equal(await page.$$eval('.hero-slider h1', headings => headings.length), 1);
+    await fits('.hero-slide.is-active.hero-promotion .th-christmas-offer');
+    console.log('Active December coupon leads the Home ticker without an extra heading.');
     assert.deepEqual(failures, [], 'No uncaught browser errors');
     console.log('Product 404/transient-error/valid-data checks passed.');
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }

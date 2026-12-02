@@ -49,6 +49,7 @@ import { deleteDirectlyOrRequest } from '../../utils/contentDeletion';
 import CoursePurchasesPanel from './CoursePurchasesPanel';
 import './DepartmentPages.css';
 import './CourseCouponDepartment.css';
+import { courseCouponDateRange, todayInIndia } from '../../../utils/courseCouponDates';
 
 const iconMap: Record<string, any> = {
   faKeyboard,
@@ -113,8 +114,8 @@ const CourseCouponDepartment: React.FC = () => {
     title: '',
     discountType: 'percentage',
     discountValue: 10,
-    validFrom: new Date().toISOString().split('T')[0],
-    validTo: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    validFrom: todayInIndia(),
+    validTo: todayInIndia(Date.now() + 30 * 24 * 60 * 60 * 1000),
     isActive: true,
     appliesTo: ['all'],
     maxUses: 1000
@@ -301,10 +302,15 @@ const CourseCouponDepartment: React.FC = () => {
       triggerAlert('error', 'Please enter coupon code and discount value');
       return;
     }
+    const { validFrom, validTo } = couponForm;
+    if (!validFrom || !validTo || validTo < validFrom) {
+      triggerAlert('error', 'Choose an expiry date on or after the start date');
+      return;
+    }
 
     try {
       setLoading(true);
-      const created = await courseService.createCoupon(couponForm);
+      const created = await courseService.createCoupon({ ...couponForm, ...courseCouponDateRange(validFrom, validTo) });
       setCoupons([created, ...coupons]);
       triggerAlert('success', 'Promo Coupon generated successfully!');
       setShowCouponForm(false);
@@ -343,8 +349,8 @@ const CourseCouponDepartment: React.FC = () => {
       title: '',
       discountType: 'percentage',
       discountValue: 10,
-      validFrom: new Date().toISOString().split('T')[0],
-      validTo: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      validFrom: todayInIndia(),
+      validTo: todayInIndia(Date.now() + 30 * 24 * 60 * 60 * 1000),
       isActive: true,
       appliesTo: ['all'],
       maxUses: 1000
@@ -1181,7 +1187,7 @@ const CourseCouponDepartment: React.FC = () => {
                     </div>
 
                     <div className="cc-form-group">
-                      <label>Valid From (Start Date) *</label>
+                      <label>Valid From (Start Date, IST) *</label>
                       <input 
                         type="date" 
                         name="validFrom" 
@@ -1192,7 +1198,7 @@ const CourseCouponDepartment: React.FC = () => {
                     </div>
 
                     <div className="cc-form-group">
-                      <label>Valid To (Expiry Date) *</label>
+                      <label>Valid To (End of Day, IST) *</label>
                       <input 
                         type="date" 
                         name="validTo" 

@@ -14,11 +14,8 @@ test('the snapshot and initial client render use stable practice links without d
   expect(items.map(item => item.text).join(' ')).not.toMatch(/December|7:00 PM|9:00 PM/);
 });
 
-test('the dated CGL notice is tentative and expires at the end of the season in IST', () => {
-  expect(homeExamSpotlight({ serverNow: '2026-10-29T08:00:00Z' })[0].text).toContain('December 2026 (tentative)');
-  expect(homeExamSpotlight({ serverNow: '2026-12-31T18:29:59Z' })[0].text).toContain('December 2026');
-  expect(homeExamSpotlight({ serverNow: '2026-12-31T18:30:00Z' })[0].text).not.toContain('December 2026');
-  expect(homeExamSpotlight({ serverNow: 'invalid' })[0].text).not.toContain('December 2026');
+test('the CGL practice copy stays evergreen after the schedule loads', () => {
+  expect(homeExamSpotlight({ exams: [exam()] })[0]).toEqual(homeExamSpotlight()[0]);
 });
 
 test('the current shared SSC live window comes from the API, including when an admin changes it', () => {

@@ -34,6 +34,8 @@ import {
   getOwnedCourseRoute
 } from '../utils/coursePlans';
 import CourseStoreHeader from '../components/common/CourseStoreHeader';
+import { ChristmasCourseArtwork } from '../components/common/ChristmasCourseOffer';
+import { formatCourseCouponExpiry } from '../utils/courseCouponDates';
 
 const iconMap: Record<string, any> = {
   faKeyboard,
@@ -86,6 +88,7 @@ const offerPrice = (coupon: PublicCoupon, price: number) => {
 
 const OFFER_ENDING_SOON_MS = 48 * 60 * 60 * 1000;
 const FESTIVE_RE = /diwali|deepawali|dussehra|dussera|festive|navratri|holi/i;
+const CHRISTMAS_RE = /christmas|xmas/i;
 
 /** Courses whose before/after price the banner shows, in this order. */
 const OFFER_EXAMPLE_IDS = ['complete-typing-course', 'all-courses-access', 'ssc-cgl', 'ssc-chsl', 'rrb-ntpc'];
@@ -108,33 +111,43 @@ const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) =
     if (typeof navigator !== 'undefined' && navigator.webdriver) return;
     let cancelled = false;
     courseService.getActiveCoupons()
-      .then((list) => { if (!cancelled && Array.isArray(list)) setCoupons(list as PublicCoupon[]); })
+      .then((list) => {
+        if (cancelled || !Array.isArray(list)) return;
+        setNow(Date.now());
+        setCoupons(list as PublicCoupon[]);
+      })
       .catch(() => { /* no offer shown */ });
     return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
-    if (!coupons.length) return undefined;
-    const t = window.setInterval(() => setNow(Date.now()), 60 * 1000);
-    return () => window.clearInterval(t);
-  }, [coupons.length]);
+    const expiry = Math.min(...coupons.map((coupon) => Date.parse(coupon.validTo)).filter((ms) => ms >= now));
+    if (expiry === Infinity) return undefined;
+    const delay = Math.min(60_000, Math.max(0, expiry - Date.now() + 1));
+    const timer = window.setTimeout(() => setNow(Date.now()), delay);
+    return () => window.clearTimeout(timer);
+  }, [coupons, now]);
 
   // The biggest live discount leads when several coupons run at once.
   const coupon = coupons
-    .filter((c) => new Date(c.validTo).getTime() > now)
+    .filter((c) => Date.parse(c.validTo) >= now)
     .sort((a, b) => (b.discountType === 'percentage' ? b.discountValue : 0) - (a.discountType === 'percentage' ? a.discountValue : 0))[0];
   if (!coupon) return null;
 
-  const festive = FESTIVE_RE.test(`${coupon.title || ''} ${coupon.code}`);
+  const offerName = `${coupon.title || ''} ${coupon.code}`;
+  const christmas = CHRISTMAS_RE.test(offerName);
+  const festive = !christmas && FESTIVE_RE.test(offerName);
   const off = coupon.discountType === 'percentage' ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} OFF`;
   const allCourses = (coupon.appliesTo || ['all']).includes('all');
   const applies = (id: string) => allCourses || (coupon.appliesTo || []).includes(id);
   const endMs = new Date(coupon.validTo).getTime();
   const left = endMs - now;
   const endingSoon = left < OFFER_ENDING_SOON_MS;
-  const endDate = new Date(coupon.validTo).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  const endDate = new Date(endMs).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
   const hoursLeft = Math.max(1, Math.ceil(left / 3600000));
-  const endLine = endingSoon
+  const endLine = christmas
+    ? `Offer ends ${formatCourseCouponExpiry(coupon.validTo)}`
+    : endingSoon
     ? `Ends in ${hoursLeft >= 24 ? `${Math.floor(hoursLeft / 24)} day ${hoursLeft % 24} hrs` : `${hoursLeft} hrs`}`
     : `Offer ends ${endDate}`;
 
@@ -162,21 +175,27 @@ const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) =
 
   return (
     <aside
-      className={`tcl-festive${festive ? ' is-festive' : ''}${endingSoon ? ' is-ending' : ''}`}
-      aria-label={`${coupon.title || 'Course offer'}: ${off} ${allCourses ? 'on all courses' : 'on selected courses'}, ${endLine}`}
+      className={`tcl-festive${festive ? ' is-festive' : ''}${christmas ? ' is-christmas th-christmas-theme' : ''}${endingSoon ? ' is-ending' : ''}`}
+      aria-label={`${(!christmas && coupon.title) || 'Course offer'}: ${off} ${allCourses ? 'on all courses' : 'on selected courses'}, ${endLine}`}
     >
       {festive && <span className="tcl-festive-lights" aria-hidden="true" />}
+      {christmas && <span className="tcl-christmas-lights" aria-hidden="true" />}
       <div className="tcl-festive-copy">
-        <span className="tcl-festive-eyebrow">
-          {festive ? <><span aria-hidden="true">🪔</span> Dussehra to Diwali · Festive Offer</> : (coupon.title || 'Special Offer')}
-        </span>
+        {!christmas && (
+          <span className="tcl-festive-eyebrow">
+            {festive ? <><span aria-hidden="true">🪔</span> Dussehra to Diwali · Festive Offer</> : (coupon.title || 'Special Offer')}
+          </span>
+        )}
         <p className="tcl-festive-headline">
           <strong>{off}</strong> {allCourses ? 'on every typing course' : 'on selected courses'}
         </p>
         <p className="tcl-festive-sub">
-          Exam courses with 200+ English and 100+ Hindi passages, timed like the real test. <b>{endLine}.</b>
+          {!christmas && 'Exam courses with 200+ English and 100+ Hindi passages, timed like the real test. '}
+          <b>{endLine}.</b>
         </p>
       </div>
+
+      {christmas && <ChristmasCourseArtwork className="tcl-christmas-sleigh" />}
 
       {examples.length > 0 && (
         <ul className="tcl-festive-prices" aria-label="Offer prices">

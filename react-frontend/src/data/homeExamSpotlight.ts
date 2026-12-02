@@ -9,17 +9,10 @@ export interface ExamSpotlightItem {
   tagClass: 'urgent' | 'important' | 'live';
 }
 
-/** The first render is timeless so Home's saved snapshot can always hydrate.
- * Dated copy and times are added only from the public schedule after mount.
- * CGL source: SSC Notice_of_adv_cgl_2026.pdf, p.1 (tentative, not a final date).
- */
+/** Home starts with evergreen practice links and adds live windows from the public schedule. */
 export const homeExamSpotlight = (schedule?: {
-  serverNow?: string;
   exams?: PublicLiveExam[];
 }): ExamSpotlightItem[] => {
-  const now = Date.parse(schedule?.serverNow || '');
-  const cglSeason = now >= Date.parse('2026-10-01T00:00:00+05:30')
-    && now < Date.parse('2027-01-01T00:00:00+05:30');
   const scheduledExams = schedule?.exams;
   const exams = (Array.isArray(scheduledExams) ? scheduledExams : []).filter(exam =>
     exam && ['/ssc-cgl-test', '/ssc-chsl-test'].includes(exam.practicePath)
@@ -34,9 +27,7 @@ export const homeExamSpotlight = (schedule?: {
 
   return [
     {
-      text: cglSeason
-        ? '**SSC CGL Tier II: December 2026 (tentative)** — Start DEST practice now: about 2,000 key depressions in 15 minutes. Check SSC for the final schedule.'
-        : '**SSC CGL DEST practice** — Build accuracy on 15-minute mocks of about 2,000 key depressions, with a detailed mistake report.',
+      text: '**SSC CGL DEST practice** — Build accuracy on 15-minute mocks of about 2,000 key depressions, with a detailed mistake report.',
       link: '/ssc-cgl-test', linkText: 'Practise CGL DEST', tag: 'CGL DEST', tagClass: 'urgent',
     },
     {

@@ -1,0 +1,103 @@
+.th-christmas-theme {
+  --christmas-background:
+    radial-gradient(ellipse at 40% 115%, #b71e2c 0%, transparent 62%),
+    linear-gradient(115deg, #650c1b 0%, #9e1324 52%, #640d1a 100%);
+  --christmas-gold: #ffe39a;
+}
+
+.th-christmas-artwork {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  filter: drop-shadow(0 7px 9px rgba(51, 0, 10, 0.48));
+}
+
+.th-christmas-offer {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid #d8ad6b;
+  border-radius: 12px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 8px 4px, var(--christmas-gold) 0 2px, transparent 4px) left top / 32px 8px repeat-x,
+    var(--christmas-background);
+  text-decoration: none;
+}
+
+.th-christmas-offer:hover,
+.th-christmas-offer:focus-visible {
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 6px 14px -9px #610c1b;
+}
+
+.th-christmas-offer:focus-visible {
+  outline: 2px solid #760f22;
+  outline-offset: 3px;
+}
+
+.th-christmas-offer-copy {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.th-christmas-offer-copy strong {
+  color: var(--christmas-gold);
+  font-size: clamp(25px, 4vw, 48px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.th-christmas-offer-copy small { font-size: 11px; }
+
+.th-christmas-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 4px 0;
+}
+
+.th-christmas-code {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--christmas-gold);
+  color: #740f1c;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.th-christmas-cta { color: var(--christmas-gold); font-size: 11px; font-weight: 700; }
+
+.th-christmas-offer--hero { padding: 20px; }
+.th-christmas-offer--hero .th-christmas-artwork { max-width: 380px; justify-self: center; }
+.th-christmas-offer--compact { flex: 0 1 375px; width: min(375px, 100%); }
+.th-christmas-offer--compact .th-christmas-offer-copy strong { font-size: 23px; }
+
+@media (min-width: 901px) {
+  .th-christmas-offer--hero { padding-top: 40px; }
+}
+
+@media (max-width: 640px) {
+  .th-christmas-offer { padding: 12px; gap: 8px; }
+  .th-christmas-offer--compact { flex-basis: auto; }
+}
+
+@media (min-width: 366px) and (prefers-reduced-motion: no-preference) {
+  .th-christmas-artwork { animation: th-christmas-glide 2.1s cubic-bezier(0.18, 0.75, 0.28, 1) both; }
+}
+
+@keyframes th-christmas-glide {
+  from { transform: translate(-20px, 8px) rotate(-2deg); }
+  to { transform: translate(0, 0) rotate(0); }
+}
