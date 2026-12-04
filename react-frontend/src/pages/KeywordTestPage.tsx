@@ -427,9 +427,10 @@ const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
       document.getElementById(`kw-${slug}-page`)
         ?.querySelector<HTMLButtonElement>('.control-buttons .btn-primary')?.focus({preventScroll:true});
     }
-    // The page's CSS zoom/overflow ancestor can consume scrollIntoView without
-    // moving the document. The workspace is the first page section.
-    requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'smooth'}));
+    // Keyboard focus must be visible immediately: an animated return can be
+    // cancelled while contained Hindi cards reflow. Pointer selection keeps
+    // its smooth return. The workspace is the first page section.
+    requestAnimationFrame(()=>window.scrollTo({top:0,behavior:keyboard?'auto':'smooth'}));
   };
   const library = <PassageLibrary items={bank.rows} lang={bank.language==='hindi'?'hi':'en'} locked={bank.locked} onSelect={selectParagraph}/>;
   const url = `https://typinghub.in/${page.slug}`;

@@ -4,8 +4,8 @@
    type scale. */
 
 /* Native smooth focus scrolling keeps a stale destination when skipped
-   content reveals. Focus scrolls immediately; explicit test-button smooth
-   scrolls remain unchanged. Older browsers keep their natural layout. */
+   content reveals. Keyboard returns scroll immediately; pointer selections
+   keep their smooth return. Older browsers keep their natural layout. */
 @supports selector(:has(*)) {
   html:has(.kw-passages):focus-within {
     scroll-behavior: auto;

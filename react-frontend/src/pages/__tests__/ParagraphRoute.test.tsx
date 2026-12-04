@@ -23,15 +23,15 @@ test('paragraph cards and timing table use the engine bank; repeated clicks crea
  const table=document.querySelector('[aria-labelledby="para-lengths"]')!;
  expect(table.textContent).toContain(String(mockRows[0].content.length));
  expect(table.textContent).toContain(`${Math.round(mockRows[0].content.length/5/30*10)/10} min`);
- const buttons=screen.getAllByRole('button',{name:'Type it in the test above'});fireEvent.click(buttons[1]);
+ const buttons=screen.getAllByRole('button',{name:'Type it in the test above'});fireEvent.click(buttons[1],{detail:1});
  expect(mockEngine.requestedPassageHash).toBe('b'.repeat(64));expect(mockEngine.requestedPassageRequestId).toBe(1);
- fireEvent.click(buttons[1]);expect(mockEngine.requestedPassageRequestId).toBe(2);
+ fireEvent.click(buttons[1],{detail:1});expect(mockEngine.requestedPassageRequestId).toBe(2);
  await waitFor(()=>expect(window.scrollTo).toHaveBeenCalledWith({top:0,behavior:'smooth'}));
  rerender(<MemoryRouter><KeywordTestPage slug="english-typing-test"/></MemoryRouter>);
  expect(mockEngine.config.normalPractice).toBe('english-typing-test');expect(mockEngine.requestedPassageHash).toBe('');
 });
 
-test('keyboard selection returns focus to Start without starting; pointer selection keeps its focus',async()=>{
+test('keyboard selection returns focus immediately without starting; pointer selection keeps smooth scrolling',async()=>{
  render(<MemoryRouter><KeywordTestPage slug="typing-test-paragraph"/></MemoryRouter>);
  await waitFor(()=>expect(document.querySelectorAll('.kw-passage')).toHaveLength(2));
  const choices=screen.getAllByRole('button',{name:'Type it in the test above'});
@@ -39,9 +39,10 @@ test('keyboard selection returns focus to Start without starting; pointer select
  expect(mockEngine.requestedPassageHash).toBe(mockRows[1].contentHash);
  expect(document.activeElement).toBe(screen.getByRole('button',{name:'Start'}));
  expect(mockStart).not.toHaveBeenCalled();
- await waitFor(()=>expect(window.scrollTo).toHaveBeenCalledWith({top:0,behavior:'smooth'}));
+ await waitFor(()=>expect(window.scrollTo).toHaveBeenCalledWith({top:0,behavior:'auto'}));
  choices[0].focus();fireEvent.click(choices[0],{detail:1});
  expect(document.activeElement).toBe(choices[0]);
  expect(mockEngine.requestedPassageHash).toBe(mockRows[0].contentHash);
  expect(mockStart).not.toHaveBeenCalled();
+ await waitFor(()=>expect(window.scrollTo).toHaveBeenLastCalledWith({top:0,behavior:'smooth'}));
 });

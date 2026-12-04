@@ -116,6 +116,8 @@ const passageReady=()=>{
   await page.waitForFunction(()=>document.activeElement===document.querySelector('.control-buttons .btn-primary'));
   assert.equal(await page.$eval('.control-buttons .btn-primary',element=>element.textContent.trim()),'Start','Selecting a paragraph must not start the timer');
   await page.waitForFunction(()=>scrollY<1);
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await page.evaluate(()=>scrollY),0,'Keyboard selection must retain the visible workspace after layout settles');
   await page.focus('footer a[href="/privacy-policy"]');
   await page.waitForFunction(()=>{const link=document.querySelector('footer a[href="/privacy-policy"]');const box=link?.getBoundingClientRect();return document.activeElement===link&&box.top>=0&&box.bottom<=innerHeight;});
   apiFailure=true;await page.goto(origin+'/hindi-typing-paragraph',{waitUntil:'domcontentloaded'});
