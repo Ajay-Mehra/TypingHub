@@ -113,6 +113,8 @@ const passageReady=()=>{
   await page.focus('.kw-passage:nth-child(3) button');
   await page.keyboard.press('Enter');
   await page.waitForFunction(text=>document.querySelector('.sample-text')?.textContent===text,{},normalise(keyboardChoice));
+  await page.waitForFunction(()=>document.activeElement===document.querySelector('.control-buttons .btn-primary'));
+  assert.equal(await page.$eval('.control-buttons .btn-primary',element=>element.textContent.trim()),'Start','Selecting a paragraph must not start the timer');
   await page.waitForFunction(()=>scrollY<1);
   await page.focus('footer a[href="/privacy-policy"]');
   await page.waitForFunction(()=>{const link=document.querySelector('footer a[href="/privacy-policy"]');const box=link?.getBoundingClientRect();return document.activeElement===link&&box.top>=0&&box.bottom<=innerHeight;});

@@ -183,7 +183,7 @@ const NetWpmCalculator: React.FC<{ id: string }> = ({ id }) => {
 };
 
 /** Practice passages shown in full so each can be read, printed or copied. */
-const PassageLibrary: React.FC<{ items: PassageDetails[]; lang?: string; practiceLabel?: string; locked: boolean; onSelect: (hash:string)=>void }> = ({ items, lang, practiceLabel, locked, onSelect }) => (
+const PassageLibrary: React.FC<{ items: PassageDetails[]; lang?: string; practiceLabel?: string; locked: boolean; onSelect: (hash:string,keyboard:boolean)=>void }> = ({ items, lang, practiceLabel, locked, onSelect }) => (
   <div className="kw-passages">
     {items.map((p, i) => {
       const content = p.content || '';
@@ -194,7 +194,7 @@ const PassageLibrary: React.FC<{ items: PassageDetails[]; lang?: string; practic
           <h3>{`${i + 1}. ${(p.title || 'Passage').replace(/^\d+\.\s*/, '')}`}</h3>
           <p className="kw-passage-meta" lang="en">{`${wordCount} words · ${content.length.toLocaleString('en-IN')} characters · about ${minutesAt30} min at 30 WPM`}</p>
           <p className="kw-passage-text">{content}</p>
-          <button type="button" className="th-btn th-btn--secondary th-btn--sm" disabled={locked || !p.contentHash} onClick={()=>p.contentHash && onSelect(p.contentHash)} lang="en">{practiceLabel || 'Type it in the test above'}</button>
+          <button type="button" className="th-btn th-btn--secondary th-btn--sm" disabled={locked || !p.contentHash} onClick={event=>p.contentHash && onSelect(p.contentHash,event.detail===0)} lang="en">{practiceLabel || 'Type it in the test above'}</button>
           <PassageAttribution passage={p}/>
         </article>
       );
@@ -418,9 +418,15 @@ const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
   const [bank, setBank] = useState<{rows: PassageDetails[]; language:'english'|'hindi'; locked:boolean}>({rows:[],language:'english',locked:false});
   const [request, setRequest] = useState({hash:'',id:0});
   const receivePassages = useCallback((rows:PassageDetails[],language:'english'|'hindi',locked:boolean)=>setBank({rows,language,locked}),[]);
-  const selectParagraph = (hash:string) => {
+  const selectParagraph = (hash:string,keyboard:boolean) => {
     if(bank.locked)return;
     setRequest(previous=>({hash,id:previous.id+1}));
+    if(keyboard){
+      // Leave the now off-screen library control before scrolling. Otherwise
+      // native keyboard focus/scroll anchoring can pull the viewport back down.
+      document.getElementById(`kw-${slug}-page`)
+        ?.querySelector<HTMLButtonElement>('.control-buttons .btn-primary')?.focus({preventScroll:true});
+    }
     // The page's CSS zoom/overflow ancestor can consume scrollIntoView without
     // moving the document. The workspace is the first page section.
     requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'smooth'}));
