@@ -472,8 +472,9 @@ const IndividualBlog: React.FC = () => {
   }, [afterLoad]);
 
   useEffect(() => {
-    // Drop the previous article so a new URL never shows the old text.
-    setBlog(null);
+    // Keep this URL's visible HTML while expired bootstrap data refreshes.
+    // A different URL must still clear the previous article immediately.
+    setBlog(current => !isPreviewRoute && current && (current.slug === id || current._id === id) ? current : null);
     setComments([]);
     if (isPreviewRoute) loadPreviewData();
     else if (id) fetchBlog(id);

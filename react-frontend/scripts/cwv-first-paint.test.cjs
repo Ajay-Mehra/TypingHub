@@ -9,6 +9,7 @@ const puppeteer = require('puppeteer');
 const { applyCourseLandingSnapshot } = require('../../backend/utils/courseLandingHtml');
 const { applyBlogArticleSnapshot } = require('../../backend/utils/blogCrawlerHtml');
 const { withRouteAssets, deferSnapshotMain } = require('./route-assets');
+const { withPublicBootstrap } = require('../src/utils/publicPageBootstrap');
 const frontend = path.resolve(__dirname, '..');
 const build = path.resolve(frontend, process.env.BUILD_PATH || 'build');
 const baseline = process.argv.includes('--baseline');
@@ -71,6 +72,11 @@ async function apiFixture(route) {
       const assetFile = path.join(build, 'blog-route-assets.json');
       if (fs.existsSync(assetFile)) html = withRouteAssets(html, JSON.parse(fs.readFileSync(assetFile, 'utf8')));
       html = deferSnapshotMain(applyBlogArticleSnapshot(html, article, { catalog: [article] }));
+      // A CDN can serve the HTML beyond the client's two-minute data TTL.
+      // Revalidation must keep the visible body throughout the delayed GET.
+      const initial = JSON.parse(html.match(/<script id="th-blog-bootstrap" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+      initial.generatedAt -= 600000;
+      html = withPublicBootstrap(html, 'th-blog-bootstrap', initial);
     }
     // Optional local CSS comparison. Release/CI checks leave CWV_STYLE unset.
     if (process.env.CWV_STYLE) html = html.replace('</head>', `<style>${fs.readFileSync(path.resolve(process.env.CWV_STYLE), 'utf8')}</style></head>`);
@@ -205,8 +211,9 @@ async function apiFixture(route) {
         }
         const metrics = await page.evaluate(() => ({ ...window.metrics, overflow: document.documentElement.scrollWidth > innerWidth + 1, inputs: document.querySelectorAll('textarea').length }));
         if (process.env.CWV_TRACE) await page.tracing.stop();
-        const relatedBodyFetches = requests.slice(start).filter(r => r.path === '/api/blogs' || r.path.includes('/blogs/slug/'));
-        const row = { route, width, lcpMs: Math.round(metrics.startupLcp), cls: Number(metrics.cls.toFixed(5)), longestTaskMs: Math.round(Math.max(0, ...metrics.longTasks)), interactionMaxMs: Math.max(0, ...metrics.interactions), missingFrames: metrics.gaps, presentAtDomReady: metrics.presentAtDomReady, overflow: metrics.overflow, relatedBodyFetches: relatedBodyFetches.length };
+        const articleRefreshes = requests.slice(start).filter(r => r.path === '/api/blogs/slug/cwv-local-article');
+        const relatedBodyFetches = requests.slice(start).filter(r => r.path === '/api/blogs' || (r.path.includes('/blogs/slug/') && r.path !== '/api/blogs/slug/cwv-local-article'));
+        const row = { route, width, lcpMs: Math.round(metrics.startupLcp), cls: Number(metrics.cls.toFixed(5)), longestTaskMs: Math.round(Math.max(0, ...metrics.longTasks)), interactionMaxMs: Math.max(0, ...metrics.interactions), missingFrames: metrics.gaps, presentAtDomReady: metrics.presentAtDomReady, overflow: metrics.overflow, relatedBodyFetches: relatedBodyFetches.length, articleRefreshes: articleRefreshes.length };
         if (process.env.CWV_LONG_TYPING) Object.assign(row, { labInpMs: metrics.inp ?? null, typedCharacters: metrics.typedCharacters });
         if (process.env.CWV_STYLE) row.diagnosticCss = true;
         if (process.env.CWV_TRACE) Object.assign(row, { lcpSource: metrics.startupLcpSource, longTasks: metrics.longTasks, resources: await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /christmas-santa|montserrat-critical|\.css$|\/main\.[^/]+\.js$/.test(entry.name)).map(entry => ({ path: new URL(entry.name).pathname, start: Math.round(entry.startTime), end: Math.round(entry.responseEnd), duration: Math.round(entry.duration), bytes: entry.transferSize }))) });
@@ -217,7 +224,8 @@ async function apiFixture(route) {
           assert.equal(metrics.presentAtDomReady, true, `${route} first response must contain visible primary content`);
           assert.equal(metrics.gaps, 0, `${route} primary content disappeared during React startup`);
           assert.ok(metrics.cls <= 0.1, `${route} CLS ${metrics.cls} exceeds Good threshold in this fixture`);
-          assert.equal(relatedBodyFetches.length, 0, 'Use public bootstrapped article/catalogue instead of full-body refetches');
+          assert.equal(relatedBodyFetches.length, 0, 'Related cards must use the metadata-only catalogue');
+          if (route.startsWith('/blog/')) assert.equal(articleRefreshes.length, 1, 'Refresh the expired current article once in the background');
         }
         if (!baseline && route === '/') assert.ok(metrics.cls <= 0.1, `Home scroll/reveal CLS ${metrics.cls}`);
         if (!baseline) assert.ok(metrics.cls <= 0.1, `${route} scroll/reveal CLS ${metrics.cls}`);
