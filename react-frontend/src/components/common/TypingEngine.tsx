@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback, useId } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, useId } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faPlay,
@@ -270,12 +270,19 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
   // typing screen (TypingEngine.css, --th-exam-text). Pages place the engine
   // under different CSS zooms (0.9 on the page wrapper, on the engine itself,
   // or none), so the declared size is divided by the zoom actually applied.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return undefined;
     const apply = () => {
-      const measured = (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom
-        ?? (el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1);
+      let measured = (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom;
+      if (measured === undefined) {
+        // Older Chromium excludes CSS zoom from client rects. Walk the CSS
+        // zoom chain instead of mistaking that geometry ratio for 1.
+        measured = 1;
+        for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+          measured *= parseFloat(getComputedStyle(node).getPropertyValue('zoom')) || 1;
+        }
+      }
       const zoom = measured > 0.5 && measured < 2 ? measured : 1;
       el.style.setProperty('--th-exam-text', `${(19.5 / zoom).toFixed(2)}px`);
     };

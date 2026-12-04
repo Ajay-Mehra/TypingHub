@@ -34,7 +34,8 @@ import {
   getOwnedCourseRoute
 } from '../utils/coursePlans';
 import CourseStoreHeader from '../components/common/CourseStoreHeader';
-import { formatCourseCouponExpiry } from '../utils/courseCouponDates';
+import { courseOffer, offerPrice } from '../utils/courseOffer';
+import { readPublicBootstrap } from '../utils/publicPageBootstrap';
 
 const iconMap: Record<string, any> = {
   faKeyboard,
@@ -77,37 +78,20 @@ type PublicCoupon = {
 /** A live catalog course the offer can price (id, title, current price). */
 type OfferCourse = { id: string; title: string; priceNumeric: number };
 
-/** The checkout price with this coupon, rounded exactly as the server does. */
-const offerPrice = (coupon: PublicCoupon, price: number) => {
-  const off = coupon.discountType === 'percentage'
-    ? Math.round((price * coupon.discountValue) / 100)
-    : coupon.discountValue;
-  return Math.max(0, price - Math.min(off, price));
-};
-
-const OFFER_ENDING_SOON_MS = 48 * 60 * 60 * 1000;
-const FESTIVE_RE = /diwali|deepawali|dussehra|dussera|festive|navratri|holi/i;
-const CHRISTMAS_RE = /christmas|xmas/i;
-
-/** Courses whose before/after price the banner shows, in this order. */
-const OFFER_EXAMPLE_IDS = ['complete-typing-course', 'all-courses-access', 'ssc-cgl', 'ssc-chsl', 'rrb-ntpc'];
-
 /**
  * The live coupon from the admin Coupon Manager as a full-width banner above
  * the course list: offer name, discount, the real end date (an "Ends in …"
  * line only in the last 48 hours), up to three real before/after prices
  * (computed as checkout does) and a copyable code. A festive coupon (Diwali,
  * Dussehra …) gets the festive skin. Nothing shows when no coupon is active,
- * and nothing in the prerendered snapshot, because an offer ends and crawler
- * HTML would keep it.
+ * and request-time public data keeps the first paint in sync with React.
  */
 const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) => {
-  const [coupons, setCoupons] = useState<PublicCoupon[]>([]);
+  const [coupons, setCoupons] = useState<PublicCoupon[]>(() => readPublicBootstrap('th-course-bootstrap')?.coupons || []);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
     let cancelled = false;
     courseService.getActiveCoupons()
       .then((list) => {
@@ -127,40 +111,9 @@ const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) =
     return () => window.clearTimeout(timer);
   }, [coupons, now]);
 
-  // The biggest live discount leads when several coupons run at once.
-  const coupon = coupons
-    .filter((c) => Date.parse(c.validTo) >= now)
-    .sort((a, b) => (b.discountType === 'percentage' ? b.discountValue : 0) - (a.discountType === 'percentage' ? a.discountValue : 0))[0];
-  if (!coupon) return null;
-
-  const offerName = `${coupon.title || ''} ${coupon.code}`;
-  const christmas = CHRISTMAS_RE.test(offerName);
-  const festive = !christmas && FESTIVE_RE.test(offerName);
-  const off = coupon.discountType === 'percentage' ? `${coupon.discountValue}% OFF` : `₹${coupon.discountValue} OFF`;
-  const allCourses = (coupon.appliesTo || ['all']).includes('all');
-  const applies = (id: string) => allCourses || (coupon.appliesTo || []).includes(id);
-  const endMs = new Date(coupon.validTo).getTime();
-  const left = endMs - now;
-  const endingSoon = left < OFFER_ENDING_SOON_MS;
-  const endDate = new Date(endMs).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
-  const hoursLeft = Math.max(1, Math.ceil(left / 3600000));
-  const endLine = christmas
-    ? `Offer ends ${formatCourseCouponExpiry(coupon.validTo)}`
-    : endingSoon
-    ? `Ends in ${hoursLeft >= 24 ? `${Math.floor(hoursLeft / 24)} day ${hoursLeft % 24} hrs` : `${hoursLeft} hrs`}`
-    : `Offer ends ${endDate}`;
-
-  const byId = new Map(courses.map((c) => [c.id, c]));
-  const examples = [
-    ...OFFER_EXAMPLE_IDS.map((id) => byId.get(id)),
-    ...courses,
-  ]
-    .filter((c): c is OfferCourse => !!c && c.priceNumeric > 0 && applies(c.id))
-    .filter((c, i, list) => list.findIndex((x) => x.id === c.id) === i)
-    .slice(0, 3);
-  const shortName = (c: OfferCourse) => (c.id === 'complete-typing-course'
-    ? 'Complete Typing Course'
-    : c.id === 'all-courses-access' ? 'All Courses Access' : c.title.replace(/\s*Typing Course$/i, ' Course'));
+  const offer = courseOffer(coupons, courses, now);
+  if (!offer) return null;
+  const { coupon, christmas, festive, off, allCourses, endingSoon, endLine, examples } = offer;
 
   const copyCode = () => {
     const done = () => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); };
@@ -202,14 +155,15 @@ const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) =
           width={800}
           height={341}
           decoding="async"
+          fetchPriority="high"
         />
       )}
 
       {examples.length > 0 && (
         <ul className="tcl-festive-prices" aria-label="Offer prices">
-          {examples.map((c) => (
+          {examples.map((c: OfferCourse & { shortName: string }) => (
             <li key={c.id}>
-              <span className="tcl-festive-course">{shortName(c)}</span>
+              <span className="tcl-festive-course">{c.shortName}</span>
               <span className="tcl-festive-price">
                 <s>₹{c.priceNumeric}</s> <b>₹{offerPrice(coupon, c.priceNumeric)}</b>
               </span>
@@ -238,30 +192,8 @@ const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) =
   );
 };
 
-const TypingCourseLanding: React.FC = () => {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [isHoveringCourses, setIsHoveringCourses] = useState(false);
-  const coursesSliderRef = useRef<HTMLDivElement>(null);
-  
-  const [courses, setCourses] = useState<any[]>([]);
-  const [loadingCourses, setLoadingCourses] = useState(true);
-  
-  const { user } = useAuth();
-  const { isCoursePurchased, getCourseAccess, purchasesLoaded } = useCourse();
-  const navigate = useNavigate();
-  const isAdminUser = user?.role === 'super_admin' || user?.role === 'sub_admin';
-  // Signed in and still loading purchases: cards show neither prices nor "Enroll Now".
-  const cardsLoading = !!user && !purchasesLoaded;
-
-  const handleAuthClose = useCallback(() => setIsAuthModalOpen(false), []);
-  const handleSignUpClick = useCallback(() => { setAuthMode('register'); setIsAuthModalOpen(true); }, []);
-  const handleLoginClick = useCallback(() => { setAuthMode('login'); setIsAuthModalOpen(true); }, []);
-
   // Map category to FontAwesome icon and format prices for backward compatibility
-  const mapCourseData = (rawCourses: any[]) => {
+const mapCourseData = (rawCourses: any[]) => {
     return rawCourses.map((c: any) => {
       let icon = faKeyboard;
       if (c.icon && iconMap[c.icon]) {
@@ -278,7 +210,7 @@ const TypingCourseLanding: React.FC = () => {
           else icon = faHospital;
         }
       }
-      
+
       return {
         id: c.courseId,
         _id: c._id,
@@ -297,11 +229,34 @@ const TypingCourseLanding: React.FC = () => {
     });
   };
 
+
+const TypingCourseLanding: React.FC = () => {
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [isHoveringCourses, setIsHoveringCourses] = useState(false);
+  const coursesSliderRef = useRef<HTMLDivElement>(null);
+
+  const [courses, setCourses] = useState<any[]>(() => mapCourseData(readPublicBootstrap('th-course-bootstrap')?.courses || []).sort((a, b) => trendRankForCourse(a.id) - trendRankForCourse(b.id)));
+  const [loadingCourses, setLoadingCourses] = useState(() => !readPublicBootstrap('th-course-bootstrap')?.courses?.length);
+
+  const { user } = useAuth();
+  const { isCoursePurchased, getCourseAccess, purchasesLoaded } = useCourse();
+  const navigate = useNavigate();
+  const isAdminUser = user?.role === 'super_admin' || user?.role === 'sub_admin';
+  // Signed in and still loading purchases: cards show neither prices nor "Enroll Now".
+  const cardsLoading = !!user && !purchasesLoaded;
+
+  const handleAuthClose = useCallback(() => setIsAuthModalOpen(false), []);
+  const handleSignUpClick = useCallback(() => { setAuthMode('register'); setIsAuthModalOpen(true); }, []);
+  const handleLoginClick = useCallback(() => { setAuthMode('login'); setIsAuthModalOpen(true); }, []);
+
   // Fetch courses on mount
   useEffect(() => {
     const fetchCourses = async () => {
       try {
-        setLoadingCourses(true);
+        // Keep the public first-paint catalogue visible while refreshing.
         const data = await courseService.getAllCourses();
         // All Courses Access and the Complete Course lead, then the exam
         // courses in trending order (data/examPopularity.ts).
@@ -472,18 +427,18 @@ const TypingCourseLanding: React.FC = () => {
         <meta name="description" content="Government Exam Typing Course for SSC CGL, CHSL, RRB NTPC, court and police exams, plus the 30-level Complete Typing Course with speed and accuracy tracking." />
         <meta name="keywords" content="typing course, government exam typing, SSC typing training, RRB typing course, Hindi typing course, English typing course, typing certification" />
         <link rel="canonical" href="https://typinghub.in/typing-course" />
-        
+
         <meta property="og:title" content="Government Exam Typing Course | SSC, RRB Training" />
         <meta property="og:description" content="Structured typing practice for government exams. Real exam patterns, comprehensive practice, and certification." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://typinghub.in/typing-course" />
         <meta property="og:image" content="https://typinghub.in/images/og/typing-course.jpg" />
-        
+
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Government Exam Typing Course" />
         <meta name="twitter:description" content="Expert-led typing training for government exams. SSC, RRB patterns." />
         <meta name="twitter:image" content="https://typinghub.in/images/og/typing-course.jpg" />
-        
+
         <meta name="robots" content="index, follow" />
         <meta name="language" content="English" />
         <meta name="revisit-after" content="1 days" />
@@ -512,7 +467,7 @@ const TypingCourseLanding: React.FC = () => {
       />
 
       <div id="typing-course-page" className="typing-course-landing">
-        
+
         <CourseStoreHeader
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
@@ -547,11 +502,11 @@ const TypingCourseLanding: React.FC = () => {
             </div>
           </div>
 
-          <FestiveOfferBanner courses={courses} />
+          <div className="tcl-offer-slot" data-course-offer-slot=""><FestiveOfferBanner courses={courses} /></div><template data-course-offer-end="" />
 
-          <div 
+          <div
             id="tcl-course-cards"
-            className="tcl-horizontal-courses-row" 
+            className="tcl-horizontal-courses-row"
             ref={coursesSliderRef}
             onMouseEnter={() => setIsHoveringCourses(true)}
             onMouseLeave={() => setIsHoveringCourses(false)}

@@ -1,6 +1,7 @@
 const Passage=require('../models/Passage');
 const Publication=require('../models/NormalPracticePublication');
 const cache=require('./cache');
+const {withPublicBootstrap}=require('../../react-frontend/src/utils/publicPageBootstrap');
 const {normalPracticeProfiles,normalPracticeByCategory,normalPracticeBySlug,practiceLength}=require('../../react-frontend/src/data/normalPracticeProfiles');
 const {decoratePassage,hashContent}=require('./passageMetadata');
 const {normalizedHash}=require('./generalPractice');
@@ -55,9 +56,7 @@ async function withNormalPracticeHtml(html,pathname,res){
  const initial=profile.languages.flatMap(l=>ordered.filter(p=>p.language===l).slice(0,1));
  if(!initial.length)return html;
  const rows=initial.map(p=>({title:p.title,content:p.content,contentHash:p.contentHash,difficulty:p.difficulty,language:p.language,practiceSource:p.practiceSource,source:p.source,...(bank.published?{practiceBank:BANK,practiceRoute:profile.slug}:{legacyNormalPractice:true})}));
- const json=JSON.stringify({route:'/'+profile.slug,categories:[{category:profile.category,passages:rows}]}).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
- html=html.replace(/<script\b(?=[^>]*\bid="th-initial-passages")[^>]*>[\s\S]*?<\/script>/g,'');
- html=html.replace('</body>',()=>`<script id="th-initial-passages" type="application/json">${json}</script></body>`);
+ html=withPublicBootstrap(html,'th-initial-passages',{route:'/'+profile.slug,categories:[{category:profile.category,passages:rows}]});
  html=html.replace(/(<p\b[^>]*class="sample-text[^"\n]*"[^>]*>)[\s\S]*?(<\/p>)/,(_,a,b)=>a+escape(initial[0].content)+b);
  if(profile.paragraphLibrary){
   const language=profile.defaultLanguage||'english',library=ordered.filter(p=>p.language===language),speeds=language==='hindi'?[20,25,30]:[25,30,35,40];

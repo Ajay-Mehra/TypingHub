@@ -1,5 +1,5 @@
-/* Fixed ad slots (AdSlot.tsx). Empty or unfilled slots take no space; a
-   filled one gets breathing room and a small "Advertisement" label. */
+/* Unrequested/ineligible slots collapse. Eligible/requested slots below keep
+   a visit-long reservation and label for stable late or unfilled responses. */
 .th-ad-slot {
   display: block;
   width: 100%;
@@ -12,17 +12,6 @@
 .th-ad-slot:empty,
 .th-ad-slot:has(ins[data-ad-status='unfilled']) {
   display: none;
-}
-
-/* Deferred below-the-fold slots keep a zero-height layout anchor until
-   IntersectionObserver fires, because display:none elements cannot intersect. */
-.th-ad-slot.th-ad-slot--pending:empty {
-  display: block;
-  height: 0;
-  min-height: 0;
-  margin: 0 auto;
-  padding: 0;
-  overflow: hidden;
 }
 
 .th-ad-slot:has(ins[data-ad-status='filled']) {
@@ -42,7 +31,7 @@
 
 /* Home top banner, right under the hero ticker (desktop only). Its height is
    reserved from the first paint so the sections below do not jump when the
-   ad loads; an explicitly unfilled unit gives the space back. */
+   ad loads; an unfilled response retains it for the visit. */
 .th-ad-slot.th-ad-slot--top-banner {
   display: none;
 }
@@ -54,7 +43,6 @@
     margin: 20px auto 6px;
   }
 
-  .th-ad-slot.th-ad-slot--top-banner:has(ins[data-ad-status='unfilled']),
   .th-ad-slot.th-ad-slot--top-banner.is-released:empty {
     display: none;
   }
@@ -84,4 +72,64 @@
 
 .th-ad-slot--below-test:has(ins[data-ad-status='filled']) {
   margin: 32px auto 18px;
+}
+
+/* Reserve space before intersection/request, rather than growing from zero
+   beside the reader. Minimum heights let larger creatives remain visible.
+   Label and margins stay stable for pending, filled and unfilled responses. */
+.th-ads-enabled .th-ad-slot:is(.th-ad-slot--display, .th-ad-slot--in-article, .th-ad-slot--multiplex),
+.th-ad-slot.th-ad-slot--reserved:is(.th-ad-slot--display, .th-ad-slot--in-article, .th-ad-slot--multiplex) {
+  display: block;
+  height: auto;
+  min-height: 420px;
+  margin: 18px auto;
+  overflow: visible;
+}
+
+.th-ads-enabled .th-ad-slot.th-ad-slot--multiplex,
+.th-ad-slot.th-ad-slot--reserved.th-ad-slot--multiplex {
+  min-height: 640px;
+}
+
+.th-ads-enabled .th-ad-slot:is(.th-ad-slot--display, .th-ad-slot--in-article, .th-ad-slot--multiplex)::before,
+.th-ad-slot.th-ad-slot--reserved::before {
+  content: attr(data-ad-label);
+  display: block;
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+@media (min-width: 1024px) {
+  .th-ads-enabled .th-ad-slot:is(.th-ad-slot--display, .th-ad-slot--in-article),
+  .th-ad-slot.th-ad-slot--reserved:is(.th-ad-slot--display, .th-ad-slot--in-article) {
+    min-height: 320px;
+  }
+
+  .th-ads-enabled .th-ad-slot.th-ad-slot--multiplex,
+  .th-ad-slot.th-ad-slot--reserved.th-ad-slot--multiplex {
+    min-height: 320px;
+  }
+
+  .th-ads-enabled .th-ad-slot--below-test,
+  .th-ad-slot.th-ad-slot--reserved.th-ad-slot--below-test {
+    display: block;
+    min-height: 116px;
+    margin: 32px auto 18px;
+  }
+}
+
+.th-ad-slot.th-ad-slot--reserved.th-ad-slot--top-banner {
+  display: block;
+  min-height: 116px;
+  margin: 20px auto 6px;
+}
+
+.th-ads-enabled .th-ad-slot--spaced,
+.th-ad-slot.th-ad-slot--reserved.th-ad-slot--spaced {
+  margin-top: 32px;
 }

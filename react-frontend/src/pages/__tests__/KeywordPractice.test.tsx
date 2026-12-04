@@ -2,6 +2,8 @@ import React from 'react';
 import {render,screen,fireEvent} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import KeywordTestPage from '../KeywordTestPage';
+import { preloadKeywordData } from '../../data/keywordPages/loadKeywordData';
+beforeAll(async () => { await Promise.all(['kdph-to-wpm-calculator', 'wpm-calculator', 'kruti-dev-to-unicode-converter', 'unicode-to-kruti-dev-converter'].map(preloadKeywordData)); });
 jest.mock('react-helmet-async',()=>({Helmet:()=>null}));
 jest.mock('../../components/common/AdSlot',()=>()=>null);
 jest.mock('../../components/common/TypingEngine',()=>()=>null);

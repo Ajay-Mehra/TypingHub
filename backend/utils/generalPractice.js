@@ -1,6 +1,7 @@
 const Passage = require('../models/Passage');
 const Publication = require('../models/GeneralPracticePublication');
 const cache = require('./cache');
+const { withPublicBootstrap } = require('../../react-frontend/src/utils/publicPageBootstrap');
 const { decoratePassage, hashContent } = require('./passageMetadata');
 const { GENERAL_PRACTICE_CATEGORY: CATEGORY, GENERAL_PRACTICE_BANK: BANK, LEVELS, practiceDay, dailyPassages, millisecondsToNextDay } = require('../../react-frontend/src/utils/generalPracticeSchedule');
 const isGeneralCategory = value => String(value || '').trim().toLowerCase().replace(/-/g, ' ') === CATEGORY.toLowerCase();
@@ -58,10 +59,7 @@ async function withGeneralPracticeHtml(html, pathname, res) {
   const publicRows = passages.map(p => ({ title: p.title, content: p.content, contentHash: p.contentHash,
     difficulty: p.difficulty, language: p.language, practiceSource: p.practiceSource,
     ...(bank.published ? { practiceBank: BANK } : { legacyGeneralPractice: true }) }));
-  const json = JSON.stringify({ route: '/typing-test', categories: [{ category: CATEGORY, passages: publicRows }] })
-    .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
-  html = html.replace(/<script\b(?=[^>]*\bid="th-initial-passages")[^>]*>[\s\S]*?<\/script>/g, '');
-  html = html.replace('</body>', () => `<script id="th-initial-passages" type="application/json">${json}</script></body>`);
+  html = withPublicBootstrap(html, 'th-initial-passages', { route: '/typing-test', categories: [{ category: CATEGORY, passages: publicRows }] });
   const english = passages.filter(p => p.language === 'english');
   const first = bank.published ? english[0] : english.sort((a, b) => (Number(a.title.match(/^\d+/)?.[0]) || Infinity) - (Number(b.title.match(/^\d+/)?.[0]) || Infinity))[0];
   if (first) html = html.replace(/(<p\b[^>]*class="sample-text"[^>]*>)[\s\S]*?(<\/p>)/, (_, start, end) => `${start}${escapeHtml(first.content)}${end}`);

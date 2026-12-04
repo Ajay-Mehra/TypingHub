@@ -1951,3 +1951,35 @@
     min-height: 64px;
   }
 }
+
+/* The public offer slot keeps the banner in the existing layout. */
+.tcl-offer-slot { display: contents; }
+
+/* Keep every card, plan and link in the document while postponing layout far
+   below the first grid row. Its geometry stays unchanged. */
+@supports selector(:has(*)) {
+  html:has(.typing-course-landing):focus-within {
+    scroll-behavior: auto;
+  }
+
+  .typing-course-landing .tcl-slider-card-item:nth-child(n+5) > .course-card {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 420px;
+  }
+
+  .typing-course-landing > section:not(.tcl-courses-section) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 650px;
+  }
+
+  .typing-course-landing > section.resources-section-clean {
+    contain-intrinsic-block-size: auto 900px;
+  }
+
+  @media (max-width: 900px) {
+    .app:has(#typing-course-page) > footer {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 1200px;
+    }
+  }
+}

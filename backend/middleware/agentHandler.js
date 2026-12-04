@@ -11,6 +11,8 @@ const path = require('path');
 const fs = require('fs');
 const Blog = require('../models/Blog');
 const Product = require('../models/Card');
+const { publicCourses, publicCoupons } = require('../utils/publicCourseCatalog');
+const { applyCourseLandingSnapshot } = require('../utils/courseLandingHtml');
 const LiveExam = require('../models/LiveExam');
 const { isValidObjectId } = require('../utils/liveExamSchedule');
 const {
@@ -490,6 +492,12 @@ const agentReadinessMiddleware = async (req, res, next) => {
     try {
       html = await withBlogArticleHtml(pathname, html);
       html = await withProductHtml(pathname, html);
+      if (pathname.replace(/\/+$/, '') === '/typing-course' && html.includes('data-course-offer-slot')) {
+        const [courses, coupons] = await Promise.all([publicCourses(), publicCoupons()]);
+        html = applyCourseLandingSnapshot(html, courses, coupons);
+        // A cached promotion must expire/revalidate before it can be shown again.
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      }
       html = applyExamPageSnapshot(html, pathname);
       html = await withGeneralPracticeHtml(html, pathname, res);
       html = await withNormalPracticeHtml(html, pathname, res);

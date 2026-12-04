@@ -2,6 +2,8 @@ import React from 'react';
 import {render,screen,fireEvent,waitFor} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import KeywordTestPage from '../KeywordTestPage';
+import { preloadKeywordData } from '../../data/keywordPages/loadKeywordData';
+beforeAll(async () => { await Promise.all(['typing-test-paragraph', 'english-typing-test'].map(preloadKeywordData)); });
 let mockEngine:any;
 const mockRows=[{title:'1. Long words fixture',content:'Extraordinary '.repeat(50).trim(),contentHash:'a'.repeat(64)},
  {title:'2. Short words fixture',content:'We go on. '.repeat(60).trim(),contentHash:'b'.repeat(64)}];

@@ -8,8 +8,9 @@ import './AdSlot.css';
 // The wrapper is always rendered, so a prerendered snapshot and the first
 // client render match (Home hydrates its snapshot). The <ins> unit is added
 // after mount, and only on pages where ads are allowed (index.html's
-// AD_FREE list), never on localhost or in automated browsers. A slot that
-// gets no ad collapses (AdSlot.css), so no empty box is left behind.
+// AD_FREE list), never on localhost or in automated browsers. Eligible slots
+// reserve their space before the request. The reservation lasts for the visit,
+// including an unfilled response, so a late response cannot move the reader.
 
 const CLIENT = 'ca-pub-9840881106215536';
 
@@ -18,9 +19,7 @@ export type AdSlotKind = 'display' | 'below-test' | 'top-banner' | 'in-article' 
 const UNITS: Record<AdSlotKind, { slot: string; attrs: Record<string, string> }> = {
   display: { slot: '6234241941', attrs: { 'data-ad-format': 'auto', 'data-full-width-responsive': 'true' } },
   'below-test': { slot: '2170873855', attrs: { 'data-ad-format': 'horizontal', 'data-full-width-responsive': 'true' } },
-  // Home, right under the hero ticker (owner, 16 Oct 2026). Desktop only:
-  // on phones Auto ads already place a banner there. Reuses the horizontal
-  // unit that no longer runs below the test.
+  // Home, right under the hero ticker. Desktop only, away from phone controls.
   'top-banner': { slot: '2170873855', attrs: { 'data-ad-format': 'horizontal' } },
   'in-article': { slot: '9857792181', attrs: { 'data-ad-layout': 'in-article', 'data-ad-format': 'fluid' } },
   multiplex: { slot: '6972608540', attrs: { 'data-ad-format': 'autorelaxed' } },
@@ -58,6 +57,7 @@ export const mountAdUnit = (host: HTMLElement, kind: AdSlotKind): void => {
   const win = window as AdsWindow;
   if (!canMountAdUnit(host, kind, win)) return;
   const unit = UNITS[kind];
+  host.classList.add('th-ad-slot--reserved');
 
   const ins = document.createElement('ins');
   ins.className = 'adsbygoogle';
@@ -102,6 +102,7 @@ export const observeAndMountAdUnit = (host: HTMLElement, kind: AdSlotKind): (() 
   }
 
   host.classList.add(PENDING_CLASS);
+  host.classList.add('th-ad-slot--reserved');
   let active = true;
   const observer = new IntersectionObserver(
     (entries) => {
@@ -134,8 +135,8 @@ const AdSlot: React.FC<AdSlotProps> = ({ kind, className }) => {
     }
     mountAdUnit(host, kind);
     // The top banner keeps its height reserved (AdSlot.css) so the page does
-    // not jump when the ad arrives. A requested unit may answer late: only
-    // AdSense's explicit unfilled status can collapse it, never a timeout.
+    // not jump when the ad arrives. An unanswered or unfilled request retains
+    // its space for this visit, without hiding a filled ad.
     if (kind !== 'top-banner') return undefined;
     if (!host.querySelector('ins.adsbygoogle')) {
       // Local dev never requests an ad, so the reserved band would stay

@@ -14,6 +14,7 @@ const fs = require('fs');
 const cache = require('../utils/cache');
 const { publicError } = require('../utils/safeError');
 const { validateBlogInput, contentChanged, DEFAULT_CATEGORY_IDS } = require('../utils/blogAdmin');
+const { publishedBlogsFilter, CATALOG_FIELDS } = require('../utils/blogCrawlerHtml');
 
 /**
  * Escapes a user-supplied string so it can be used as a literal inside a
@@ -104,6 +105,22 @@ router.post('/upload-image', requireDepartment(contentDept), singleBlogImage, as
     }
     const url = `/uploads/blog-images/${req.file.filename}`;
     res.json({ url, filename: req.file.filename });
+  } catch (err) {
+    res.status(500).json({ message: publicError(err) });
+  }
+});
+
+// Public related/navigation metadata only. Never download hundreds of article
+// bodies just to build the related-post list on one article.
+router.get('/catalog', async (req, res) => {
+  try {
+    const key = 'blogs:public-catalog';
+    let blogs = cache.get(key);
+    if (!blogs) {
+      blogs = await Blog.find(publishedBlogsFilter(), CATALOG_FIELDS).sort({ createdAt: -1 }).limit(500).lean();
+      cache.set(key, blogs, 300);
+    }
+    res.json({ blogs });
   } catch (err) {
     res.status(500).json({ message: publicError(err) });
   }

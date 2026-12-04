@@ -22,6 +22,7 @@ const {
   publishedTime
 } = require('../../react-frontend/src/data/blogArticleExtras');
 const { sanitizeArticleHtml } = require('./blogContentSanitizer');
+const { withPublicBootstrap } = require('../../react-frontend/src/utils/publicPageBootstrap');
 
 const escapeHtml = (value) => String(value ?? '')
   .replace(/&/g, '&amp;')
@@ -72,6 +73,8 @@ const publishedBlogFilter = (slug) => {
 
 /** Fields the related list and previous/next links need (no article bodies). */
 const CATALOG_FIELDS = 'slug title category tags image readTime publishedAt createdAt metaDescription summary';
+const PUBLIC_ARTICLE_FIELDS = (`_id ${CATALOG_FIELDS} content views likes author metaTitle ogImage updatedAt imageAlt faqs relatedPosts contentUpdatedAt`).split(' ');
+const publicFields = (record, fields) => Object.fromEntries(fields.filter(key => record[key] !== undefined).map(key => [key, record[key]]));
 
 const blogArticleRoute = (slug) => `blog/${slug}`;
 
@@ -292,6 +295,15 @@ const applyBlogArticleSnapshot = (html, blog, options = {}) => {
   const schemaTag = `<script type="application/ld+json" data-blog-schema>${buildArticleSchema(blog, prepared.faqs)}</script>`;
   next = next.replace(/<script type="application\/ld\+json" data-blog-schema>[\s\S]*?<\/script>/g, '');
   next = next.replace('</head>', () => `${schemaTag}</head>`);
+  // Discover the actual LCP cover in the first response, including uploads.
+  next = next.replace(/<link\b[^>]*data-blog-cover-preload[^>]*>/g, '');
+  const coverSrc = cover.branded ? cover.display : absoluteUrl(cover.display);
+  if (coverSrc) next = next.replace('</head>', () => `<link rel="preload" as="image" href="${escapeHtml(coverSrc)}" fetchpriority="high" data-blog-cover-preload></head>`);
+  next = withPublicBootstrap(next, 'th-blog-bootstrap', {
+    generatedAt: Date.now(),
+    blog: { ...publicFields(blog, PUBLIC_ARTICLE_FIELDS), content: sanitizeArticleHtml(blog.content || '') },
+    catalog: (options.catalog || []).map(item => publicFields(item, ['_id', ...CATALOG_FIELDS.split(' ')]))
+  });
   const body = `<!--typinghub-blog:start-->${buildBlogArticleMarkup(blog, { ...options, prepared })}<!--typinghub-blog:end-->`;
   if (existingBody.test(next)) return next.replace(existingBody, () => body);
   return next.replace(

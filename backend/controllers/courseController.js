@@ -3,7 +3,7 @@ const Razorpay = require('razorpay');
 const Course = require('../models/Course');
 const CourseCoupon = require('../models/CourseCoupon');
 const cache = require('../utils/cache');
-const { presentCourse } = require('../utils/coursePresentation');
+const { publicCourses, publicCoupons } = require('../utils/publicCourseCatalog');
 const courseAffiliate = require('../courseAffiliate/service');
 const { collectAttributionTokens } = require('../courseAffiliate/logic');
 const { ALL_ACCESS_COURSE_ID, describeExistingAccess } = require('../utils/courseAccessState');
@@ -11,16 +11,7 @@ const { ALL_ACCESS_COURSE_ID, describeExistingAccess } = require('../utils/cours
 // Public: Get all active courses
 exports.getAllCourses = async (req, res) => {
   try {
-    const cacheKey = 'courses:active';
-    const cachedCourses = cache.get(cacheKey);
-    if (cachedCourses) {
-      return res.json(cachedCourses);
-    }
-
-    const records = await Course.find({ isActive: true }).sort({ featured: -1, title: 1 }).lean();
-    const courses = records.map(presentCourse);
-    cache.set(cacheKey, courses, 1800); // 30 minutes cache
-    res.json(courses);
+    res.json(await publicCourses());
   } catch (err) {
     res.status(500).json({ error: 'Server error fetching courses' });
   }
@@ -484,38 +475,7 @@ exports.existingAccessFor = existingAccessFor;
 // Public/User: Get active coupons
 exports.getActiveCoupons = async (req, res) => {
   try {
-    // Constrain the cache key to the shape a real courseId can take. Feeding
-    // raw query input into the key let a caller mint unlimited distinct cache
-    // entries.
-    const rawCourseId = typeof req.query.courseId === 'string' ? req.query.courseId : '';
-    const courseId = /^[a-zA-Z0-9-]{1,64}$/.test(rawCourseId) ? rawCourseId : '';
-    const cacheKey = `courses:coupons:active:${courseId || 'all'}`;
-    const now = new Date();
-    const cachedCoupons = cache.get(cacheKey);
-    if (cachedCoupons) {
-      return res.json(cachedCoupons.filter((coupon) => new Date(coupon.validTo) >= now));
-    }
-    
-    const query = {
-      isActive: true,
-      validFrom: { $lte: now },
-      validTo: { $gte: now }
-    };
-    
-    if (courseId) {
-      query.appliesTo = { $in: ['all', courseId] };
-    }
-    
-    // Coupons still under their usage limit, with only what visitors need
-    // (no usage limit or count).
-    const coupons = (await CourseCoupon.find(query)
-      .select('code title discountType discountValue validTo appliesTo maxUses usedCount')
-      .sort({ createdAt: -1 })
-      .lean())
-      .filter((c) => !(c.maxUses > 0) || (c.usedCount || 0) < c.maxUses)
-      .map(({ maxUses, usedCount, ...visible }) => visible);
-    cache.set(cacheKey, coupons, 600); // 10 minutes cache
-    res.json(coupons);
+    res.json(await publicCoupons(typeof req.query.courseId === 'string' ? req.query.courseId : ''));
   } catch (err) {
     res.status(500).json({ error: 'Server error fetching active coupons' });
   }

@@ -337,6 +337,12 @@ async function main() {
   const GeneralPublication = require('../models/GeneralPracticePublication');
   const NormalPublication = require('../models/NormalPracticePublication');
   const bankReads = { find: Passage.find, general: GeneralPublication.findById, normal: NormalPublication.findById };
+  const Course = require('../models/Course');
+  const CourseCoupon = require('../models/CourseCoupon');
+  const catalogReads = { courses: Course.find, coupons: CourseCoupon.find };
+  const emptyCatalog = () => ({ select(){return this;}, sort(){return this;}, lean: async () => [] });
+  Course.find = CourseCoupon.find = emptyCatalog;
+  require('../utils/cache').invalidatePattern(/^courses:/);
   Passage.find = () => ({ sort(){return this;}, lean: async () => [] });
   GeneralPublication.findById = NormalPublication.findById = () => ({ lean: async () => null });
   const server = app.listen(0, '127.0.0.1');
@@ -524,6 +530,9 @@ async function main() {
     Passage.find = bankReads.find;
     GeneralPublication.findById = bankReads.general;
     NormalPublication.findById = bankReads.normal;
+    Course.find = catalogReads.courses;
+    CourseCoupon.find = catalogReads.coupons;
+    require('../utils/cache').invalidatePattern(/^courses:/);
   }
 }
 

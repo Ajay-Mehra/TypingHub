@@ -270,6 +270,14 @@
         // near-empty pages (AdSense allows ads only beside real content).
         var AD_FREE = /^\/(courses(\/|$)|typing-course(\/|$)|user(\/|$)|affiliate(\/|$)|partners(\/|$)|request-a-course|admin)/;
         window.thAdsAllowed = function (path) { return !AD_FREE.test(path || '/'); };
+        // Set before body parsing so eligible manual slots also reserve their
+        // responsive space in the first HTML snapshot.
+        function reserveAdSpace() {
+          if (document.documentElement && window.navigator && !window.navigator.webdriver) {
+            document.documentElement.classList.toggle('th-ads-enabled', window.thAdsAllowed(window.location.pathname));
+          }
+        }
+        reserveAdSpace();
 
         function appendScript(src, id, crossOrigin) {
           if (document.getElementById(id)) return;
@@ -305,7 +313,7 @@
         }
         // The router calls this after each navigation, so a visit that started
         // on an ad-free page still gets ads once it reaches an ordinary page.
-        window.thMaybeLoadAds = function () { if (loaded) loadAds(); };
+        window.thMaybeLoadAds = function () { reserveAdSpace(); if (loaded) loadAds(); };
 
         function load() {
           if (loaded) return;

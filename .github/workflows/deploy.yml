@@ -50,6 +50,13 @@ jobs:
         run: node react-frontend/scripts/mobile-toolbar.test.cjs
       - name: Check late ad responses and resize visibility
         run: node react-frontend/scripts/ad-slot.test.cjs
+      - name: Check public first-paint data and read-only catalogue queries
+        run: node backend/tests/public_first_paint.test.js
+      - name: Check snapshot stability with delayed public APIs
+        run: node react-frontend/scripts/cwv-first-paint.test.cjs
+      - name: Check public bootstrap, catalogue reuse and admin invalidation
+        working-directory: react-frontend
+        run: npm test -- --watchAll=false --runInBand --runTestsByPath src/services/__tests__/courseService.test.ts src/pages/__tests__/BlogBootstrap.test.tsx
       - name: Check session bootstrap and course access
         working-directory: react-frontend
         run: npm test -- --watchAll=false --runInBand --runTestsByPath src/contexts/__tests__/AuthContext.test.tsx src/contexts/__tests__/CourseContext.test.tsx src/utils/__tests__/fetchInterceptor.test.ts

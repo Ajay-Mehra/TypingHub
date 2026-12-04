@@ -40,3 +40,16 @@ assert.deepEqual(withVisiblePassageFallback('custom-typing-test',emptyLists,'Per
 const paid=[{category:'Delhi High Court Course',passages:[]}];
 assert.deepEqual(withVisiblePassageFallback('unexpected-route',paid,'Private'),paid,'never bootstrap a course alias');
 console.log('Passage bootstrap checks passed: visible public fallback, real catalogue, denial and private-input boundaries.');
+
+const { minimalPracticeRows } = require('./route-assets');
+const bank = [
+  { title: '10. Later English', content: 'Later reference.', language: 'english', practiceRoute: 'english-typing-test', contentHash: 'later' },
+  { title: '2. First English', content: 'Starting reference.', language: 'english', practiceRoute: 'english-typing-test', contentHash: 'first' },
+  { title: '1. Hindi', content: 'हिन्दी अभ्यास।', language: 'hindi', practiceRoute: 'hindi-typing-paragraph', contentHash: 'hindi' }
+];
+assert.deepEqual(minimalPracticeRows(bank, ['english', 'hindi']).map(row => row.contentHash), ['first', 'hindi']);
+assert.deepEqual(minimalPracticeRows(bank, ['english'], bank[0].content), [bank[0]], 'Preserve the currently visible reference, including its route/hash metadata');
+assert.deepEqual(minimalPracticeRows(bank, ['hindi']), [bank[2]], 'A Hindi bootstrap does not borrow an English reference');
+assert.deepEqual(minimalPracticeRows([], ['english', 'hindi']), []);
+assert.equal(bank.length, 3, 'The full bank is preserved for async loading and the visible library');
+console.log('Minimal normal-practice bootstrap checks passed: one own reference per language, visible selection and full-bank preservation.');

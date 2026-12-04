@@ -59,4 +59,17 @@ function withVisiblePassageFallback(route, categories, visiblePassage, deniedCat
   return [{ ...primary, passages: [{ title: 'Practice Passage', content: visiblePassage.trim() }] }, ...categories.slice(1)];
 }
 
-module.exports = { withRouteAssets, deferSnapshotMain, compactPassageMarkup, withVisiblePassageFallback };
+// Match the request-time normal-practice HTML: just one starting reference per
+// supported language. The full public bank still loads asynchronously and the
+// prerendered paragraph library remains intact. Keep the visible reference.
+function minimalPracticeRows(rows, languages, visiblePassage = '') {
+  const languageOf = row => row.language || (/\p{Script=Devanagari}/u.test(row.content || '') ? 'hindi' : 'english');
+  return languages.flatMap(language => {
+    const own = rows.filter(row => row && typeof row.content === 'string' && row.content.trim() && languageOf(row) === language);
+    const visible = own.find(row => row.content === visiblePassage);
+    const first = visible || own.slice().sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), language === 'hindi' ? 'hi' : undefined, { numeric: true }))[0];
+    return first ? [first] : [];
+  });
+}
+
+module.exports = { withRouteAssets, deferSnapshotMain, compactPassageMarkup, withVisiblePassageFallback, minimalPracticeRows };

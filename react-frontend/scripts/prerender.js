@@ -4,7 +4,7 @@ const http = require('http');
 const path = require('path');
 const puppeteer = require('puppeteer');
 const { execFileSync } = require('child_process');
-const { withRouteAssets, deferSnapshotMain, compactPassageMarkup, withVisiblePassageFallback } = require('./route-assets');
+const { withRouteAssets, deferSnapshotMain, compactPassageMarkup, withVisiblePassageFallback, minimalPracticeRows } = require('./route-assets');
 const { fetchJsonEndpoint } = require('./prerender-fetch');
 const {
   applyBlogArticleSnapshot,
@@ -14,6 +14,7 @@ const {
 } = require(path.join(__dirname, '../../backend/utils/blogCrawlerHtml'));
 const { applyExamPageSnapshot, examUniqueCopy, examPageTitle } = require(path.join(__dirname, '../../backend/utils/examCrawlerHtml'));
 const { keywordPages } = require(path.join(__dirname, '../src/data/keywordPages'));
+const { applyCourseLandingSnapshot } = require('../../backend/utils/courseLandingHtml');
 const { ogImageFor } = require(path.join(__dirname, '../src/data/ogImages'));
 
 // CRA supports BUILD_PATH. Prerender the same staging directory so a deploy
@@ -1062,8 +1063,23 @@ const prerenderCrawlerPages = async (pageDefs) => {
     const origin = `http://127.0.0.1:${address.port}`;
     browser = await puppeteer.launch(BROWSER_LAUNCH);
 
+    const capturePage = async (viewport) => {
+      for (let attempt = 0; ; attempt++) {
+        try { return await attachPageHooks(browser, origin, viewport); }
+        catch (error) {
+          // Chrome can lose its startup target session between crawler groups
+          // on Windows. Retry only target creation, with a fresh browser;
+          // page errors, rendering assertions and navigation failures still fail.
+          if (attempt >= 2 || !/Target\.createTarget.*Session with given id not found/i.test(error.message)) throw error;
+          console.warn(`[Prerender] Restarting Chrome after target-session failure (${attempt + 1}/2).`);
+          await browser.close().catch(() => {});
+          browser = await puppeteer.launch(BROWSER_LAUNCH);
+        }
+      }
+    };
+
     for (const pageDef of pageDefs) {
-      const capture = await attachPageHooks(browser, origin, {
+      const capture = await capturePage({
         width: 1365,
         height: 768,
         deviceScaleFactor: 1
@@ -1172,6 +1188,7 @@ const prerenderCrawlerPages = async (pageDefs) => {
         `<div id="root" data-prerendered="${pageDef.route}">${snapshot.markup}</div>`
       );
       html = withRouteAssets(html, assets);
+      if (pageDef.route === 'typing-course') html = applyCourseLandingSnapshot(html, publishedCourses);
       // Keep the public passage available when React replaces the crawler
       // snapshot. Otherwise the visible text disappears until a second API
       // request finishes, making that later paint the mobile LCP again.
@@ -1181,7 +1198,10 @@ const prerenderCrawlerPages = async (pageDefs) => {
           const category = decodeURIComponent(pathname.slice('/api/passages/test/'.length));
           const list = await loadFreePassages(pathname);
           const rows = category === GENERAL_PRACTICE_CATEGORY && list.some(p => p.practiceBank === GENERAL_PRACTICE_BANK)
-            ? ['english', 'hindi'].flatMap(language => dailyPassages(list.filter(p => p.language === language), practiceDay())) : list.slice(0, 100);
+            ? ['english', 'hindi'].flatMap(language => dailyPassages(list.filter(p => p.language === language), practiceDay()))
+            : normalPracticeByCategory[category]
+              ? minimalPracticeRows(list, normalPracticeByCategory[category].languages, snapshot.visiblePassage)
+              : list.slice(0, 100);
           return { category, passages: rows.map(p => ({
             content: p.content,
             ...(typeof p.title === 'string' ? { title: p.title } : {}),
@@ -1211,7 +1231,7 @@ const prerenderCrawlerPages = async (pageDefs) => {
       fs.writeFileSync(routeFile, html, 'utf8');
       await page.close();
 
-      const verification = await attachPageHooks(browser, origin, {
+      const verification = await capturePage({
         width: 1365,
         height: 768,
         deviceScaleFactor: 1

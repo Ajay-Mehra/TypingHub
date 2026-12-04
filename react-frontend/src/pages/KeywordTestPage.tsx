@@ -28,7 +28,7 @@ import './TypingTest.css';
 import '../components/common/TrustExploreLinks.css';
 import AdSlot from '../components/common/AdSlot';
 import './KeywordTestPage.css';
-import { keywordPages } from '../data/keywordPages';
+import { readKeywordData } from '../data/keywordPages/loadKeywordData';
 import { krutiToUnicode, krutiUnsupportedChars, unicodeToKruti } from '../typing/krutidevConvert';
 import { SSC_TYPING, computeGrossWpm, computeNetWpm } from '../typing/sscFormulas';
 import { normalPracticeConfig } from '../utils/normalPracticeConfig';
@@ -414,7 +414,7 @@ const renderSection = (input: Section, key: number, library?: React.ReactNode, b
 };
 
 const KeywordTestPage: React.FC<{ slug: string }> = ({ slug }) => {
-  const page = (keywordPages as KeywordPage[]).find((p) => p.slug === slug) as KeywordPage;
+  const page = readKeywordData(slug);
   const [bank, setBank] = useState<{rows: PassageDetails[]; language:'english'|'hindi'; locked:boolean}>({rows:[],language:'english',locked:false});
   const [request, setRequest] = useState({hash:'',id:0});
   const receivePassages = useCallback((rows:PassageDetails[],language:'english'|'hindi',locked:boolean)=>setBank({rows,language,locked}),[]);

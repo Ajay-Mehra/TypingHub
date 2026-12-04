@@ -14,10 +14,10 @@ import ScrollToTop from './components/ScrollToTop';
 import ScrollToTopButton from './components/ScrollToTopButton';
 import RouteAnalyticsTracker from './components/common/RouteAnalyticsTracker';
 import CourseReferralCapture from './components/common/CourseReferralCapture';
-import { warmupGoogleGsi } from './utils/googleGsi';
 import { ADMIN_DEPARTMENTS } from './admin/constants/departments';
 import Home from './pages/Home';
 import { keywordPageSlugs } from './data/keywordPages/slugs';
+import { preloadKeywordData } from './data/keywordPages/loadKeywordData';
 
 // Trust pages are split out of the Home bundle. When one is opened directly,
 // index.tsx awaits preloadRoute() before the first render, so the crawler HTML
@@ -51,8 +51,12 @@ const PRELOAD_ROUTES: Record<string, PreloadablePage> = {
 /** Resolves once the page for `pathname` can render without suspending; null when no preload applies. */
 export const preloadRoute = (pathname: string): Promise<void> | null => {
   const page = PRELOAD_ROUTES[pathname.replace(/\/+$/, '') || '/'];
-  const keywordPage = keywordPageSlugs.includes(pathname.replace(/^\/|\/+$/g, '')) ? KeywordTestPage : null;
-  return (page || keywordPage)?.preload().catch(() => undefined) || null;
+  const slug = pathname.replace(/^\/|\/+$/g, '');
+  if (keywordPageSlugs.includes(slug)) {
+    return Promise.all([KeywordTestPage.preload(), preloadKeywordData(slug)]).then(() => undefined).catch(() => undefined);
+  }
+  if (/^blog\/[^/]+$/.test(slug)) return IndividualBlog.preload().catch(() => undefined);
+  return page?.preload().catch(() => undefined) || null;
 };
 
 const DepartmentGate = lazy(() => import('./admin/components/Dashboard/DepartmentGate'));
@@ -105,7 +109,7 @@ const Certificate = lazyWithPreload(() => import('./pages/Certificate'));
 const Blog = lazyWithPreload(() => import('./pages/Blog'));
 const TypeGear = lazyWithPreload(() => import('./pages/TypeGear'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
-const IndividualBlog = lazy(() => import('./pages/IndividualBlog'));
+const IndividualBlog = lazyWithPreload(() => import('./pages/IndividualBlog'));
 const Declaration = lazyWithPreload(() => import('./pages/Declaration'));
 const RefundPolicy = lazyWithPreload(() => import('./pages/RefundPolicy'));
 const PhotoCredits = lazyWithPreload(() => import('./pages/PhotoCredits'));
@@ -375,10 +379,6 @@ const App = () => {
       const cleanHost = window.location.hostname.replace(/^www\./, '');
       window.location.replace(`https://${cleanHost}${window.location.pathname}${window.location.search}`);
     }
-  }, []);
-
-  React.useEffect(() => {
-    warmupGoogleGsi();
   }, []);
 
   return (

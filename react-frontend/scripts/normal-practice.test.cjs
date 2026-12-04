@@ -67,38 +67,64 @@ const passageReady=()=>{
    await page.waitForFunction(text=>document.querySelector('.sample-text')?.textContent!==text,{},expected);
    states.push({slug:profile.slug,width,passages:count,overflow:false});
   }
+  const clickParagraph = async index => {
+   const selector = `.kw-passage:nth-child(${index}) button`;
+   // Reveal the control before pointer activation, with its focus/scroll
+   // layout settled before Puppeteer asks for mouse coordinates.
+   await page.focus(selector);
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await page.click(selector);
+  };
   // Exact paragraph selection, consume-once request, and repeat request after manual choice.
   await page.setViewport({width:390,height:844});await page.goto(origin+'/typing-test-paragraph',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelectorAll('.kw-passage').length===12 &&
     Array.from(document.querySelectorAll('.kw-passage > button')).every(button=>!button.disabled));
   const articles=await page.$$eval('.kw-passage',nodes=>nodes.map(n=>({text:n.querySelector('.kw-passage-text').textContent,meta:n.querySelector('.kw-passage-meta').textContent})));
   assert(articles[0].meta.includes((Math.round(articles[0].text.length/5/30*10)/10)+' min'));
-  await page.click('.kw-passage:nth-child(2) button');await page.waitForFunction(text=>document.querySelector('.sample-text')?.textContent===text,{},normalise(articles[1].text));
+  await clickParagraph(2);await page.waitForFunction(text=>document.querySelector('.sample-text')?.textContent===text,{},normalise(articles[1].text));
   await page.waitForFunction(()=>scrollY<1);
   await page.waitForFunction(()=>scrollY<1 && document.querySelector('.typing-test-container').getBoundingClientRect().top>=0);
   await page.click('[aria-label="Open passage library"]');await page.waitForSelector('.th-passage-choice[data-passage-index="2"]');await page.click('.th-passage-choice[data-passage-index="2"]');
   await page.waitForFunction(text=>document.querySelector('.sample-text')?.textContent===text,{},normalise(articles[2].text));
   await new Promise(r=>setTimeout(r,200));assert.equal(await page.$eval('.sample-text',e=>e.textContent),normalise(articles[2].text),'old request cannot force selection back');
-  await page.click('.kw-passage:nth-child(2) button');await page.waitForFunction(text=>document.querySelector('.sample-text')?.textContent===text,{},normalise(articles[1].text));
+  await clickParagraph(2);await page.waitForFunction(text=>document.querySelector('.sample-text')?.textContent===text,{},normalise(articles[1].text));
   const clickControl=async text=>{for(const button of await page.$$('.control-buttons button'))if((await button.evaluate(e=>e.textContent)).trim()===text){await button.click();return;}throw Error('Missing '+text);};
   await clickControl('Start');await page.waitForSelector('textarea:not([disabled])');await page.type('textarea',normalise(articles[1].text).slice(0,60),{delay:10});
   assert(await page.$$eval('.kw-passage > button',buttons=>buttons.every(b=>b.disabled)),'active paragraph buttons locked');
   await clickControl('Pause');assert(await page.$$eval('.kw-passage > button',buttons=>buttons.every(b=>b.disabled)),'paused paragraph buttons locked');
   await page.screenshot({path:path.join(output,'paragraph-mobile.png')});
   // Route navigation through React links resets source, selection and attempt state.
-  const related=await page.$('a[href="/english-typing-test"]');assert(related,'related English page link');await related.click();
+  const related=await page.$('a[href="/english-typing-test"]');assert(related,'related English page link');
+  await related.focus();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await related.click();
   const englishExpected=normalise(banks.get('english-typing-test')[0].content);
   await page.waitForFunction(text=>location.pathname==='/english-typing-test'&&document.querySelector('.sample-text')?.textContent===text,{},englishExpected);
   assert.equal(await page.$eval('textarea',e=>e.value),'');
+  // Hindi guides must select their own reference and leave the deferred
+  // footer reachable by keyboard.
+  await page.goto(origin+'/hindi-typing-paragraph',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.querySelectorAll('.kw-passage > button:not(:disabled)').length===12);
+  const hindiChoice=await page.$eval('.kw-passage:nth-child(2) .kw-passage-text',e=>e.textContent);
+  await clickParagraph(2);
+  await page.waitForFunction(text=>document.querySelector('.sample-text')?.textContent===text,{},normalise(hindiChoice));
+  await page.waitForFunction(()=>scrollY<1);
+  const keyboardChoice=await page.$eval('.kw-passage:nth-child(3) .kw-passage-text',e=>e.textContent);
+  await page.focus('.kw-passage:nth-child(3) button');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(text=>document.querySelector('.sample-text')?.textContent===text,{},normalise(keyboardChoice));
+  await page.waitForFunction(()=>scrollY<1);
+  await page.focus('footer a[href="/privacy-policy"]');
+  await page.waitForFunction(()=>{const link=document.querySelector('footer a[href="/privacy-policy"]');const box=link?.getBoundingClientRect();return document.activeElement===link&&box.top>=0&&box.bottom<=innerHeight;});
   apiFailure=true;await page.goto(origin+'/hindi-typing-paragraph',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(passageReady);
   const own=await page.$eval('.sample-text',e=>e.textContent);assert(own.includes('hindi-typing-paragraph')||process.env.NORMAL_PRACTICE_PACKAGES);
   await new Promise(r=>setTimeout(r,400));assert.equal(await page.$eval('.sample-text',e=>e.textContent),own,'own HTML cache survives API outage');
   assert.equal(errors.length,0,errors.join('\n'));assert.deepEqual(writes,[]);
   fs.writeFileSync(path.join(output,'VERIFICATION.json'),JSON.stringify({states,errors,writes,paragraphSelection:true,consumeOnce:true,routeIsolation:true,ownOutageCache:true},null,2));
-  console.log(`PASS normal practice: ${states.length} route/viewport states, exact paragraph selection/reselection, active lock, SPA route isolation, bootstrap/outage and zero API writes.`);
+  console.log(`PASS normal practice: ${states.length} route/viewport states, English/Hindi paragraph selection/reselection, footer focus, active lock, SPA route isolation, bootstrap/outage and zero API writes.`);
  }catch(error){
-  if(page){console.error('DIAGNOSTIC',await page.evaluate(()=>({url:location.href,scrollY,viewport:innerHeight,top:document.querySelector('.typing-test-container')?.getBoundingClientRect().top,bodyHeight:document.documentElement.scrollHeight,buttons:Array.from(document.querySelectorAll('.kw-passage button')).slice(0,3).map(e=>({disabled:e.disabled,text:e.textContent}))})));await page.screenshot({path:path.join(output,'failure.png')});}
+  if(page){console.error('DIAGNOSTIC',await page.evaluate(()=>({url:location.href,scrollY,viewport:innerHeight,top:document.querySelector('.typing-test-container')?.getBoundingClientRect().top,bodyHeight:document.documentElement.scrollHeight,focused:document.activeElement?.getAttribute('href'),footerTop:document.querySelector('footer a[href="/privacy-policy"]')?.getBoundingClientRect().top,buttons:Array.from(document.querySelectorAll('.kw-passage button')).slice(0,3).map(e=>({disabled:e.disabled,text:e.textContent}))})));await page.screenshot({path:path.join(output,'failure.png')});}
   throw error;
  }finally{await browser.close();server.close();Passage.find=old.find;Publication.findById=old.pub;cache.clear();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

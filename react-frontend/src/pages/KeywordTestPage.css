@@ -3,6 +3,32 @@
    the Kruti Dev converter need rules of their own, in the same palette and
    type scale. */
 
+/* Native smooth focus scrolling keeps a stale destination when skipped
+   content reveals. Focus scrolls immediately; explicit test-button smooth
+   scrolls remain unchanged. Older browsers keep their natural layout. */
+@supports selector(:has(*)) {
+  html:has(.kw-passages):focus-within {
+    scroll-behavior: auto;
+  }
+
+  .typing-test-page .kw-passage {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 800px;
+  }
+
+  @media (max-width: 900px) {
+    .typing-test-page:has(.kw-passages) .typing-test-info-section .tt-section {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 700px;
+    }
+
+    .app:has(.kw-passages) > footer {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 1200px;
+    }
+  }
+}
+
 .typing-test-page .kw-list {
   margin: 0;
   padding: 14px 16px 14px 34px;

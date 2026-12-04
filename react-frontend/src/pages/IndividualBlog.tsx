@@ -29,6 +29,7 @@ import {
 import axios from 'axios';
 import { API_CONFIG } from '../config/api';
 import { queryCache } from '../utils/queryCache';
+import { readPublicBootstrap } from '../utils/publicPageBootstrap';
 import {
   SITE,
   adjacentArticles,
@@ -281,16 +282,8 @@ const toCatalogItem = (raw: any): CatalogItem => ({
 const loadCatalog = async (): Promise<CatalogItem[]> => {
   const cached = queryCache.get(CATALOG_KEY, 300000);
   if (cached) return cached;
-  const items: CatalogItem[] = [];
-  let page = 1;
-  let more = true;
-  while (more && page <= 5) {
-    const response = await axios.get(`${API_CONFIG.BASE_URL}/blogs?limit=100&page=${page}`);
-    const batch = Array.isArray(response.data) ? response.data : (response.data?.blogs || []);
-    items.push(...batch.filter((b: any) => b && (b.slug || b._id) && b.title).map(toCatalogItem));
-    more = Boolean(response.data?.hasMore);
-    page += 1;
-  }
+  const response = await axios.get(`${API_CONFIG.BASE_URL}/blogs/catalog`);
+  const items = (response.data?.blogs || []).filter((b: any) => b && (b.slug || b._id) && b.title).map(toCatalogItem);
   queryCache.set(CATALOG_KEY, items, 600000);
   return items;
 };
@@ -309,14 +302,17 @@ const IndividualBlog: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const isPreviewRoute = location.pathname === '/blog/preview';
+  const initial = readPublicBootstrap('th-blog-bootstrap');
+  const initialBlog: Blog | null = !isPreviewRoute && initial?.blog
+    && (initial.blog.slug === id || initial.blog._id === id) ? initial.blog : null;
 
-  const [blog, setBlog] = useState<Blog | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [blog, setBlog] = useState<Blog | null>(() => initialBlog);
+  const [loading, setLoading] = useState(() => !initialBlog);
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [copied, setCopied] = useState(false);
   const [liked, setLiked] = useState(false);
-  const [catalog, setCatalog] = useState<CatalogItem[]>([]);
+  const [catalog, setCatalog] = useState<CatalogItem[]>(() => initialBlog && Array.isArray(initial?.catalog) ? initial.catalog.map(toCatalogItem) : []);
   const [navSearch, setNavSearch] = useState('');
   const articleRef = useRef<HTMLElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -377,10 +373,19 @@ const IndividualBlog: React.FC = () => {
     setNotFound(false);
 
     const cacheKey = `blog:${identifier}`;
+    const initial = readPublicBootstrap('th-blog-bootstrap');
+    if (initial?.blog && Date.now() - initial.generatedAt < 120000
+      && (initial.blog.slug === identifier || initial.blog._id === identifier) && !queryCache.get(cacheKey, 120000)) {
+      queryCache.set(cacheKey, initial.blog, 600000);
+      if (Array.isArray(initial.catalog)) queryCache.set(CATALOG_KEY, initial.catalog.map(toCatalogItem), 600000);
+    }
     const cached = queryCache.get(cacheKey, 120000);
     if (cached) {
       setBlog(cached);
       setLoading(false);
+      if (cached.slug && cached.slug !== identifier) {
+        navigate(`/blog/${cached.slug}${window.location.hash}`, { replace: true });
+      }
       afterLoad(cached);
       return;
     }

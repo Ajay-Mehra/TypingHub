@@ -185,7 +185,9 @@
 
 #home-page .home-deferred-content-marker {
   width: 100%;
-  height: 1px;
+  /* Keep the footer below the deferred sections while they mount. A 1px
+     marker let the footer enter the viewport, then jump away on scrolling. */
+  height: 5600px;
   margin: 0;
   padding: 0;
   pointer-events: none;
