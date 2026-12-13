@@ -9,14 +9,21 @@ const isLoopbackOrigin = (targetUrl) => {
   }
 };
 
-const fetchWithTimeout = async (url, ms = 15000, fetchImpl = fetch) => {
+const fetchWithTimeout = async (url, ms = 15000, fetchImpl = fetch, bufferBody = false) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetchImpl(url, {
+    const response = await fetchImpl(url, {
       headers: { Accept: 'application/json' },
       signal: controller.signal
     });
+    // fetch resolves at headers. Keep the same abort signal/deadline through
+    // the successful JSON body, otherwise a stalled chunk can hang prerender.
+    if (bufferBody && response.ok && response.body) {
+      const body = await response.arrayBuffer();
+      return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+    }
+    return response;
   } finally {
     clearTimeout(timer);
   }
@@ -37,7 +44,7 @@ const fetchJsonEndpoint = async (url, label = 'resource', options = {}) => {
 
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      const response = await fetchWithTimeout(url, timeoutMs, fetchImpl);
+      const response = await fetchWithTimeout(url, timeoutMs, fetchImpl, true);
       if (response.ok || (response.status >= 400 && response.status < 500 && response.status !== 429)) {
         return response;
       }

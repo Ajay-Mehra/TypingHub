@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const http = require('node:http');
 const { fetchJsonEndpoint, fetchWithTimeout, isLoopbackOrigin } = require('./prerender-fetch');
 
 (async () => {
@@ -70,5 +71,38 @@ const { fetchJsonEndpoint, fetchWithTimeout, isLoopbackOrigin } = require('./pre
     /aborted/
   );
 
-  console.log('PASS prerender-fetch: loopback fast-fail, remote retry on abort/503, 403 immediate exit, timeout abort.');
+  // A response can send headers immediately and then stall in its JSON body.
+  // Use real streamed HTTP rather than a fetch stub that only delays headers.
+  let streamedCalls = 0;
+  let alwaysStall = false;
+  const server = http.createServer((_req, res) => {
+    streamedCalls += 1;
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    if (alwaysStall || streamedCalls < 3) res.write('[');
+    else res.end('[{"title":"body recovered"}]');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  let deadline;
+  try {
+    await Promise.race([
+      (async () => {
+        const response = await fetchJsonEndpoint('https://example.test/streamed', 'streamed-body', {
+          fetchImpl: (_url, init) => fetch(origin, init), remoteTimeoutMs: 300, retryDelayMs: 0,
+        });
+        assert.deepEqual(await response.json(), [{ title: 'body recovered' }]);
+        assert.equal(streamedCalls, 3, 'Incomplete remote bodies must time out and retry');
+        streamedCalls = 0; alwaysStall = true;
+        await assert.rejects(() => fetchJsonEndpoint(origin, 'local-stream', { localTimeoutMs: 300 }), /abort/i);
+        assert.equal(streamedCalls, 1, 'Incomplete loopback bodies must fail after one attempt');
+      })(),
+      new Promise((_resolve, reject) => { deadline = setTimeout(() => reject(new Error('Streamed response body exceeded its request deadline')), 5000); }),
+    ]);
+  } finally {
+    clearTimeout(deadline);
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+  }
+
+  console.log('PASS prerender-fetch: loopback fast-fail, remote abort/503 retry, 403 immediate exit, header and streamed-body deadlines.');
 })();

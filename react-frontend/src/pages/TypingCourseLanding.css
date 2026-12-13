@@ -1962,9 +1962,23 @@
     scroll-behavior: auto;
   }
 
-  .typing-course-landing .tcl-slider-card-item:nth-child(n+5) > .course-card {
+  .typing-course-landing .tcl-slider-card-item:nth-child(n+5) > .course-card:not(.course-card--featured) {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 420px;
+  }
+
+  /* Paint containment must leave room for the ribbon above Featured cards.
+     Browsers without an expanded clip edge keep those cards in normal flow. */
+  @supports (overflow-clip-margin: 24px) {
+    .typing-course-landing .course-card--featured {
+      overflow-clip-margin: 24px;
+    }
+
+    .typing-course-landing .tcl-slider-card-item:nth-child(n+5) > .course-card--featured {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 420px;
+    }
+
   }
 
   .typing-course-landing > section:not(.tcl-courses-section) {

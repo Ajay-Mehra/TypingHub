@@ -14,14 +14,14 @@ const frontend = path.resolve(__dirname, '..');
 const build = path.resolve(frontend, process.env.BUILD_PATH || 'build');
 const baseline = process.argv.includes('--baseline');
 const courses = [
-  { _id: 'course-complete', courseId: 'complete-typing-course', title: 'Complete Typing Course', discountedPrice: 199, originalPrice: 399, validityMonths: 6, category: 'General', features: [], isActive: true },
-  { _id: 'course-all', courseId: 'all-courses-access', title: 'All Courses Access Pass', discountedPrice: 349, originalPrice: 799, validityMonths: 12, category: 'General', features: [], isActive: true },
-  { _id: 'course-cgl', courseId: 'ssc-cgl', title: 'SSC CGL Typing Course', discountedPrice: 79, originalPrice: 199, validityMonths: 6, category: 'SSC', features: [], isActive: true }
+  { _id: 'course-complete', courseId: 'complete-typing-course', title: 'Complete Typing Course', discountedPrice: 199, originalPrice: 399, validityMonths: 6, category: 'General', features: [], isActive: true, featured: true },
+  { _id: 'course-all', courseId: 'all-courses-access', title: 'All Courses Access Pass', discountedPrice: 349, originalPrice: 799, validityMonths: 12, category: 'General', features: [], isActive: true, featured: true },
+  { _id: 'course-cgl', courseId: 'ssc-cgl', title: 'SSC CGL Typing Course', discountedPrice: 79, originalPrice: 199, validityMonths: 6, category: 'SSC', features: [], isActive: true, featured: true }
 ];
 for (const id of ['ssc-chsl', 'rrb-ntpc', 'supreme-court-jca', 'delhi-high-court', 'csir-jsa']) {
-  courses.push({ ...courses[2], _id: `course-${id}`, courseId: id, title: `${id.toUpperCase()} Typing Course` });
+  courses.push({ ...courses[2], _id: `course-${id}`, courseId: id, title: `${id.toUpperCase()} Typing Course`, featured: ['ssc-chsl', 'rrb-ntpc'].includes(id) });
 }
-const coupons = [{ _id: 'local-coupon', code: 'XMAS15', discountType: 'percentage', discountValue: 15, appliesTo: ['all'], validTo: new Date(Date.now() + 7 * 86400000).toISOString() }];
+const coupons = process.env.CWV_WITHOUT_OFFER ? [] : [{ _id: 'local-coupon', code: 'XMAS15', discountType: 'percentage', discountValue: 15, appliesTo: ['all'], validTo: new Date(Date.now() + 7 * 86400000).toISOString() }];
 const article = { _id: 'local-article', slug: 'cwv-local-article', title: 'A steady routine for typing practice', content: '<h2>Daily practice</h2><p>Keep a steady pace and focus on accurate words. Review the result before your next attempt.</p>'.repeat(16), image: '/images/og/home.jpg', category: 'typing-tips', createdAt: '2026-12-01', updatedAt: '2026-12-01', readTime: 4, author: 'TypingHub Editorial', views: 0, likes: 0 };
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 const requests = [];
@@ -87,11 +87,13 @@ async function apiFixture(route) {
   const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'], ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}) });
   const results = [];
   try {
-    for (const width of [390, 1365]) {
+    for (const width of (process.env.CWV_WIDTHS || '390,1365').split(',').map(Number)) {
       if (process.env.CWV_WIDTH && width !== Number(process.env.CWV_WIDTH)) continue;
       for (const route of ['/typing-course', '/blog/cwv-local-article', '/', '/mp-cpct-test', '/hindi-typing-paragraph']) {
         if (process.env.CWV_ROUTE && route !== process.env.CWV_ROUTE) continue;
         const page = await browser.newPage();
+        const runtimeErrors = [];
+        page.on('pageerror', error => runtimeErrors.push(error.message));
         await page.setViewport({ width, height: 844, deviceScaleFactor: 1 });
         await page.setRequestInterception(true);
         page.on('request', async req => {
@@ -116,9 +118,17 @@ async function apiFixture(route) {
         });
         const client = await page.target().createCDPSession();
         if (width < 600) await client.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-        const selector = route === '/typing-course' ? '.tcl-festive' : route.startsWith('/blog/') ? '.ind-article-body' : '';
+        const selector = route === '/typing-course' ? coupons.length ? '.tcl-festive' : '.tcl-courses-header-text' : route.startsWith('/blog/') ? '.ind-article-body' : '';
         await page.evaluateOnNewDocument(selector => {
           Object.defineProperty(navigator, 'webdriver', { get: () => false });
+          // Before Chrome 128 client rects divide out CSS zoom, whereas
+          // screenshot pixels and native mouse coordinates include it.
+          window.cwvRect = element => {
+            const r = element.getBoundingClientRect();
+            let zoom = 1;
+            if (element.currentCSSZoom === undefined) for (let node = element; node; node = node.parentElement) zoom *= parseFloat(getComputedStyle(node).getPropertyValue('zoom')) || 1;
+            return { x: r.x * zoom, y: r.y * zoom, left: r.left * zoom, right: r.right * zoom, top: r.top * zoom, bottom: r.bottom * zoom, width: r.width * zoom, height: r.height * zoom };
+          };
           window.metrics = { lcp: 0, cls: 0, sessions: [], shifts: [], longTasks: [], interactions: [], gaps: 0, appeared: false, presentAtDomReady: false };
           for (const type of ['largest-contentful-paint', 'layout-shift', 'longtask', 'event']) {
             try {
@@ -231,45 +241,89 @@ async function apiFixture(route) {
         if (!baseline) assert.ok(metrics.cls <= 0.1, `${route} scroll/reveal CLS ${metrics.cls}`);
         if (!baseline) assert.equal(metrics.overflow, false, `${route} at ${width}px overflows`);
         if (route === '/typing-course') {
-          const directory = path.resolve(frontend, '..', 'tmp', 'cwv-verified');
+          const leadingCard = await page.$eval('.tcl-slider-card-item .course-card', element => getComputedStyle(element).contentVisibility);
+          if (!baseline) assert.equal(leadingCard, 'visible', 'Leading cards keep their existing natural layout with and without an offer');
+          const directory = path.resolve(frontend, '..', process.env.CWV_ARTIFACT_DIR || 'tmp/cwv-verified');
           fs.mkdirSync(directory, { recursive: true });
           await page.screenshot({ path: path.join(directory, `typing-course-${width}.png`) });
+          if (process.env.CWV_CHECK_COURSE_UI && width <= 576) {
+            const initialScroll = await page.$eval('.tcl-horizontal-courses-row', element => element.scrollLeft);
+            await page.waitForFunction(previous => document.querySelector('.tcl-horizontal-courses-row').scrollLeft !== previous, { timeout: 7000 }, initialScroll);
+            await page.hover('.tcl-horizontal-courses-row');
+            await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            const pausedScroll = await page.$eval('.tcl-horizontal-courses-row', element => element.scrollLeft);
+            await pause(4300);
+            assert.ok(Math.abs(await page.$eval('.tcl-horizontal-courses-row', element => element.scrollLeft) - pausedScroll) <= 1, 'Course swipe autoplay must keep its mouse pause');
+          }
           await page.focus('.tcl-slider-card-item:nth-child(6) .course-card__title-link');
           await page.waitForFunction(() => {
             const link = document.querySelector('.tcl-slider-card-item:nth-child(6) .course-card__title-link');
             const box = link?.getBoundingClientRect();
             return document.activeElement === link && box.top >= 0 && box.bottom <= innerHeight;
           });
-          if (process.env.CWV_CHECK_PAINT) {
-            const card = '.tcl-slider-card-item:nth-child(6)';
+          if (process.env.CWV_CHECK_COURSE_UI) {
+            await page.waitForFunction(() => {
+              const box = document.querySelector('.tcl-slider-card-item:nth-child(6) .course-card__title-link').getBoundingClientRect();
+              return box.left >= -1 && box.right <= innerWidth + 1;
+            });
+            console.log(`PASS course swipe/autoplay, mouse pause and visible keyboard focus at ${width}px`);
+          }
+          if (process.env.CWV_CHECK_PAINT) for (const cardNumber of [1, 5, 6]) {
+            const card = `.tcl-slider-card-item:nth-child(${cardNumber})`;
+            if (cardNumber !== 6) assert.ok(await page.$(`${card} .course-card__ribbon`), 'Featured fixtures must cover leading and already-contained cards');
             const { PNG } = require('pngjs');
             const capture = async () => {
               await page.$eval(card, element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
-              await page.hover(`${card} .course-card`); await pause(300);
+              const hover = await page.$eval(`${card} .course-card`, element => window.cwvRect(element));
+              await page.mouse.move(hover.x + hover.width / 2, hover.y + hover.height / 2); await pause(300);
               await page.waitForFunction(selector => document.querySelector(selector).getAnimations({ subtree: true }).every(animation => animation.playState !== 'running'), {}, card);
-              const clip = await page.$eval(card, element => { const r = element.getBoundingClientRect(), c = element.querySelector('.course-card').getBoundingClientRect(); const x = Math.max(0, Math.floor(r.x) - 20), y = Math.max(0, Math.floor(r.y) - 20); return { x, y, width: Math.floor(Math.min(innerWidth - x, r.width + 40)), height: Math.floor(Math.min(innerHeight - y, r.height + 40)), box: { left: c.left - x, right: c.right - x, top: c.top - y, bottom: c.bottom - y }, shape: [c.width, c.height] }; });
+              const clip = await page.$eval(card, element => { const r = window.cwvRect(element), c = window.cwvRect(element.querySelector('.course-card')), badge = element.querySelector('.course-card__ribbon'), ribbon = badge ? window.cwvRect(badge) : null; const x = Math.max(0, Math.floor(r.x) - 20), y = Math.max(0, Math.floor(r.y) - 20); return { x, y, width: Math.floor(Math.min(innerWidth - x, r.width + 40)), height: Math.floor(Math.min(innerHeight - y, r.height + 40)), box: { left: c.left - x, right: c.right - x, top: c.top - y, bottom: c.bottom - y }, ribbon: ribbon ? { left: ribbon.left - x, right: ribbon.right - x, top: ribbon.top - y, bottom: ribbon.bottom - y } : null, shape: [c.width, c.height] }; });
               const viewport = PNG.sync.read(await page.screenshot());
+              const neighbors = await page.$eval(card, (element, offset) => [...element.parentElement.querySelectorAll('.course-card')].filter(other => other !== element.querySelector('.course-card')).map(other => { const r = window.cwvRect(other); return { left: r.left - offset.x, right: r.right - offset.x, top: r.top - offset.y, bottom: r.bottom - offset.y }; }), { x: clip.x, y: clip.y });
               const cropped = new PNG({ width: clip.width, height: clip.height });
               PNG.bitblt(viewport, cropped, clip.x, clip.y, clip.width, clip.height, 0, 0);
-              return { pixels: cropped, image: PNG.sync.write(cropped), box: clip.box, shape: clip.shape };
+              const paint = await page.$eval(`${card} .course-card`, element => ({ visibility: getComputedStyle(element).contentVisibility, clipMargin: getComputedStyle(element).overflowClipMargin, containment: getComputedStyle(element).contain }));
+              return { pixels: cropped, image: PNG.sync.write(cropped), box: clip.box, ribbon: clip.ribbon, neighbors, shape: clip.shape, paint };
             };
             const before = await capture();
-            const control = await page.addStyleTag({ content: `${card},${card}>.course-card{content-visibility:visible!important}` });
+            const control = await page.addStyleTag({ content: `${card},${card}>.course-card${cardNumber === 1 ? ',.tcl-slider-card-item:nth-child(-n+4)>.course-card' : ''}{content-visibility:visible!important}` });
             const after = await capture();
-            fs.writeFileSync(path.join(directory, 'card-contained.png'), before.image);
-            fs.writeFileSync(path.join(directory, 'card-natural.png'), after.image);
+            fs.writeFileSync(path.join(directory, `card-${cardNumber}-contained-${width}.png`), before.image);
+            fs.writeFileSync(path.join(directory, `card-${cardNumber}-natural-${width}.png`), after.image);
+            fs.writeFileSync(path.join(directory, `card-${cardNumber}-geometry-${width}.json`), JSON.stringify({ box: before.box, ribbon: before.ribbon, shape: before.shape, paint: before.paint }));
             assert.deepEqual(before.shape, after.shape, 'Visible card geometry must match natural layout');
+            assert.deepEqual(before.ribbon, after.ribbon, 'Featured ribbon geometry must match natural layout');
             assert.equal(before.pixels.width, after.pixels.width); assert.equal(before.pixels.height, after.pixels.height);
-            let outerDifference = 0;
+            let outerDifference = 0, ribbonDifference = 0, outerPoint;
+            const ribbonSamples = [];
             const { left, right, top, bottom } = before.box;
             for (let y = 0; y < before.pixels.height; y++) for (let x = 0; x < before.pixels.width; x++) {
               if (x >= Math.floor(left) && x <= Math.ceil(right) && y >= Math.floor(top) && y <= Math.ceil(bottom)) continue;
+              // The phone crop also contains the next swipe card's edge.
+              // Its ink occludes the target shadow and is not part of it.
+              if (before.neighbors.some(r => x >= Math.floor(r.left) - 1 && x <= Math.ceil(r.right) + 1 && y >= Math.floor(r.top) - 1 && y <= Math.ceil(r.bottom) + 1)) continue;
               const offset = (y * before.pixels.width + x) * 4;
-              for (let channel = 0; channel < 3; channel++) outerDifference = Math.max(outerDifference, Math.abs(before.pixels.data[offset + channel] - after.pixels.data[offset + channel]));
+              const ribbon = before.ribbon;
+              const inRibbon = ribbon && x >= Math.floor(ribbon.left) - 1 && x <= Math.ceil(ribbon.right) + 1 && y >= Math.floor(ribbon.top) - 1 && y <= Math.ceil(ribbon.bottom) + 1;
+              if (inRibbon) ribbonSamples.push({ before: [...before.pixels.data.slice(offset, offset + 3)], after: [...after.pixels.data.slice(offset, offset + 3)] });
+              for (let channel = 0; channel < 3; channel++) {
+                const difference = Math.abs(before.pixels.data[offset + channel] - after.pixels.data[offset + channel]);
+                if (inRibbon) ribbonDifference = Math.max(ribbonDifference, difference);
+                else if (difference > outerDifference) { outerDifference = difference; outerPoint = { x, y }; }
+              }
             }
-            // Allow compositor rounding while catching clipped outer shadows.
-            assert.ok(outerDifference <= 8, `Card hover shadow changed: ${outerDifference}/255`);
-            console.log(`PASS visible course-card geometry and hover shadow (${outerDifference}/255 outer pixel difference)`);
+            // Compare the solid pill, not glyph antialiasing, which differs
+            // between compositor layers. Clipping loses the pill background.
+            const palette = new Map();
+            for (const sample of ribbonSamples) { const key = sample.after.join(','); palette.set(key, (palette.get(key) || 0) + 1); }
+            const background = [...palette].sort((a, b) => b[1] - a[1])[0]?.[0];
+            const backgroundPixels = ribbonSamples.filter(sample => sample.after.join(',') === background);
+            const lostBackground = backgroundPixels.filter(sample => sample.before.some((value, channel) => Math.abs(value - sample.after[channel]) > 160)).length;
+            const backgroundLoss = backgroundPixels.length ? lostBackground / backgroundPixels.length : 0;
+            if (before.ribbon) assert.ok(backgroundPixels.length > 200, 'The above-card ribbon must be visible in the reference crop');
+            assert.ok(backgroundLoss <= 0.1, `Card ${cardNumber} ribbon clipped: ${Math.round(backgroundLoss * 100)}% background lost`);
+            assert.ok(outerDifference <= 8, `Card ${cardNumber} hover shadow changed: ${outerDifference}/255 at ${JSON.stringify(outerPoint)}`);
+            console.log(`PASS course-card ${cardNumber} geometry, ribbon and hover shadow (${Math.round(backgroundLoss * 100)}% pill loss, ${ribbonDifference}/255 glyph difference, ${outerDifference}/255 shadow difference)`);
             await control.evaluate(element => element.remove());
           }
           // Below-fold plan containment must preserve keyboard access too.
@@ -280,6 +334,7 @@ async function apiFixture(route) {
             return document.activeElement === link && box.top >= 0 && box.bottom <= innerHeight;
           });
         }
+        assert.deepEqual(runtimeErrors, [], `${route} must not throw browser runtime errors`);
         await page.close();
       }
     }

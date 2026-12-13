@@ -42,6 +42,11 @@ jobs:
         run: node react-frontend/scripts/prerender-fetch.test.cjs
       - name: Check Analytics loading and collection policy
         run: node react-frontend/scripts/analytics.test.js
+      - name: Check web-vitals privacy and deferred reporting
+        working-directory: react-frontend
+        run: npm test -- --watchAll=false --runInBand --runTestsByPath src/utils/__tests__/webVitalsRum.test.ts
+      - name: Check native LCP attribution across snapshot replacement
+        run: node react-frontend/scripts/web-vitals-rum.test.cjs
       - name: Check read-only affiliate audit isolation
         run: node react-frontend/scripts/affiliate-read-audit.test.cjs
       - name: Check mobile layouts and typing interactions
@@ -53,6 +58,8 @@ jobs:
       - name: Check public first-paint data and read-only catalogue queries
         run: node backend/tests/public_first_paint.test.js
       - name: Check snapshot stability with delayed public APIs
+        env:
+          CWV_CHECK_PAINT: '1'
         run: node react-frontend/scripts/cwv-first-paint.test.cjs
       - name: Check public bootstrap, catalogue reuse and admin invalidation
         working-directory: react-frontend

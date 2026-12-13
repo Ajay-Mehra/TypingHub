@@ -4,7 +4,7 @@ import ReactDOM from 'react-dom/client';
 import { config as fontAwesomeConfig } from '@fortawesome/fontawesome-svg-core';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import './index.css';
-import { startWebVitalsRum } from './utils/webVitalsRum';
+import { prepareWebVitalsRum } from './utils/webVitalsRum';
 import App, { preloadRoute } from './App';
 import { BrowserRouter } from 'react-router-dom';
 
@@ -191,7 +191,7 @@ try {
   if (process.env.NODE_ENV === 'development') {
     reportWebVitals(console.log);
   }
-  startWebVitalsRum();
+  startRumAfterRender();
 } catch (error) {
   console.error('Error rendering app:', error);
   rootElement.replaceChildren();
@@ -205,6 +205,9 @@ try {
 
 // A directly opened trust page loads its chunk first; the crawler HTML stays
 // visible meanwhile. Every other route renders synchronously as before.
+// Capture the LCP target label before React can replace its snapshot node.
+// The full web-vitals library still loads only after the load event/idle.
+const startRumAfterRender = prepareWebVitalsRum();
 const pendingPage = preloadRoute(window.location.pathname);
 if (pendingPage) {
   pendingPage.then(renderApp);
