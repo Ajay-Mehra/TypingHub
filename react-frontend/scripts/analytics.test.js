@@ -62,6 +62,36 @@ for (const hostname of ['typinghub.in', 'www.typinghub.in', 'localhost', '127.0.
   }
 }
 
+// Automated browsers, admin routes, and logged-in admins never download or send GA4.
+for (const scenario of [
+  { hostname: 'typinghub.in', navigator: { webdriver: true } },
+  { hostname: 'typinghub.in', pathname: '/admin/dashboard' },
+  { hostname: 'typinghub.in', pathname: '/admin-secret-9382xj' },
+  { hostname: 'typinghub.in', pathname: '/ssc-cgl-test', adminToken: 'admin-jwt' },
+]) {
+  const appended = [];
+  const frames = [];
+  const timers = [];
+  const context = {
+    location: { hostname: scenario.hostname, pathname: scenario.pathname || '/' },
+    navigator: scenario.navigator,
+    localStorage: { getItem: k => (k === 'admin_accessToken' ? (scenario.adminToken || null) : null) },
+    document: {
+      readyState: 'loading',
+      createElement: () => ({}),
+      getElementById: id => appended.find(script => script.id === id),
+      head: { appendChild: script => appended.push(script) }
+    },
+    addEventListener: () => assert.fail('Disabled analytics must not register load listeners'),
+    requestAnimationFrame: callback => frames.push(callback),
+    setTimeout: (callback, delay) => timers.push({ callback, delay }),
+  };
+  context.window = context;
+  vm.runInNewContext(bootstrap, context);
+  assert.equal(context['ga-disable-G-815F7YF0FN'], true);
+  assert.equal(frames.length + timers.length + appended.length, 0);
+}
+
 // Where paint timing exists, the first (often blank) frame is not enough: the
 // tag waits for the first contentful paint and the fonts it uses, or it lands
 // before the hero text's final paint and Lighthouse counts it towards LCP.
@@ -173,9 +203,19 @@ for (const hostname of ['typinghub.in', 'localhost']) {
   assert.equal(appended[0].crossOrigin, 'anonymous');
 }
 
-// Course pages and private/near-empty pages never load AdSense; other partner
+// Course pages and private/near-empty/timed-exam pages never load AdSense; other partner
 // scripts still load, and the router can bring ads back on an ordinary page.
-for (const [pathname, wantsAds] of [['/courses/ssc-cgl', false], ['/typing-course', false], ['/user/dashboard', false], ['/ssc-cgl-test', true]]) {
+for (const [pathname, wantsAds] of [
+  ['/courses/ssc-cgl', false],
+  ['/typing-course', false],
+  ['/user/dashboard', false],
+  ['/dashboard', false],
+  ['/competition-test', false],
+  ['/competition-results', false],
+  ['/live-exam/6ad38b1af4329ba45d0d8fbb', false],
+  ['/admin/dashboard', false],
+  ['/ssc-cgl-test', true],
+]) {
   const appended = [];
   const timers = [];
   const context = {
@@ -185,7 +225,8 @@ for (const [pathname, wantsAds] of [['/courses/ssc-cgl', false], ['/typing-cours
       createElement: () => ({}),
       getElementById: id => appended.find(script => script.id === id),
       head: { appendChild: script => appended.push(script) },
-      addEventListener: () => {}
+      addEventListener: () => {},
+      documentElement: { classList: { toggle: () => {} } }
     },
     addEventListener: () => {},
     removeEventListener: () => {},
@@ -203,6 +244,40 @@ for (const [pathname, wantsAds] of [['/courses/ssc-cgl', false], ['/typing-cours
     context.thMaybeLoadAds();
     assert.ok(appended.some(script => script.id === 'th-google-adsense'), 'Leaving an ad-free page loads AdSense for the ordinary page');
   }
+}
+
+// Automated browsers and logged-in admin sessions must never fire live AdSense scripts or reserve ad space.
+for (const blockCase of [
+  { name: 'webdriver', navigator: { webdriver: true } },
+  { name: 'admin session', adminToken: 'admin-jwt' },
+]) {
+  const appended = [];
+  const timers = [];
+  const classState = { enabled: false };
+  const context = {
+    location: { hostname: 'typinghub.in', pathname: '/ssc-cgl-test' },
+    navigator: blockCase.navigator,
+    localStorage: { getItem: k => (k === 'admin_accessToken' ? (blockCase.adminToken || null) : null) },
+    document: {
+      readyState: 'complete',
+      createElement: () => ({}),
+      getElementById: id => appended.find(script => script.id === id),
+      head: { appendChild: script => appended.push(script) },
+      addEventListener: () => {},
+      documentElement: { classList: { toggle: (_name, val) => { classState.enabled = Boolean(val); } } }
+    },
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    setTimeout: (handler, delay) => timers.push({ handler, delay })
+  };
+  context.window = context;
+  vm.runInNewContext(adsBootstrap, context);
+  timers[0].handler();
+  context.thMaybeLoadAds();
+  const ids = appended.map(script => script.id);
+  assert.equal(classState.enabled, false, `${blockCase.name} must not enable th-ads-enabled`);
+  assert.equal(ids.includes('th-google-adsense'), false, `${blockCase.name} must not load AdSense`);
+  assert.equal(ids.includes('th-google-fc'), false, `${blockCase.name} must not load Funding Choices`);
 }
 
 // Read one Helmet directive without importing server.js or connecting to Mongo.

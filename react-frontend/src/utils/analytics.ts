@@ -27,11 +27,31 @@ export interface GaItem {
 /** GA4 drops parameter values over 100 characters. */
 const MAX_VALUE = 100;
 
-const analyticsAllowed = (): boolean => {
+/** Current route without query or hash (a query string can carry tokens). */
+export const currentPagePath = (): string => {
+  try {
+    return window.location.pathname || '/';
+  } catch {
+    return '/';
+  }
+};
+
+const isAdminPath = (path: string): boolean => /^\/admin(?:[./-]|$)/i.test(path);
+
+const hasAdminSession = (): boolean => {
+  try {
+    return typeof window !== 'undefined' && Boolean(window.localStorage?.getItem('admin_accessToken'));
+  } catch {
+    return false;
+  }
+};
+
+export const analyticsAllowed = (): boolean => {
   if (typeof window === 'undefined') return false;
   const w = window as any;
   if (w[`ga-disable-${GA_MEASUREMENT_ID}`] === true) return false;
   if (typeof navigator !== 'undefined' && navigator.webdriver) return false;
+  if (isAdminPath(currentPagePath()) || hasAdminSession()) return false;
   return typeof w.gtag === 'function';
 };
 
@@ -53,15 +73,6 @@ export const trackEvent = (name: string, params: EventParams = {}): void => {
     (window as any).gtag('event', name, { ...clean(params), send_to: GA_MEASUREMENT_ID });
   } catch {
     /* Analytics must never break the page. */
-  }
-};
-
-/** Current route without query or hash (a query string can carry tokens). */
-export const currentPagePath = (): string => {
-  try {
-    return window.location.pathname || '/';
-  } catch {
-    return '/';
   }
 };
 

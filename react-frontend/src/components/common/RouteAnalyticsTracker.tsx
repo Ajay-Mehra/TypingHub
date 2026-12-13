@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { needsFreshAdPage } from '../../utils/adFreshLoad';
-
-const GA_MEASUREMENT_ID = 'G-815F7YF0FN';
+import { analyticsAllowed, GA_MEASUREMENT_ID } from '../../utils/analytics';
 
 /**
  * RouteAnalyticsTracker — Reports every view to Google Analytics 4, including
@@ -23,7 +22,7 @@ const RouteAnalyticsTracker: React.FC = () => {
       window.location.reload();
       return;
     }
-    if (typeof (window as any).gtag === 'function') {
+    if (analyticsAllowed()) {
       (window as any).gtag('event', 'page_view', {
         send_to: GA_MEASUREMENT_ID,
         page_location: window.location.href,

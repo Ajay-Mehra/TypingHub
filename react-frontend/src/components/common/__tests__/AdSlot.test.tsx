@@ -51,6 +51,7 @@ describe('AdSlot viewability and environment gating', () => {
 
   afterEach(() => {
     cleanup();
+    localStorage.removeItem('admin_accessToken');
     delete (window as unknown as { location?: unknown }).location;
     (window as unknown as { location: Location }).location = originalLocation;
     window.IntersectionObserver = originalIntersectionObserver;
@@ -110,6 +111,13 @@ describe('AdSlot viewability and environment gating', () => {
     setEnv({ allowed: false, pathname: '/courses/ssc-cgl' });
     const r4 = render(<AdSlot kind="display" />);
     expect(r4.container.querySelector('ins.adsbygoogle')).toBeNull();
+    expect(observeMock).not.toHaveBeenCalled();
+    r4.unmount();
+
+    setEnv({});
+    localStorage.setItem('admin_accessToken', 'admin-jwt');
+    const r5 = render(<AdSlot kind="display" />);
+    expect(r5.container.querySelector('ins.adsbygoogle')).toBeNull();
     expect(observeMock).not.toHaveBeenCalled();
   });
 

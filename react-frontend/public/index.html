@@ -197,8 +197,21 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      // Prevent local development testing from polluting production analytics
-      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      // Prevent local dev, automated browsers, admin pages and logged-in
+      // admins from polluting production analytics.
+      function thIsAnalyticsDisabled() {
+        var host = (window.location && window.location.hostname) || '';
+        if (host === 'localhost' || host === '127.0.0.1') return true;
+        if (window.navigator && window.navigator.webdriver) return true;
+        var path = (window.location && window.location.pathname) || '/';
+        if (/^\/admin(?:[./-]|$)/i.test(path)) return true;
+        try {
+          if (window.localStorage && window.localStorage.getItem('admin_accessToken')) return true;
+        } catch (e) {}
+        return false;
+      }
+      window.thIsAnalyticsDisabled = thIsAnalyticsDisabled;
+      if (thIsAnalyticsDisabled()) {
         window['ga-disable-G-815F7YF0FN'] = true;
       }
       // The router reports every view, including the first one, so the config
@@ -236,7 +249,7 @@
         } catch (error) { nextFrame(); }
       };
       (function scheduleAnalytics() {
-        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return;
+        if (thIsAnalyticsDisabled()) return;
         function loadAnalytics() {
           if (document.getElementById('th-google-analytics')) return;
           var script = document.createElement('script');
@@ -266,16 +279,24 @@
 
         var loaded = false;
         var events = ['pointerdown', 'keydown', 'touchstart'];
-        // No ads on paid course pages (owner's rule) or on private and
-        // near-empty pages (AdSense allows ads only beside real content).
-        var AD_FREE = /^\/(courses(\/|$)|typing-course(\/|$)|user(\/|$)|affiliate(\/|$)|partners(\/|$)|request-a-course|admin)/;
+        // No ads on paid course pages (owner's rule) or on private, timed-exam,
+        // admin, or near-empty pages (AdSense allows ads only beside real content).
+        var AD_FREE = /^\/(courses(\/|$)|typing-course(\/|$)|user(\/|$)|dashboard(\/|$)|affiliate(\/|$)|partners(\/|$)|request-a-course|admin|competition-test(\/|$)|competition-results(\/|$)|live-exam(\/|$))/;
         window.thAdsAllowed = function (path) { return !AD_FREE.test(path || '/'); };
+        function thIsAdSessionBlocked() {
+          if (window.navigator && window.navigator.webdriver) return true;
+          try {
+            if (window.localStorage && window.localStorage.getItem('admin_accessToken')) return true;
+          } catch (e) {}
+          return false;
+        }
+        window.thIsAdSessionBlocked = thIsAdSessionBlocked;
         // Set before body parsing so eligible manual slots also reserve their
         // responsive space in the first HTML snapshot.
         function reserveAdSpace() {
-          if (document.documentElement && window.navigator && !window.navigator.webdriver) {
-            document.documentElement.classList.toggle('th-ads-enabled', window.thAdsAllowed(window.location.pathname));
-          }
+          if (!document.documentElement) return;
+          var allow = !thIsAdSessionBlocked() && window.thAdsAllowed(window.location.pathname);
+          document.documentElement.classList.toggle('th-ads-enabled', allow);
         }
         reserveAdSpace();
 
@@ -301,6 +322,7 @@
         }
 
         function loadAds() {
+          if (thIsAdSessionBlocked()) return;
           var path = (window.location && window.location.pathname) || '/';
           if (!window.thAdsAllowed(path)) return;
           // The page that started AdSense: utils/adFreshLoad reloads a test or

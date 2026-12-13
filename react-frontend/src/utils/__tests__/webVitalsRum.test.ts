@@ -28,6 +28,7 @@ afterEach(() => {
   window.requestIdleCallback = originalIdle;
   window.PerformanceObserver = originalObserver;
   window.history.replaceState(null, '', originalPath);
+  localStorage.removeItem('admin_accessToken');
   delete analyticsWindow.gtag;
   delete analyticsWindow[analyticsOptOut];
   jest.restoreAllMocks();
@@ -69,10 +70,13 @@ it('reports actual attribution using fixed labels and the original document path
   expect(JSON.stringify((analyticsWindow.gtag as jest.Mock).mock.calls)).not.toContain('example');
 });
 
-it('skips admin and analytics opt-out documents before loading observers', () => {
+it('skips admin, admin sessions, and analytics opt-out documents before loading observers', () => {
   window.history.replaceState(null, '', '/admin/reset-password/example-token');
   startWebVitalsRum();
   window.history.replaceState(null, '', '/typing-test');
+  localStorage.setItem('admin_accessToken', 'admin-jwt');
+  startWebVitalsRum();
+  localStorage.removeItem('admin_accessToken');
   analyticsWindow[analyticsOptOut] = true;
   startWebVitalsRum();
   expect(window.requestIdleCallback).not.toHaveBeenCalled();

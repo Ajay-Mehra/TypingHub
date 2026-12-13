@@ -1,3 +1,5 @@
+import { trackEvent } from '../utils/analytics';
+
 export interface Product {
   _id: string;
   id?: string; // Optional for backward compatibility
@@ -337,19 +339,12 @@ export const getAffiliateHref = (
 
 /** GA4 event for a click that leaves for a partner shop. */
 export const trackAffiliateClick = (product: Product, placement: string) => {
-  try {
-    const gtag = (window as any).gtag;
-    if (typeof gtag === 'function') {
-      gtag('event', 'affiliate_click', {
-        item_id: product.slug,
-        item_name: product.title,
-        item_brand: productSourceLabel(product),
-        value: product.discountedPrice,
-        currency: 'INR',
-        placement
-      });
-    }
-  } catch {
-    // Analytics never blocks the purchase link.
-  }
+  trackEvent('affiliate_click', {
+    item_id: product.slug,
+    item_name: product.title,
+    item_brand: productSourceLabel(product),
+    value: product.discountedPrice,
+    currency: 'INR',
+    placement
+  });
 };

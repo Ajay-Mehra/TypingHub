@@ -31,10 +31,18 @@ const DESKTOP_MIN = 1024;
 
 type AdsWindow = Window & { adsbygoogle?: unknown[]; thAdsAllowed?: (path: string) => boolean };
 
+const hasAdminSession = (win: AdsWindow): boolean => {
+  try {
+    return Boolean(win.localStorage?.getItem('admin_accessToken'));
+  } catch {
+    return false;
+  }
+};
+
 const adsAllowedHere = (win: AdsWindow): boolean => {
   const host = win.location.hostname;
   if (host === 'localhost' || host === '127.0.0.1') return false;
-  if (win.navigator.webdriver) return false;
+  if (win.navigator.webdriver || hasAdminSession(win)) return false;
   return typeof win.thAdsAllowed === 'function' ? win.thAdsAllowed(win.location.pathname) : false;
 };
 
@@ -143,7 +151,8 @@ const AdSlot: React.FC<AdSlotProps> = ({ kind, className }) => {
       // blank. Prerender also runs on 127.0.0.1 but under webdriver, and its
       // snapshot must keep the reservation, so it is left alone.
       const { hostname } = window.location;
-      if ((hostname === 'localhost' || hostname === '127.0.0.1') && !window.navigator.webdriver) {
+      const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
+      if ((isLocal || hasAdminSession(window as AdsWindow)) && !window.navigator.webdriver) {
         host.classList.add('is-released');
       }
       return undefined;

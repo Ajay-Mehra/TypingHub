@@ -119,6 +119,14 @@ const sendINP = (metric: INPMetricWithAttribution, pagePath: string) => {
   });
 };
 
+const hasAdminSession = (): boolean => {
+  try {
+    return typeof window !== 'undefined' && Boolean(window.localStorage?.getItem('admin_accessToken'));
+  } catch {
+    return false;
+  }
+};
+
 export const prepareWebVitalsRum = (): (() => void) => {
   const noop = () => undefined;
   if (typeof window === 'undefined' || typeof document === 'undefined') return noop;
@@ -128,6 +136,7 @@ export const prepareWebVitalsRum = (): (() => void) => {
     const w = window as unknown as Record<string, unknown>;
     if (w[`ga-disable-${GA_MEASUREMENT_ID}`] === true) return noop;
     if (typeof navigator !== 'undefined' && navigator.webdriver) return noop;
+    if (hasAdminSession()) return noop;
 
     // These observers measure the whole document. Hold its entry path when
     // the user navigates in-app before the final callback fires.
@@ -161,7 +170,7 @@ export const prepareWebVitalsRum = (): (() => void) => {
     return () => {
       if (started) return;
       started = true;
-      if (w[`ga-disable-${GA_MEASUREMENT_ID}`] === true || /^\/admin(?:[./-]|$)/i.test(currentPagePath())) {
+      if (w[`ga-disable-${GA_MEASUREMENT_ID}`] === true || /^\/admin(?:[./-]|$)/i.test(currentPagePath()) || hasAdminSession()) {
         initialLcp.stop(); return;
       }
       if (document.readyState === 'complete') begin();

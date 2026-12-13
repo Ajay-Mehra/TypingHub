@@ -42,18 +42,9 @@ import { getAccessToken } from '../utils/authToken';
 import './ProductDetail.css';
 import { safeExternalUrl } from '../utils/safeUrl';
 import AdSlot from '../components/common/AdSlot';
+import { trackEvent } from '../utils/analytics';
 
 const ProductCard = lazy(() => import('../components/ProductCard/ProductCard'));
-
-const trackEvent = (eventName: string, properties: Record<string, any> = {}) => {
-  try {
-    if (typeof window !== 'undefined' && (window as any).gtag) {
-      (window as any).gtag('event', eventName, properties);
-    }
-  } catch (error) {
-    console.error('Analytics error:', error);
-  }
-};
 
 const ProductDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
