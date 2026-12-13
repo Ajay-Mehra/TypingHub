@@ -9,7 +9,9 @@ async function runCoursePassageRevisionTests() {
   const saved = require.cache[modelPath];
   let rows, writes, failCreate, failAfterCreates, creates;
   const model = {
-    find: filter => ({ lean: async () => rows.filter(row => filter.title
+    find: filter => !Object.keys(filter).length
+      ? { lean: () => ({ cursor: () => rows.values() }) }
+      : ({ lean: async () => rows.filter(row => filter.title
       ? filter.title.$in.some(pattern => pattern.test(row.title))
       : filter.$or.some(clause => row.testTypes.some(category => clause.testTypes instanceof RegExp
         ? clause.testTypes.test(category) : clause.testTypes.$in.includes(category))))
@@ -40,6 +42,25 @@ async function runCoursePassageRevisionTests() {
       unassign: [{ title: 'Old Court Record', expectedContentHash: hashContent('Original unchanged text.') }] };
     const reset = () => { rows = [{ _id: '1', title: 'Old Court Record', content: 'Original unchanged text.', testTypes: ['Delhi High Court Course', 'Delhi High Court Typing Course', 'SSC CGL Course'] }]; writes = 0; failCreate = false; failAfterCreates = Infinity; creates = 0; };
     const call = async body => { const res = { code: 200, status(value) { this.code = value; return this; }, json(value) { this.body = value; return this; } }; await coursePassageRevision({ body }, res); return res; };
+    reset();
+    const mp = { ...revision, courseId: 'mp-high-court', courseCategory: 'MP High Court Course',
+      requireOriginalSet: true, unassign: [], additions: [{ title: '1. Court filing', content, practiceSource: 'original-fictional' }] };
+    const initial = await call({ revision: mp });
+    assert.equal(initial.code, 200);
+    assert.deepEqual(initial.body.counts, { add: 1, unassign: 0, skipped: 0 });
+    const duplicate = { ...mp.additions[0], title: '2. Renamed', content: content.replace(' ', '   ') };
+    assert.equal((await call({ revision: { ...mp, additions: [...mp.additions, duplicate] } })).code, 409);
+    rows.push({ ...duplicate, testTypes: ['MP High Court'] });
+    const applyMp = { revision: mp, dryRun: false, expectedDigest: initial.body.digest };
+    assert.equal((await call(applyMp)).code, 409, 'A later collision with a free passage must block apply');
+    assert.equal(writes, 0);
+    rows.pop();
+    assert.equal((await call(applyMp)).code, 200);
+    assert.equal((await call(applyMp)).body.data.skipped, 1);
+    assert.equal(writes, 1);
+    rows[rows.length - 1].testTypes.push('District Court Course');
+    assert.equal((await call(applyMp)).code, 409, 'A shared assignment cannot qualify as an exclusive retry');
+    assert.equal(writes, 1);
     reset();
     let preview = await call({ revision });
     assert.equal(preview.code, 200, JSON.stringify(preview.body)); assert.equal(writes, 0);

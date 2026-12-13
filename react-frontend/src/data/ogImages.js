@@ -78,7 +78,7 @@ const COURSE_SLUGS = [
   'hprca-clerk', 'hp-court-clerk', 'telangana-court-typist', 'ap-court-typist', 'csir-jsa',
   'emrs-jsa', 'wbpsc-clerkship', 'rsmssb-ldc', 'upsssc-ja', 'psssb-clerk', 'district-court',
   'delhi-high-court', 'patna-high-court', 'rajasthan-high-court', 'punjab-haryana-high-court',
-  'bombay-high-court', 'uksssc-ja', 'mp-police-asi', 'bssc-inter-level', 'agniveer-clerk'
+  'bombay-high-court', 'mp-high-court', 'uksssc-ja', 'mp-police-asi', 'bssc-inter-level', 'agniveer-clerk'
 ];
 for (const slug of COURSE_SLUGS) ogImageNames[`courses/${slug}`] = `course-${slug}`;
 for (const slug of keywordPageSlugs) ogImageNames[slug] = `kw-${slug}`;

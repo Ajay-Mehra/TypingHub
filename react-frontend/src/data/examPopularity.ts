@@ -61,8 +61,7 @@ const RANK = new Map(TRENDING_EXAMS.map((key, i) => [key, i]));
 
 /** Free tests that are their own exam, not their course's exam. */
 const PATH_EXAM: Record<string, string> = {
-  '/supreme-court-jca-test': 'supreme-court-jca',
-  '/mp-high-court-test': 'mp-high-court'
+  '/supreme-court-jca-test': 'supreme-court-jca'
 };
 
 const rankOf = (key: string | undefined) => (key !== undefined && RANK.has(key) ? (RANK.get(key) as number) : TRENDING_EXAMS.length);

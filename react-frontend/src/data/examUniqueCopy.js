@@ -354,8 +354,8 @@ const examUniqueCopy = {
     ]
   },
   'mp-high-court-test': {
-    "heading": "MP High Court Test",
-    "pageTitle": "MP High Court AG3 Hindi Typing Test — Free Practice | TypingHub",
+    "heading": "MP High Court (MPHC) Assistant Grade-III Hindi Typing Test",
+    "pageTitle": "MP High Court (MPHC) Assistant Grade-III Hindi Typing Test 2026 | TypingHub",
     "description": "MP High Court Assistant Grade-III typing practice. The 2026 advertisement sets a 10-minute Hindi typing skill test of about 350 words for 50 marks.",
     "whatDiffers": [
       "The Assistant Grade-III 2026 advertisement (No. 614/Exam/2026, district courts) sets a Hindi-only skill test of about 350 words in 10 minutes for 50 marks, on computer in Remington Gail. Merit is based on this test alone.",

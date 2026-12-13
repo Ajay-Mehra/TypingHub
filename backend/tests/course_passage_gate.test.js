@@ -47,20 +47,22 @@ async function runCoursePassageGateTests(assert) {
   assert(coursePassageCourseId('AP Court Typist') === null, 'The AP court typist test category stays free');
   // 17 Oct 2026 courses and their free test categories.
   for (const [category, courseId] of [
+    ['MP High Court Course', 'mp-high-court'], ['mp-high-court-course', 'mp-high-court'],
+    ['MP High Court Assistant Grade-III Hindi Typing Course', 'mp-high-court'],
     ['UKSSSC JA Course', 'uksssc-ja'], ['uksssc-ja-course', 'uksssc-ja'],
     ['MP Police ASI Course', 'mp-police-asi'], ['BSSC Inter Level Course', 'bssc-inter-level'],
     ['Agniveer Clerk Course', 'agniveer-clerk'], ['agniveer-clerk-course', 'agniveer-clerk'],
   ]) {
     assert(coursePassageCourseId(category) === courseId, `The ${category} category maps to the ${courseId} course`);
   }
-  for (const category of ['UKSSSC Junior Assistant', 'MP Police ASI', 'BSSC Inter Level', 'Agniveer Clerk']) {
+  for (const category of ['MP High Court', 'mp-high-court', 'UKSSSC Junior Assistant', 'MP Police ASI', 'BSSC Inter Level', 'Agniveer Clerk']) {
     assert(coursePassageCourseId(category) === null, `The ${category} test category stays free`);
   }
 
   const future = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
   const buyer = { _id: 'u1', tokenVersion: 0, courseEntitlements: [{ course: 'c-cgl', expiresAt: future }], purchasedCourses: [] };
   const stranger = { _id: 'u2', tokenVersion: 0, courseEntitlements: [], purchasedCourses: [] };
-  const courses = { 'ssc-cgl': { _id: 'c-cgl', courseId: 'ssc-cgl' }, 'all-courses-access': { _id: 'c-all', courseId: 'all-courses-access' } };
+  const courses = { 'mp-high-court': { _id: 'c-mphc', courseId: 'mp-high-court' }, 'ssc-cgl': { _id: 'c-cgl', courseId: 'ssc-cgl' }, 'all-courses-access': { _id: 'c-all', courseId: 'all-courses-access' } };
 
   const origFindById = User.findById;
   const origFindOne = Course.findOne;
@@ -85,6 +87,16 @@ async function runCoursePassageGateTests(assert) {
 
     r = await run('SSC CGL Course', sign('u1'));
     assert(r.passed, 'A buyer with a live entitlement gets the course passages');
+
+    assert((await run('MP High Court')).passed, 'MPHC free practice remains public');
+    r = await run('MP High Court Course');
+    assert(!r.passed && r.res.statusCode === 401 && r.res.headers['Cache-Control'] === 'private, no-store', 'MPHC paid requests are private');
+    r = await run('mp-high-court-course', sign('u1'));
+    assert(!r.passed && r.res.statusCode === 403, 'An unrelated course does not unlock MPHC');
+    buyer.courseEntitlements = [{ course: 'c-mphc', expiresAt: future }];
+    assert((await run('MP High Court Course', sign('u1'))).passed, 'MPHC entitlement unlocks its own bank');
+    buyer.courseEntitlements = [{ course: 'c-all', expiresAt: future }];
+    assert((await run('MP High Court Course', sign('u1'))).passed, 'All Courses Access unlocks MPHC');
 
     r = await run('SSC CGL Course', 'not-a-token');
     assert(!r.passed && r.res.statusCode === 401, 'A forged token is rejected');

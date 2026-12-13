@@ -282,7 +282,7 @@ const Header: React.FC = () => {
               <span>Home</span>
             </Link>
 
-            <Link to="/live-typing-test" className={`live-typing-test-btn ${isActive('/live-typing-test') ? 'active' : ''}`} aria-current={isActive('/live-typing-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/live-typing-test" data-google-vignette="false" className={`live-typing-test-btn ${isActive('/live-typing-test') ? 'active' : ''}`} aria-current={isActive('/live-typing-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               <span className="live-badge" aria-label="Live">
                 <span className="live-dot" aria-hidden="true"></span>
                 LIVE
@@ -290,13 +290,13 @@ const Header: React.FC = () => {
               <span>Typing Test</span>
             </Link>
 
-            <Link to="/typing-test" className={isActive('/typing-test') ? 'active' : ''} aria-current={isActive('/typing-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/typing-test" data-google-vignette="false" className={isActive('/typing-test') ? 'active' : ''} aria-current={isActive('/typing-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               {ICON_KEYBOARD}
               <span>Typing Test</span>
             </Link>
           
             <div className={`nav-dropdown${isExamMenuOpen ? ' is-open' : ''}`} data-menu="exam">
-              <Link to="/exam-wise-test" className={isActive('/exam-wise-test') ? 'active' : ''} aria-current={isActive('/exam-wise-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+              <Link to="/exam-wise-test" data-google-vignette="false" className={isActive('/exam-wise-test') ? 'active' : ''} aria-current={isActive('/exam-wise-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
                 {ICON_FILE}
                 <span>Exam Wise Test</span>
               </Link>
@@ -311,7 +311,7 @@ const Header: React.FC = () => {
                 {ICON_CARET}
               </button>
               <div id="nav-exam-menu" className="nav-dropdown-menu">
-                <Link to="/exam-wise-test" className="nav-dropdown-item nav-dropdown-item--desktop" onClick={() => setIsMenuOpen(false)}>
+                <Link to="/exam-wise-test" data-google-vignette="false" className="nav-dropdown-item nav-dropdown-item--desktop" onClick={() => setIsMenuOpen(false)}>
                   {ICON_FILE}
                   <span>All Exam Tests</span>
                 </Link>
@@ -324,12 +324,12 @@ const Header: React.FC = () => {
               </div>
             </div>
           
-            <Link to="/create-test" className={isActive('/create-test') ? 'active' : ''} aria-current={isActive('/create-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/create-test" data-google-vignette="false" className={isActive('/create-test') ? 'active' : ''} aria-current={isActive('/create-test') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               {ICON_WAND}
               <span>AI Custom Test</span>
             </Link>
           
-            <Link to="/typing-course" className={isActive('/typing-course') ? 'active' : ''} aria-current={isActive('/typing-course') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
+            <Link to="/typing-course" data-google-vignette="false" className={isActive('/typing-course') ? 'active' : ''} aria-current={isActive('/typing-course') ? 'page' : undefined} onClick={() => setIsMenuOpen(false)}>
               {ICON_COURSE}
               <span>Typing Course</span>
             </Link>

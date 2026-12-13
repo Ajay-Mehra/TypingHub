@@ -652,7 +652,7 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
                     <strong>{offer.coupon.code}</strong>
                   </div>
                 )}
-                <Link to={getCourseRoute(offer.courseId)} className="report-offer-btn" onClick={handleOfferClick}>
+                <Link to={getCourseRoute(offer.courseId)} data-google-vignette="false" className="report-offer-btn" onClick={handleOfferClick}>
                   {recommendation.ctaLabel} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
                 </Link>
                 {offer.coupon && (

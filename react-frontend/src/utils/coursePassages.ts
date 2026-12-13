@@ -45,6 +45,7 @@ export const COURSE_PASSAGES: Record<string, { en: number; hi: number }> = {
   'rajasthan-high-court': { en: 200, hi: 100 },
   'punjab-haryana-high-court': { en: 200, hi: 0 },
   'bombay-high-court': { en: 200, hi: 0 },
+  'mp-high-court': { en: 0, hi: 102 },
   'uksssc-ja': { en: 0, hi: 100 },
   'mp-police-asi': { en: 0, hi: 100 },
   'bssc-inter-level': { en: 200, hi: 100 },

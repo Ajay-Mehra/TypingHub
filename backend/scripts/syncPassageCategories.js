@@ -118,6 +118,8 @@ const aliasMap = {
   'bssc inter level': ['BSSC Inter Level', 'bssc-inter-level'],
   'agniveer-clerk': ['Agniveer Clerk', 'agniveer-clerk'],
   'agniveer clerk': ['Agniveer Clerk', 'agniveer-clerk'],
+  'mp-high-court-course': ['MP High Court Course', 'mp-high-court-course'],
+  'mp high court course': ['MP High Court Course', 'mp-high-court-course'],
   'uksssc-ja-course': ['UKSSSC JA Course', 'uksssc-ja-course'],
   'uksssc ja course': ['UKSSSC JA Course', 'uksssc-ja-course'],
   'mp-police-asi-course': ['MP Police ASI Course', 'mp-police-asi-course'],

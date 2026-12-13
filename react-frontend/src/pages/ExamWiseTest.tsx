@@ -1,3 +1,4 @@
+import { matchesExamSearch } from '../utils/examSearch';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -388,8 +389,8 @@ const ExamWiseTest: React.FC = () => {
     {
       id: 'mp-high-court',
       icon: faBalanceScale,
-      title: 'MP High Court AG-III & Steno Typist Test',
-      description: 'Assistant Grade-3 & Steno-Typist practice on legal text — confirm language, Hindi layout and marking in your notice.',
+      title: 'MP High Court (MPHC) Assistant Grade-III Hindi Typing Test',
+      description: 'District courts · Type a 350-word Hindi court passage in 10 minutes on Remington GAIL.',
       link: '/mp-high-court-test',
       category: 'Court',
     },
@@ -461,10 +462,7 @@ const ExamWiseTest: React.FC = () => {
   const trendingExams = [...examCards].sort((a, b) => trendRankForTestPath(a.link) - trendRankForTestPath(b.link));
 
   const filteredExams = trendingExams.filter(exam => {
-    const matchesSearch =
-      exam.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      exam.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      exam.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = matchesExamSearch(exam.id, searchTerm, exam.title, exam.category, exam.description);
     const matchesCategory = activeCategory === 'All' || exam.category === activeCategory;
     return matchesSearch && matchesCategory;
   });
@@ -874,7 +872,7 @@ const ExamWiseTest: React.FC = () => {
                   >
                     {courseRoute && (
                       <Link
-                        to={courseRoute}
+                        to={courseRoute} data-google-vignette="false"
                         className="ewt-card-course-ribbon"
                         aria-label={`View paid course for ${exam.title} with ${passageCount || '200+'} passages`}
                       >
@@ -889,7 +887,7 @@ const ExamWiseTest: React.FC = () => {
                       {courseRoute && (
                         <span className="ewt-card-passage-count">{passageCount || '200+'} passages in the paid course</span>
                       )}
-                      <Link to={exam.link} className="exam-start" aria-label={`Start free typing test for ${exam.title}`}>
+                      <Link to={exam.link} data-google-vignette="false" className="exam-start" aria-label={`Start free typing test for ${exam.title}`}>
                         Start Free Typing Test
                       </Link>
                     </div>
@@ -916,35 +914,35 @@ const ExamWiseTest: React.FC = () => {
         <SectionHead id="ewt-links-heading" icon={faBook} title={"Where to Go Next"} sub={"Build speed first, then come back and sit the mock for your exam."} badge={'Next Steps'} />
 
         <div className="th-grid ewt-links-grid">
-          <Link to="/typing-test" className="ewt-link-card">
+          <Link to="/typing-test" data-google-vignette="false" className="ewt-link-card">
             <span className="th-icon blue ewt-link-icon"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></span>
             <span className="ewt-link-text">
               <span className="ewt-link-title">Free Typing Test</span>
               <span className="ewt-link-note">Unlimited practice on the same engine</span>
             </span>
           </Link>
-          <Link to="/create-test" className="ewt-link-card">
+          <Link to="/create-test" data-google-vignette="false" className="ewt-link-card">
             <span className="th-icon green ewt-link-icon"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></span>
             <span className="ewt-link-text">
               <span className="ewt-link-title">Custom Test Creator</span>
               <span className="ewt-link-note">Your own passage, timer and rules</span>
             </span>
           </Link>
-          <Link to="/typing-certificate-test" className="ewt-link-card">
+          <Link to="/typing-certificate-test" data-google-vignette="false" className="ewt-link-card">
             <span className="th-icon orange ewt-link-icon"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></span>
             <span className="ewt-link-text">
               <span className="ewt-link-title">Typing Certificate</span>
               <span className="ewt-link-note">Clear 3 stages for a verified PDF</span>
             </span>
           </Link>
-          <Link to="/live-typing-test" className="ewt-link-card">
+          <Link to="/live-typing-test" data-google-vignette="false" className="ewt-link-card">
             <span className="th-icon purple ewt-link-icon"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></span>
             <span className="ewt-link-text">
               <span className="ewt-link-title">Live Typing Test</span>
               <span className="ewt-link-note">Scheduled, same passage for all</span>
             </span>
           </Link>
-          <Link to="/typing-course" className="ewt-link-card">
+          <Link to="/typing-course" data-google-vignette="false" className="ewt-link-card">
             <span className="th-icon blue ewt-link-icon"><FontAwesomeIcon icon={faGraduationCap} aria-hidden="true" /></span>
             <span className="ewt-link-text">
               <span className="ewt-link-title">Typing Course</span>

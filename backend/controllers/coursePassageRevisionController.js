@@ -53,6 +53,26 @@ async function coursePassageRevision(req, res) {
     if (removals.some(item => !/^[a-f0-9]{64}$/.test(item.expectedContentHash || ''))) {
       return res.status(400).json({ message: 'Every unassignment requires the original SHA-256 content hash.' });
     }
+    // This new Hindi bank must never start with copied free or paid text.
+    // Legacy records may lack contentHash. Stream only the comparison fields
+    // and repeat on apply, allowing an exact, exclusively owned retry.
+    if (courseId === 'mp-high-court') {
+      const fingerprint = text => hashContent(String(text || '').normalize('NFC')
+        .replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/gu, ' ').trim());
+      const proposed = new Map(additions.map(item => [fingerprint(item.content), item]));
+      if (proposed.size !== additions.length) {
+        return res.status(409).json({ message: 'The MPHC revision contains duplicate passage text.' });
+      }
+      const inventory = Passage.find({}, 'title content testTypes').lean().cursor();
+      for await (const stored of inventory) {
+        const match = proposed.get(fingerprint(stored.content));
+        if (!match) continue;
+        if (stored.title !== match.title || stored.content !== match.content ||
+            stored.testTypes?.length !== 1 || !belongs(stored, courseId)) {
+          return res.status(409).json({ message: 'MPHC text already exists outside its exclusive course record.' });
+        }
+      }
+    }
     const digest = hashContent(JSON.stringify({ courseId, courseCategory: revision.courseCategory, additions, unassign: removals, requireOriginalSet: revision.requireOriginalSet === true }));
     if (req.body.dryRun === false && req.body.expectedDigest !== digest) {
       return res.status(400).json({ message: 'Preview this exact revision before applying it.' });

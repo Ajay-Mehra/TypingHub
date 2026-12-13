@@ -678,6 +678,26 @@ const defaultCourses = [
   },
   // Courses added 17 Oct 2026 (docs/new-courses/catalog.json)
   {
+    courseId: 'mp-high-court',
+    title: 'MP High Court (MPHC) Assistant Grade-III Hindi Typing Course',
+    description: 'District court Hindi typing practice for Assistant Grade-III with court records, hearings and orders on Remington GAIL.',
+    originalPrice: 199,
+    discountedPrice: 99,
+    validityMonths: 6,
+    category: 'Court',
+    color: '#3949ab',
+    featured: false,
+    isActive: false, // Activate only after the private course bank has been verified.
+    icon: 'faGavel',
+    features: [
+      '100+ Hindi court passages across Easy, Medium and Hard',
+      '350 words per passage, 10 minutes on screen',
+      'Remington GAIL with Backspace-only correction',
+      'Practice speed, accuracy and error reports',
+      '6 months access'
+    ]
+  },
+  {
     courseId: 'uksssc-ja',
     title: 'UKSSSC Junior Assistant Typing Course',
     description: 'Hindi typing practice for UKSSSC Junior Assistant on the Kruti Dev 010 keys in 10-minute timed sessions toward the 4,000 KDPH minimum.',

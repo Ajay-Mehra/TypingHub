@@ -334,7 +334,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
                   </button>
                   {/* A real link, not a navigate() button: crawlers follow it, so each
                       course page links to its own free test page. */}
-                  <Link to={freeTestPath || '/typing-test'} className="th-btn th-btn--secondary">
+                  <Link to={freeTestPath || '/typing-test'} data-google-vignette="false" className="th-btn th-btn--secondary">
                     {freeTestPath ? 'Try the Free Test First' : 'Try Free General Test'}
                   </Link>
                 </div>
@@ -484,7 +484,7 @@ export const CoursePageLayout: React.FC<CoursePageLayoutProps> = ({
               <li>Return to a new full passage and compare completion and accuracy before increasing your pace.</li>
             </ol>
             <p>The course provides practice access, not an official SSC assessment or a guarantee of qualification. Enrollment details come from the current catalogue; an unavailable price means checkout is unavailable until that information loads.</p>
-            <p><Link to={`/${courseId}-test`}>Try the free {courseId === 'ssc-cgl' ? 'CGL DEST' : 'CHSL'} test first</Link>{' · '}<Link to="/refund-policy">Read the refund policy</Link></p>
+            <p><Link to={`/${courseId}-test`} data-google-vignette="false">Try the free {courseId === 'ssc-cgl' ? 'CGL DEST' : 'CHSL'} test first</Link>{' · '}<Link to="/refund-policy">Read the refund policy</Link></p>
           </section>
         </div>
       )}

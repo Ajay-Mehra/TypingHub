@@ -23,7 +23,7 @@ const noEditing: ExamInputRules = { disableBackspace: true, lockBackspaceSetting
 
 const apCourt = ['AP Court Typist', 'AP Court Typist Course'] as const;
 const ssscClerk = ['Punjab & Haryana High Court', 'Punjab & Haryana High Court Course'] as const;
-const mpHighCourt = ['MP High Court'] as const;
+const mpHighCourt = ['MP High Court', 'MP High Court Course'] as const;
 
 export const REVIEWED_EXAM_BANKS = [
   ['SSC CGL', 'SSC CGL Course'], ['SSC CHSL', 'SSC CHSL Course'],
@@ -39,7 +39,7 @@ export const REVIEWED_EXAM_BANKS = [
   ['UP Police', 'UP Police Course'], ['KVS / NVS', 'KVS / NVS Course'],
   ['EMRS JSA', 'EMRS JSA Course'], ['AIIMS CRC', 'AIIMS CRC Course'],
   ['Allahabad High Court', 'Allahabad High Court Course'],
-  apCourt, ['Telangana Court Typist', 'Telangana Court Typist Course'],
+  mpHighCourt, apCourt, ['Telangana Court Typist', 'Telangana Court Typist Course'],
   ssscClerk, ['Bombay High Court', 'Bombay High Court Course'],
   ['HP Court Clerk', 'HP Court Clerk Course'],
   ['HPRCA Clerk', 'HPRCA Clerk Course'], ['WBPSC Clerkship', 'WBPSC Clerkship Course'],
@@ -47,7 +47,7 @@ export const REVIEWED_EXAM_BANKS = [
   ['District Court', 'District Court Course'],
   ['Junior Assistant', 'Junior Assistant Course'], ['Superintendent', 'Superintendent Course'],
 ] as const;
-const reviewed = new Set<string>([...REVIEWED_EXAM_BANKS.flatMap(pair => [...pair]), 'Banking Exams Course', ...mpHighCourt]);
+const reviewed = new Set<string>([...REVIEWED_EXAM_BANKS.flatMap(pair => [...pair]), 'Banking Exams Course']);
 
 const overrides: Record<string, ExamInputRules> = {};
 const set = (categories: readonly string[], rules: ExamInputRules) => categories.forEach(c => { overrides[c] = rules; });

@@ -1,3 +1,4 @@
+import { matchesExamSearch } from '../utils/examSearch';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -296,8 +297,7 @@ const TypingCourseLanding: React.FC = () => {
 
   // Apply the shared header's category and search to the catalog.
   const filteredCourses = courses.filter(course => {
-    const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         course.category.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = matchesExamSearch(course.id, searchTerm, course.title, course.category);
     const matchesCategory = selectedCategory === 'all' || course.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });

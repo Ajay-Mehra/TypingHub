@@ -166,6 +166,7 @@ const PatnaHighCourtCourse = lazy(() => import('./pages/courses/PatnaHighCourtCo
 const RajasthanHighCourtCourse = lazy(() => import('./pages/courses/RajasthanHighCourtCourse'));
 const PunjabHaryanaHighCourtCourse = lazy(() => import('./pages/courses/PunjabHaryanaHighCourtCourse'));
 const BombayHighCourtCourse = lazy(() => import('./pages/courses/BombayHighCourtCourse'));
+const MPHighCourtCourse = lazy(() => import('./pages/courses/MPHighCourtCourse'));
 const UKSSSCJACourse = lazy(() => import('./pages/courses/UKSSSCJACourse'));
 const MPPoliceASICourse = lazy(() => import('./pages/courses/MPPoliceASICourse'));
 const BSSCInterLevelCourse = lazy(() => import('./pages/courses/BSSCInterLevelCourse'));
@@ -530,6 +531,7 @@ const App = () => {
                           <Route path="/courses/rajasthan-high-court" element={<RajasthanHighCourtCourse />} />
                           <Route path="/courses/punjab-haryana-high-court" element={<PunjabHaryanaHighCourtCourse />} />
                           <Route path="/courses/bombay-high-court" element={<BombayHighCourtCourse />} />
+                          <Route path="/courses/mp-high-court" element={<MPHighCourtCourse />} />
                           <Route path="/courses/uksssc-ja" element={<UKSSSCJACourse />} />
                           <Route path="/courses/mp-police-asi" element={<MPPoliceASICourse />} />
                           <Route path="/courses/bssc-inter-level" element={<BSSCInterLevelCourse />} />

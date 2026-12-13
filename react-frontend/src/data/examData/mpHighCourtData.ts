@@ -29,7 +29,7 @@ export const mpHighCourtData: ExamInfoData = {
       'Steno-Typist and Stenographer posts: separate skill-test instructions apply',
       'District court clerical posts in Madhya Pradesh: check their own notice'
     ],
-    footerNote: 'A shared practice tool does not mean all these recruitments use the same selection or marking rules.'
+    footerNote: 'This practice bank covers the ordinary district court Assistant Grade-III post only.'
   },
   qualifyingStandards: {
     title: 'Practice Scores and Official Qualification',
@@ -46,7 +46,7 @@ export const mpHighCourtData: ExamInfoData = {
       items: [
         { text: 'The duration, language and approximate length of the typing passage.' },
         { text: 'Which Hindi font and keyboard layout may be used, if Hindi typing is required.' },
-        { text: 'Whether the typing test is qualifying only or carries marks, and how errors are treated.' }
+        { text: 'The 2026 district court skill test carries 50 marks. Merit follows the skill test result.' }
       ]
     },
     card2: {
@@ -170,7 +170,7 @@ export const mpHighCourtData: ExamInfoData = {
     {
       tag: 'MARKS & MERIT',
       q: 'Does the MP High Court typing test carry marks?',
-      a: 'Whether the typing test is qualifying or marks-bearing, and how it is used in selection, is set by the advertisement for your post and year. TypingHub reports practice speed and accuracy only.'
+      a: 'Yes. The 2026 district court Assistant Grade-III skill test carries 50 marks. Merit follows the skill test result.'
     },
     {
       tag: 'SPEED WPM',
@@ -180,12 +180,12 @@ export const mpHighCourtData: ExamInfoData = {
     {
       tag: 'HINDI FONTS',
       q: 'Which Hindi font and layout should I practise?',
-      a: 'Use the font and keyboard layout named in your advertisement or skill-test instructions. Do not assume a layout from a previous cycle or another website.'
+      a: 'The 2026 district court Assistant Grade-III test specifies Remington GAIL. Keep the physical keyboard on English while using the built-in Hindi layout.'
     },
     {
       tag: 'KEYBOARD & KEYS',
       q: 'Is Backspace key allowed during MP High Court typing test?',
-      a: 'Whether Backspace and Delete may be used is set by your recruitment’s typing-test instructions, so check them. This TypingHub mock allows Backspace by default so you can practise corrections.'
+      a: 'Yes. Each Backspace costs 0.10 marks. Only Backspace can correct text from the end. Delete, arrow keys and mouse editing are disabled.'
     },
     {
       tag: 'ACCURACY',
@@ -195,7 +195,7 @@ export const mpHighCourtData: ExamInfoData = {
     {
       tag: 'EVALUATION RULES',
       q: 'How are mistakes evaluated in MP High Court typing test?',
-      a: 'How mistakes are counted is set by your recruitment’s evaluation instructions. The full- and half-weight errors shown here describe the TypingHub practice report only, not an official marking scheme.'
+      a: 'The notice uses CPCT net speed and accuracy, with deductions of 0.50 per omitted word or error and 0.10 per Backspace. Practice reports do not calculate official marks.'
     }
   ],
   relatedTests: [

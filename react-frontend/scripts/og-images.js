@@ -111,6 +111,7 @@ const PAGES = [
   { name: 'course-rajasthan-high-court', title: 'Rajasthan High Court Typing Course', sub: COURSE_SUB, chips: COURSE_CHIPS },
   { name: 'course-punjab-haryana-high-court', title: 'Punjab & Haryana High Court Typing Course', sub: COURSE_SUB, chips: COURSE_CHIPS },
   { name: 'course-bombay-high-court', title: 'Bombay High Court Typing Course', sub: COURSE_SUB, chips: COURSE_CHIPS },
+  { name: 'course-mp-high-court', title: 'MPHC Assistant Grade-III Hindi Typing Course', sub: 'District courts · Remington GAIL', chips: ['100+ passages', '350 words', '10 minutes'] },
   { name: 'course-uksssc-ja', title: 'UKSSSC Junior Assistant Hindi Typing Course', sub: COURSE_SUB, chips: COURSE_CHIPS },
   { name: 'course-mp-police-asi', title: 'MP Police ASI Hindi Typing Course', sub: COURSE_SUB, chips: COURSE_CHIPS },
   { name: 'course-bssc-inter-level', title: 'BSSC Inter Level Typing Course', sub: COURSE_SUB, chips: COURSE_CHIPS },

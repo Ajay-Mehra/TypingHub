@@ -366,6 +366,7 @@ describe('exam-aware recommendations', () => {
     expect(card.textContent).toContain('₹163');
     expect(card.textContent).toContain('₹140');
     expect(card.textContent).toContain('AUTUMN23');
+    expect(screen.getByRole('link', { name: /Explore SSC CHSL Course/ }).getAttribute('data-google-vignette')).toBe('false');
     expect(screen.getByRole('link', { name: /Explore SSC CHSL Course/ }).getAttribute('href')).toBe('/courses/ssc-chsl');
     if (!passed) expect(card.querySelector('.report-offer-gap')?.textContent).toContain('30 WPM');
   });

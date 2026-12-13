@@ -36,6 +36,7 @@ import JuniorAssistantTest from '../JuniorAssistantTest';
 import JuniorAssistantCourse from '../courses/JuniorAssistantCourse';
 import SuperintendentTest from '../SuperintendentTest';
 import SuperintendentCourse from '../courses/SuperintendentCourse';
+import MPHighCourtCourse from '../courses/MPHighCourtCourse';
 import MPHighCourtTest from '../MPHighCourtTest';
 import BankingExamCourse from '../courses/BankingExamCourse';
 import TypingEngine from '../../components/common/TypingEngine';
@@ -72,6 +73,7 @@ test.each(cases)('$name free/paid have independent banks but identical actual pr
 });
 
 const singlePresetCases = [
+  { name: 'MP High Court', Free: MPHighCourtTest, Paid: MPHighCourtCourse, minWpm: 35, hindiMinWpm: 35, hindiLayout: 'remington' },
   { name: 'AP Court Typist', Free: APCourtTypistTest, Paid: APCourtTypistCourse, minWpm: 0, wordLimit: 450, profile: undefined },
   { name: 'Telangana Court Typist', Free: TelanganaCourtTypistTest, Paid: TelanganaCourtTypistCourse, minWpm: 45, profile: undefined },
   { name: 'Punjab & Haryana High Court', Free: PunjabHaryanaHighCourtTest, Paid: PunjabHaryanaHighCourtCourse, minWpm: 30, profile: 'actualWordPenalty' },
@@ -102,6 +104,11 @@ test.each(singlePresetCases)('$name keeps the free settings and paid layout in s
   expect(free.hideDurationSelector).toBe(true);
   expect(paid.hideDurationSelector).toBe(true);
   for (const config of [freeConfig, paidConfig]) {
+    if (name === 'MP High Court') expect(config).toMatchObject({
+      practiceLanguages: ['hindi'], defaultLanguage: 'hindi', referenceWordLimit: { hindi: 350 },
+      maxTypedWords: 350, lockExamMode: true, lockHindiLayout: true, backspaceOnlyCorrection: true,
+      disableBackspace: false, disableDelete: true, allowCursorNavigation: false, evaluation: { practiceTarget: true },
+    });
     expect(config.qualificationCriteria.minWpm).toBe(minWpm);
     expect(config.qualificationCriteria.minAccuracy).toBe(freeConfig.qualificationCriteria.minAccuracy);
     expect(config.referenceWordLimit?.english).toBe(wordLimit);

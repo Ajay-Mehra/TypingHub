@@ -34,6 +34,7 @@ export const EXAM_TEST_COURSE: Record<string, string> = {
   '/rajasthan-high-court-test': 'rajasthan-high-court',
   '/punjab-haryana-high-court-test': 'punjab-haryana-high-court',
   '/bombay-high-court-test': 'bombay-high-court',
+  '/mp-high-court-test': 'mp-high-court',
   '/uksssc-junior-assistant-test': 'uksssc-ja',
   '/mp-police-asi-test': 'mp-police-asi',
   '/bssc-inter-level-test': 'bssc-inter-level',

@@ -558,7 +558,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
             <p className="intro-text">Enhance your typing speed across all major Central &amp; State Level skill tests:</p>
             <div className="related-tests-grid">
               {data.relatedTests.map((chip, idx) => (
-                <Link key={idx} to={chip.path} className="related-test-chip">
+                <Link key={idx} to={chip.path} data-google-vignette="false" className="related-test-chip">
                   <span className="th-icon green chip-icon"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></span>
                   <div className="chip-content">
                     <span className="chip-title">{chip.title}</span>

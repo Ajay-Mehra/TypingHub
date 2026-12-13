@@ -645,7 +645,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
                   ) : (
                     <>
                       <p>This account does not have this course, or its access period has ended.</p>
-                      <Link to="/typing-course" className="btn btn-primary">See course plans</Link>
+                      <Link to="/typing-course" data-google-vignette="false" className="btn btn-primary">See course plans</Link>
                     </>
                   )}
                 </div>

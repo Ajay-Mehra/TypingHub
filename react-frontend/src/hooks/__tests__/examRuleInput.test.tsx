@@ -52,8 +52,8 @@ test('Delhi High Court practice permits Backspace after Space and old-word navig
   input(area, 'one', 'deleteContentBackward'); expect(area.value).toBe('one');
   expect(fireEvent.keyDown(area, { key: 'ArrowLeft' })).toBe(true);
 });
-test('MP High Court locks Remington and screen mode, permits only tail Backspace and caps 350 words', () => {
-  const area = setup('MP High Court', { defaultLanguage: 'hindi', hindiMinWpm: 35, hindiLayout: 'remington',
+test.each(['MP High Court', 'MP High Court Course'])('%s locks Remington and screen mode, permits only tail Backspace and caps 350 words', category => {
+  const area = setup(category, { defaultLanguage: 'hindi', hindiMinWpm: 35, hindiLayout: 'remington',
     customPassage: 'एक अभ्यास के लिए वाक्य है। '.repeat(80) });
   expect(current.hindiLayout).toBe('remington');
   expect(current.examMode).toBe('Screen Typing');

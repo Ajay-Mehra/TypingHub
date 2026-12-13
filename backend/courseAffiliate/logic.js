@@ -31,7 +31,7 @@ const COURSE_PAGE_SLUGS = new Set([
   'emrs-jsa', 'wbpsc-clerkship', 'rsmssb-ldc', 'upsssc-ja',
   'psssb-clerk', 'district-court', 'delhi-high-court', 'patna-high-court',
   'rajasthan-high-court', 'punjab-haryana-high-court', 'bombay-high-court',
-  'uksssc-ja', 'mp-police-asi', 'bssc-inter-level', 'agniveer-clerk'
+  'mp-high-court', 'uksssc-ja', 'mp-police-asi', 'bssc-inter-level', 'agniveer-clerk'
 ]);
 
 const DEFAULT_SETTINGS = {

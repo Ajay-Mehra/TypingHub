@@ -121,7 +121,7 @@ const CourseCard: React.FC<CourseCardProps> = ({
         {/* A real link, so crawlers reach every course page; the card click
             and the buy button keep working as before. */}
         <h5 className="course-card__title">
-          <Link to={getCoursePath(course.id)} className="course-card__title-link" onClick={e => e.stopPropagation()}>
+          <Link to={getCoursePath(course.id)} data-google-vignette="false" className="course-card__title-link" onClick={e => e.stopPropagation()}>
             {course.title}
           </Link>
         </h5>

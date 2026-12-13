@@ -542,12 +542,12 @@ const HeroSlider = memo(() => {
 
                 <div className="hero-slide-row" aria-hidden={isActive ? undefined : true}>
                   <div className="hero-slide-actions">
-                    <Link to={slide.primary.to} className="th-btn th-btn--primary" tabIndex={isActive ? undefined : -1}>
+                    <Link to={slide.primary.to} data-google-vignette="false" className="th-btn th-btn--primary" tabIndex={isActive ? undefined : -1}>
                       <FontAwesomeIcon icon={slide.primary.icon} aria-hidden="true" />
                       <span>{slide.primary.label}</span>
                       <FontAwesomeIcon icon={faArrowRight} className="hero-btn-arrow" aria-hidden="true" />
                     </Link>
-                    <Link to={slide.secondary.to} className="th-btn th-btn--secondary" tabIndex={isActive ? undefined : -1}>
+                    <Link to={slide.secondary.to} data-google-vignette="false" className="th-btn th-btn--secondary" tabIndex={isActive ? undefined : -1}>
                       <FontAwesomeIcon icon={slide.secondary.icon} aria-hidden="true" />
                       <span>{slide.secondary.label}</span>
                     </Link>
@@ -911,7 +911,7 @@ interface PanelItemProps {
 
 const PanelItem = memo(({ title, description, link, linkText, accent, tag }: PanelItemProps) => {
   return (
-    <Link to={link} className={`th-card modern-panel-card tone-${accent}`}>
+    <Link to={link} data-google-vignette="false" className={`th-card modern-panel-card tone-${accent}`}>
       {tag ? (
         <span className="modern-panel-ribbon" aria-label={tag}>
           <span>{tag}</span>
@@ -1402,7 +1402,7 @@ const Home: React.FC = () => {
               <div key={cat.link} className={`th-card category-card-clean has-exam-art google-anno-skip ${cat.accent}`}>
                 {courseRoute && (
                   <Link
-                    to={courseRoute}
+                    to={courseRoute} data-google-vignette="false"
                     className="home-card-course-ribbon"
                     aria-label={`View paid course for ${cat.title} with ${passageCount || '200+'} passages`}
                   >
@@ -1418,7 +1418,7 @@ const Home: React.FC = () => {
                     <span className="home-card-passage-count">{passageCount || '200+'} passages in the paid course</span>
                   )}
                   <Link
-                    to={cat.link}
+                    to={cat.link} data-google-vignette="false"
                     className={`th-btn th-btn--sm th-btn--soft th-btn--block ${cat.accent}`}
                     aria-label={`Start free typing test for ${cat.title}`}
                   >
@@ -1625,7 +1625,7 @@ const Home: React.FC = () => {
         </p>
 
         <div className="cert-actions-clean">
-          <Link to="/typing-certificate-test" className="about-btn about-btn-primary">
+          <Link to="/typing-certificate-test" data-google-vignette="false" className="about-btn about-btn-primary">
             <FontAwesomeIcon icon={faAward} />
             <span>Start Certificate Test</span>
             <FontAwesomeIcon icon={faArrowRight} className="btn-arrow" />
