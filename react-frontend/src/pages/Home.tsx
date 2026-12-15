@@ -732,8 +732,9 @@ const HeroSection = memo(({ onRegisterClick, onJoinClick, competitionStatus }: {
         }
 
         if (isMounted && couponsResponse && Array.isArray(couponsResponse.data)) {
-          // XMAS15 is displayed on the Typing Course landing page only.
-          setActiveCoupons(couponsResponse.data.filter((coupon) => coupon.code !== 'XMAS15'));
+          // Seasonal banners belong on the course landing page only.
+          setActiveCoupons(couponsResponse.data.filter(coupon => coupon.code !== 'XMAS15'
+            && !/^(?:\d{4} Year-End Sale|New Year \d{4} Flash Sale)$/i.test(coupon.title || '')));
         }
       } catch (error) {
         // silent fallback

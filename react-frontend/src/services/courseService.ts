@@ -1,6 +1,7 @@
 import { api } from '../utils/api';
 import { getAccessToken } from '../utils/authToken';
 import { readPublicBootstrap } from '../utils/publicPageBootstrap';
+import { todayInIndia } from '../utils/courseCouponDates';
 
 export interface Course {
   _id: string;
@@ -119,7 +120,8 @@ export const courseService = {
 
   getActiveCoupons: async (courseId?: string): Promise<Coupon[]> => {
     const initial = readPublicBootstrap('th-course-bootstrap');
-    if (allowBootstrap && Array.isArray(initial?.coupons) && Date.now() - initial.generatedAt < CATALOG_TTL) {
+    if (allowBootstrap && Array.isArray(initial?.coupons) && Date.now() - initial.generatedAt < CATALOG_TTL
+      && todayInIndia(initial.generatedAt) === todayInIndia()) {
       return initial.coupons.filter((coupon: Coupon) => Date.parse(coupon.validTo) >= Date.now()
         && (!courseId || (coupon.appliesTo || ['all']).some(id => id === 'all' || id === courseId)));
     }

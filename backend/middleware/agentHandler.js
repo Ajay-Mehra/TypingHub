@@ -497,6 +497,11 @@ const agentReadinessMiddleware = async (req, res, next) => {
         html = applyCourseLandingSnapshot(html, courses, coupons);
         // A cached promotion must expire/revalidate before it can be shown again.
         res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+        // A CDN snapshot from yesterday must not advertise a finished sale.
+        const untilMidnight = 86400000 - ((Date.now() + 330 * 60_000) % 86400000);
+        const remaining = Math.min(untilMidnight, ...coupons.map(c => Date.parse(c.validTo) + 1 - Date.now()));
+        const ttl = Math.floor(Math.min(600, remaining / 1000));
+        res.setHeader('Cloudflare-CDN-Cache-Control', ttl > 0 ? `public, max-age=${ttl}, must-revalidate` : 'no-store');
       }
       html = applyExamPageSnapshot(html, pathname);
       html = await withGeneralPracticeHtml(html, pathname, res);

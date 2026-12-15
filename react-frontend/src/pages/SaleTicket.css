@@ -1,0 +1,164 @@
+.sale-ticket {
+  --accent: #ffe194;
+  --ink: #672715;
+  --paper: #fff6e1;
+  --shine: #ffa43b;
+  --depth: #a6390c;
+  background: radial-gradient(ellipse at 14% 112%,#fb7521,#c71b26 28%,transparent 54%),
+    radial-gradient(ellipse at 55% 50%,#8a0623,transparent 73%),linear-gradient(116deg,#270c29,#6e0c28 46%,#30091c);
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-columns: 29% 1fr 28%;
+  align-items: center;
+  min-height: 235px;
+  color: white;
+  overflow: hidden;
+  margin: 4px 0 18px;
+  border-radius: 20px;
+  box-shadow: 0 10px 18px #17224d15;
+}
+.sale-ticket.sale-night {
+  --accent: #93ffed;
+  --ink: #093c53;
+  --paper: #e8fffb;
+  --shine: #42e5ff;
+  --depth: #2256b7;
+  background: radial-gradient(ellipse at 13% 108%,#009ec7,#253bb1 27%,transparent 54%),
+    radial-gradient(ellipse at 55% 54%,#362698,transparent 72%),linear-gradient(110deg,#080f36,#1b1057 52%,#060c31);
+}
+.sale-ticket::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
+  border: 1px solid #ffffff3d;
+  border-radius: 15px;
+}
+.sale-ticket canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sale-art {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 12%;
+}
+.sale-art span {
+  font-size: min(28cqw, 88px);
+  font-weight: 900;
+  letter-spacing: -.035em;
+  line-height: 1.05;
+  transform: rotate(-6deg) skew(-5deg);
+  color: var(--depth);
+  text-shadow: 0 3px 0 var(--depth), 0 7px 11px #10022499;
+  position: relative;
+  padding-right: 5px;
+}
+.sale-art span::after {
+  content: attr(data-year);
+  position: absolute;
+  inset: 0;
+  transform: translateY(-3px);
+  text-shadow: none;
+  color: transparent;
+  background: linear-gradient(173deg,white 14%,var(--accent) 44%,var(--shine) 51%,var(--accent) 67%,white 92%);
+  background-clip: text;
+  -webkit-text-stroke: .6px #ffffffb0;
+}
+.sale-art small {
+  margin-top: 10px;
+  font-weight: 800;
+  font-size: min(4.4cqw, 14px);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  color: var(--accent);
+  text-shadow: 0 1px 5px #130825;
+}
+.sale-ticket .sale-copy { padding: 24px 8px; text-align: left; color: white; }
+.sale-copy strong { font-size: clamp(16px,2.1vw,23px); font-weight: 750; letter-spacing: -.45px; }
+.sale-big {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-weight: 900;
+  color: var(--accent);
+  font-size: clamp(24px,4vw,46px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.sale-big span {
+  font-size: 2.15em;
+  letter-spacing: -.045em;
+  background: linear-gradient(176deg,white 18%,var(--accent) 86%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 #13062840);
+}
+.sale-ticket .sale-copy p { margin: 2px 0 0; font-size: 15px; color: white; font-weight: 600; }
+.sale-ticket .sale-copy .sale-dates { margin-top: 12px; font-size: 13px; line-height: 1.45; color: var(--accent); text-wrap: balance; }
+.sale-claim {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  padding: 32px 12% 19px;
+  border-left: 2px dashed #ffffff5e;
+}
+.sale-ticket .sale-code {
+  width: 100%;
+  max-width: 240px;
+  padding: 15px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 5px 0 #15001544;
+  cursor: pointer;
+  font-family: inherit;
+}
+.sale-code small, .sale-code strong, .sale-code span { display: block; font-weight: 700; font-size: 11px; }
+.sale-code small { text-transform: uppercase; letter-spacing: 1.5px; }
+.sale-code strong { font-size: clamp(15px,2.1vw,24px); margin: 9px 0 12px; font-weight: 850; }
+.sale-code span { border-top: 1px dashed #2020454f; padding-top: 10px; margin: 0 8px; }
+.sale-ticket .sale-claim a { color: white; font-size: 12px; text-decoration: underline; font-weight: 650; }
+.sale-ticket .sale-motion {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  padding: 0;
+  background: #14092480;
+  color: white;
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+  width: 29px;
+  height: 29px;
+  cursor: pointer;
+}
+.sale-ticket :is(button,a):focus-visible { outline: 3px solid white; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .sale-ticket { grid-template-columns: 35% 65%; min-height: 230px; border-radius: 16px; }
+  .sale-art { padding-bottom: 18%; }
+  .sale-art span { font-size: min(31cqw,58px); }
+  .sale-art small { font-size: min(5.2cqw,10px); letter-spacing: .12em; }
+  .sale-ticket .sale-copy { padding: 22px 10px 16px 1px; }
+  .sale-copy strong { font-size: clamp(11px,3.6vw,19px); }
+  .sale-big { font-size: clamp(18px,5.8vw,32px); gap: 6px; }
+  .sale-ticket .sale-copy p, .sale-ticket .sale-copy .sale-dates { font-size: clamp(10px,2.7vw,13px); }
+  .sale-ticket .sale-copy .sale-dates { margin-top: 7px; }
+  .sale-claim { grid-column: 1/-1; padding: 12px 16px; border: 0; border-top: 1px dashed #ffffff5e; gap: 7px; }
+  .sale-ticket .sale-code { display: flex; align-items: center; justify-content: space-evenly; max-width: 400px; padding: 11px 3px; }
+  .sale-code small, .sale-code span { margin: 0; padding: 0; border: 0; font-size: 9px; letter-spacing: .4px; }
+  .sale-code strong { margin: 0; font-size: clamp(13px,4.1vw,19px); }
+  .sale-ticket .sale-motion { top: 7px; left: 8px; }
+}

@@ -17,16 +17,20 @@ async function publicCourses() {
 async function publicCoupons(rawCourseId = '', now = new Date()) {
   const courseId = /^[a-zA-Z0-9-]{1,64}$/.test(rawCourseId) ? rawCourseId : '';
   const cacheKey = `courses:coupons:active:${courseId || 'all'}`;
-  const cached = cache.get(cacheKey);
+  // Use a new cache entry at midnight IST, even when the previous list was
+  // empty. Future codes must never be returned to clients ahead of time.
+  const day = Math.floor((now.getTime() + 330 * 60_000) / 86400000);
+  const key = `${cacheKey}:${day}`;
+  const cached = cache.get(key);
   if (cached) return cached.filter(coupon => new Date(coupon.validTo) >= now);
   const query = { isActive: true, validFrom: { $lte: now }, validTo: { $gte: now } };
   if (courseId) query.appliesTo = { $in: ['all', courseId] };
   const coupons = (await CourseCoupon.find(query)
-    .select('code title discountType discountValue validTo appliesTo maxUses usedCount')
+    .select('code title discountType discountValue validFrom validTo appliesTo maxUses usedCount')
     .sort({ createdAt: -1 }).lean())
     .filter(c => !(c.maxUses > 0) || (c.usedCount || 0) < c.maxUses)
     .map(({ maxUses, usedCount, ...visible }) => visible);
-  cache.set(cacheKey, coupons, 600);
+  cache.set(key, coupons, 600);
   return coupons;
 }
 

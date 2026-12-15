@@ -106,8 +106,36 @@ async function runPublicFirstPaintTests() {
     assert.equal(coupons.length, 1);
     assert.equal(coupons[0].usedCount, undefined);
     assert.equal(coupons[0].maxUses, undefined);
-    assert.equal((await publicCoupons('ssc-cgl', new Date('2027-01-01'))).length, 0, 'Cached coupons are filtered at expiry');
+    assert.equal((await publicCoupons('ssc-cgl', new Date(now + 1))).length, 1);
     assert.deepEqual({ courseReads, couponReads, writes }, { courseReads: 1, couponReads: 1, writes: 0 });
+
+    const yearEnd = { ...coupon, title: '2026 Year-End Sale', code: 'LAST', discountValue: 50,
+      validFrom: '2026-12-25T18:30:00.000Z', validTo: '2026-12-31T18:29:59.999Z' };
+    const newYear = { ...coupon, title: 'New Year 2027 Flash Sale', code: 'FIRST', discountValue: 90,
+      validFrom: '2026-12-31T18:30:00.000Z', validTo: '2027-01-01T18:29:59.999Z' };
+    const scheduled = [coupon, yearEnd, newYear];
+    replace(Coupon, 'find', query => {
+      const rows = scheduled.filter(c => (!c.validFrom || Date.parse(c.validFrom) <= +query.validFrom.$lte)
+        && Date.parse(c.validTo) >= +query.validTo.$gte);
+      return { select() { return this; }, sort() { return this; }, lean: async () => rows };
+    });
+    // No cache flush or simulated waiting between these calls.
+    for (const [stamp, expected] of [
+      [Date.parse(coupon.validTo), coupon], [Date.parse(yearEnd.validFrom), yearEnd],
+      [Date.parse(yearEnd.validTo), yearEnd], [Date.parse(newYear.validFrom), newYear],
+      [Date.parse(newYear.validTo), newYear], [Date.parse(newYear.validTo) + 1, null]
+    ]) {
+      const active = await publicCoupons('ssc-cgl', new Date(stamp));
+      assert.deepEqual(active.map(c => c.code), expected ? [expected.code] : []);
+      const snapshot = applyCourseLandingSnapshot(shell, [course], scheduled, stamp);
+      assert.deepEqual(read(snapshot, 'th-course-bootstrap').coupons.map(c => c.code), active.map(c => c.code));
+      assert.equal(snapshot.includes('class="sale-ticket'), expected === yearEnd || expected === newYear);
+      assert.equal(snapshot.includes('sale-night'), expected === newYear);
+      assert.equal(snapshot.includes('24 hours'), expected === newYear);
+      assert.equal(snapshot.includes('christmas-santa-sleigh'), expected === coupon);
+      assert(!snapshot.includes('PRIVATE'));
+    }
+    assert.equal(writes, 0);
   } finally {
     restore.reverse().forEach(fn => fn());
     cache.invalidatePattern(/^courses:/);

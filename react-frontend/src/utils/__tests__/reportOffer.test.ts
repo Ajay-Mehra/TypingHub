@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { couponDiscount, isCoursePath, loadReportOffer, offerCourseFor, resetReportOfferCache } from '../reportOffer';
+import { couponDiscount, isCoursePath, loadReportOffer, offerCourseFor, resetReportOfferCache, shortDate } from '../reportOffer';
 import { courseService } from '../../services/courseService';
 
 jest.mock('../../services/courseService', () => ({
@@ -23,6 +23,17 @@ test('rounds a percentage coupon like the server order', () => {
   expect(couponDiscount(149, { discountType: 'percentage', discountValue: 50 })).toBe(75);
   expect(couponDiscount(199, { discountType: 'percentage', discountValue: 50 })).toBe(100);
   expect(couponDiscount(99, { discountType: 'flat', discountValue: 500 })).toBe(99);
+});
+
+test('the report respects the inclusive IST end of Christmas and ignores malformed dates', async () => {
+  const validTo = '2026-12-25T18:29:59.999Z';
+  svc.getActiveCoupons.mockResolvedValue([
+    { code: 'BAD', discountType: 'percentage', discountValue: 90, validTo: 'invalid' },
+    { code: 'XMAS15', discountType: 'percentage', discountValue: 15, validTo },
+  ]);
+  expect(shortDate('2026-12-24T18:30:00Z')).toBe('25 Dec');
+  expect(await loadReportOffer('ssc-chsl', Date.parse(validTo))).toMatchObject({ finalPrice: 127, coupon: { code: 'XMAS15' } });
+  expect(await loadReportOffer('ssc-chsl', Date.parse(validTo) + 1)).toMatchObject({ finalPrice: 149, coupon: null });
 });
 
 test('free exam tests suggest their course; other pages the Complete Typing Course; course pages none', () => {

@@ -3,7 +3,7 @@ const { withPublicBootstrap } = require('../../react-frontend/src/utils/publicPa
 
 const escape = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const PUBLIC_COURSE_FIELDS = ['_id', 'courseId', 'title', 'description', 'originalPrice', 'discountedPrice', 'validityMonths', 'category', 'color', 'features', 'featured', 'isActive', 'icon'];
-const PUBLIC_COUPON_FIELDS = ['_id', 'code', 'title', 'discountType', 'discountValue', 'validTo', 'appliesTo'];
+const PUBLIC_COUPON_FIELDS = ['_id', 'code', 'title', 'discountType', 'discountValue', 'validFrom', 'validTo', 'appliesTo'];
 const pick = (record, fields) => Object.fromEntries(fields.filter(key => record[key] !== undefined).map(key => [key, record[key]]));
 const icon = (name, path, width = 512) => `<svg aria-hidden="true" focusable="false" class="svg-inline--fa fa-${name}" role="img" viewBox="0 0 ${width} 512"><path fill="currentColor" d="${path}"></path></svg>`;
 const copyIcon = icon('copy', "M208 0L332.1 0c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9L448 336c0 26.5-21.5 48-48 48l-192 0c-26.5 0-48-21.5-48-48l0-288c0-26.5 21.5-48 48-48zM48 128l80 0 0 64-64 0 0 256 192 0 0-32 64 0 0 48c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 176c0-26.5 21.5-48 48-48z", 448);
@@ -12,6 +12,15 @@ const tagIcon = icon('tag', "M0 80L0 229.5c0 17 6.7 33.3 18.7 45.3l176 176c25 25
 function offerMarkup(offer) {
   if (!offer) return '';
   const { coupon, christmas, festive, off, allCourses, endingSoon, endLine, examples } = offer;
+  if (offer.celebration) {
+    const { night, year, greeting, dates } = offer.celebration;
+    return `<aside class="sale-ticket${night ? ' sale-night' : ''}" aria-label="${escape(coupon.title)}">`
+      + `<div class="sale-art" aria-hidden="true"><span data-year="${year}">${year}</span><small>${greeting}</small></div>`
+      + `<div class="sale-copy"><strong>${escape(coupon.title)}</strong><div class="sale-big"><span>${escape(coupon.discountValue)}%</span> OFF</div>`
+      + `<p>${allCourses ? 'On every paid typing course' : 'On selected courses'}</p><p class="sale-dates">${escape(dates)}</p></div>`
+      + `<div class="sale-claim"><button type="button" class="sale-code" aria-label="Copy coupon code ${escape(coupon.code)}"><small>Use code</small><strong>${escape(coupon.code)}</strong><span>${copyIcon} Copy code</span></button>`
+      + '<a href="#tcl-course-cards">Choose your course</a></div></aside>';
+  }
   return `<aside class="tcl-festive${festive ? ' is-festive' : ''}${christmas ? ' is-christmas' : ''}${endingSoon ? ' is-ending' : ''}" aria-label="${escape(`${(!christmas && coupon.title) || 'Course offer'}: ${off} ${allCourses ? 'on all courses' : 'on selected courses'}, ${endLine}`)}">`
     + (festive ? '<span class="tcl-festive-lights" aria-hidden="true"></span>' : '')
     + (christmas ? '<span class="tcl-christmas-lights" aria-hidden="true"></span>' : '')
@@ -28,7 +37,9 @@ function offerMarkup(offer) {
 // active public catalogue fills the same slot React will render immediately.
 function applyCourseLandingSnapshot(html, courses, coupons = [], now = Date.now()) {
   if (!html.includes('data-course-offer-slot')) return html;
-  const data = { generatedAt: now, courses: courses.map(c => pick(c, PUBLIC_COURSE_FIELDS)), coupons: coupons.map(c => pick(c, PUBLIC_COUPON_FIELDS)) };
+  const data = { generatedAt: now, courses: courses.map(c => pick(c, PUBLIC_COURSE_FIELDS)), coupons: coupons
+    .filter(c => (!c.validFrom || Date.parse(c.validFrom) <= now) && Date.parse(c.validTo) >= now)
+    .map(c => pick(c, PUBLIC_COUPON_FIELDS)) };
   const offer = courseOffer(data.coupons, data.courses.map(c => ({ id: c.courseId, title: c.title, priceNumeric: c.discountedPrice })), now);
   let next = html.replace(/(<div class="tcl-offer-slot" data-course-offer-slot="">)[\s\S]*?(<\/div><template data-course-offer-end=""><\/template>)/,
     (_, start, end) => `${start}${offerMarkup(offer)}${end}`);

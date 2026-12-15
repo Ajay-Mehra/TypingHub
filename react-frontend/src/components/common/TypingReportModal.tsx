@@ -202,17 +202,38 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
     return () => { cancelled = true; };
   }, [offerAllowed, offerCourseId]);
 
+  // A report may remain open across the inclusive end of a promotion.
+  useEffect(() => {
+    if (!offer?.coupon) return;
+    const expires = Date.parse(offer.coupon.validTo);
+    let timer: number;
+    const expire = () => {
+      const remaining = expires - Date.now() + 1;
+      if (remaining > 0) {
+        timer = window.setTimeout(expire, Math.min(remaining, 2_147_483_647));
+      } else {
+        setOffer({ ...offer, finalPrice: offer.price, coupon: null });
+      }
+    };
+    expire();
+    return () => window.clearTimeout(timer);
+  }, [offer]);
+
   const offerShownRef = useRef('');
+  const trackOffer = (event: 'view_promotion' | 'select_promotion', shown: ReportOffer) => {
+    const item = {
+      item_id: shown.courseId, promotion_id: shown.coupon?.code || 'none',
+      creative_slot: 'report_sheet',
+    };
+    trackEvent(event, {
+      ...item, items: [item], promotion_name: shown.coupon?.title || 'Course suggestion',
+      page_path: currentPagePath(),
+    });
+  };
   useEffect(() => {
     if (!offer || !attemptId || offerShownRef.current === attemptId) return;
     offerShownRef.current = attemptId;
-    trackEvent('view_promotion', {
-      promotion_id: offer.coupon?.code || 'none',
-      promotion_name: offer.coupon?.title || 'Course suggestion',
-      creative_slot: 'report_sheet',
-      item_id: offer.courseId,
-      page_path: currentPagePath(),
-    });
+    trackOffer('view_promotion', offer);
   }, [offer, attemptId]);
 
   // --- Dialog behaviour: focus moves in on open and back to the opener on
@@ -498,13 +519,7 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
 
   const handleOfferClick = () => {
     if (!offer) return;
-    trackEvent('select_promotion', {
-      promotion_id: offer.coupon?.code || 'none',
-      promotion_name: offer.coupon?.title || 'Course suggestion',
-      creative_slot: 'report_sheet',
-      item_id: offer.courseId,
-      page_path: currentPagePath(),
-    });
+    trackOffer('select_promotion', offer);
     onClose();
   };
 
@@ -652,7 +667,9 @@ const TypingReportModal: React.FC<TypingReportModalProps> = ({
                     <strong>{offer.coupon.code}</strong>
                   </div>
                 )}
-                <Link to={getCourseRoute(offer.courseId)} data-google-vignette="false" className="report-offer-btn" onClick={handleOfferClick}>
+                <Link to={getCourseRoute(offer.courseId)}
+                  state={{ reportOffer: { courseId: offer.courseId, promotionId: offer.coupon?.code || 'none', shownAt: Date.now() } }}
+                  data-google-vignette="false" className="report-offer-btn" onClick={handleOfferClick}>
                   {recommendation.ctaLabel} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
                 </Link>
                 {offer.coupon && (

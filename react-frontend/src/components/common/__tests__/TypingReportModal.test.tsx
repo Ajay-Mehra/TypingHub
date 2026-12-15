@@ -289,6 +289,36 @@ describe('save strip and course offer', () => {
     await waitFor(() => expect(events()).toContain('view_promotion'));
     fireEvent.click(screen.getByRole('link', { name: /View Course & Passages/ }));
     expect(events()).toContain('select_promotion');
+    for (const event of ['view_promotion', 'select_promotion']) {
+      expect(gtag).toHaveBeenCalledWith('event', event, expect.objectContaining({
+        items: [{ item_id: 'complete-typing-course', promotion_id: 'DIWALI50', creative_slot: 'report_sheet' }],
+      }));
+    }
+  });
+
+  test('an open report restores the regular price after the last valid millisecond', async () => {
+    jest.useFakeTimers();
+    try {
+      const validTo = '2026-12-25T18:29:59.999Z';
+      jest.setSystemTime(new Date(Date.parse(validTo) - 1000));
+      mockCourses.getActiveCoupons.mockResolvedValue([
+        { code: 'XMAS15', discountType: 'percentage', discountValue: 15, validTo },
+      ]);
+      (globalThis as any).__course = courseAccess('none');
+      render(<Harness signedIn={false} />);
+      await act(async () => { openSheet(); });
+      const card = screen.getByRole('complementary', { name: 'Suggested course' });
+      act(() => { jest.advanceTimersByTime(1000); });
+      expect(card.textContent).toContain('XMAS15');
+      expect(card.textContent).toContain('₹169');
+      act(() => { jest.advanceTimersByTime(1); });
+      expect(card.textContent).not.toContain('XMAS15');
+      expect(card.textContent).not.toContain('₹169');
+      expect(card.textContent).toContain('₹199');
+      expect(events().filter(name => name === 'view_promotion')).toHaveLength(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   test('owners (direct or pass) and admins never see the card', async () => {

@@ -18,6 +18,9 @@ export type EventParams = Record<string, ParamValue>;
 
 export interface GaItem {
   item_id: string;
+  promotion_id?: string;
+  creative_slot?: string;
+  coupon?: string;
   item_name?: string;
   price?: number;
   quantity?: number;

@@ -12,8 +12,25 @@ const formatExpiry = validTo => {
   return `${day} at ${time} IST`;
 };
 
+// Both templates are driven by the public, in-date coupon. No private or
+// upcoming code is bundled with the landing page.
+function celebrationFor(coupon) {
+  const match = /^(?:(\d{4}) Year-End Sale|New Year (\d{4}) Flash Sale)$/i.exec(coupon.title || '');
+  if (!match || coupon.discountType !== 'percentage') return null;
+  const night = Boolean(match[2]);
+  const year = match[1] || match[2];
+  const start = Date.parse(coupon.validFrom);
+  const end = Date.parse(coupon.validTo);
+  const options = { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' };
+  const range = Number.isFinite(start) ? new Intl.DateTimeFormat('en-IN', options).formatRange(start, end) : '';
+  const hours = end + 1 - start === 86400000 ? ' · 24 hours' : '';
+  const time = new Date(end).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
+  return { night, year, greeting: night ? 'Happy New Year' : 'Year-end special',
+    dates: range ? `${range}${hours} · Ends ${time.toUpperCase()} IST` : `Ends ${formatExpiry(coupon.validTo)}` };
+}
+
 function courseOffer(coupons, courses, now = Date.now()) {
-  const coupon = [...coupons].filter(c => Date.parse(c.validTo) >= now)
+  const coupon = coupons.filter(c => (!c.validFrom || Date.parse(c.validFrom) <= now) && Date.parse(c.validTo) >= now)
     .sort((a, b) => (b.discountType === 'percentage' ? b.discountValue : 0) - (a.discountType === 'percentage' ? a.discountValue : 0))[0];
   if (!coupon) return null;
   const name = `${coupon.title || ''} ${coupon.code}`;
@@ -34,7 +51,7 @@ function courseOffer(coupons, courses, now = Date.now()) {
     .filter((c, i, list) => list.findIndex(x => x.id === c.id) === i).slice(0, 3)
     .map(c => ({ ...c, offerPrice: offerPrice(coupon, c.priceNumeric), shortName: c.id === 'complete-typing-course'
       ? 'Complete Typing Course' : c.id === 'all-courses-access' ? 'All Courses Access' : c.title.replace(/\s*Typing Course$/i, ' Course') }));
-  return { coupon, christmas, festive, off, allCourses, endingSoon, endLine, examples };
+  return { coupon, christmas, festive, celebration: celebrationFor(coupon), off, allCourses, endingSoon, endLine, examples };
 }
 
 module.exports = { courseOffer, offerPrice };

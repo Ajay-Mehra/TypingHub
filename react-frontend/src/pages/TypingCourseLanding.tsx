@@ -28,6 +28,7 @@ import {
 } from '../components/common/CoursePlanSections';
 import '../styles/th-system.css';
 import './TypingCourseLanding.css';
+import './SaleTicket.css';
 import { Helmet } from 'react-helmet-async';
 import {
   ALL_ACCESS_COURSE_ID,
@@ -72,12 +73,60 @@ type PublicCoupon = {
   title?: string;
   discountType: 'percentage' | 'flat';
   discountValue: number;
+  validFrom?: string;
   validTo: string;
   appliesTo?: string[];
 };
 
 /** A live catalog course the offer can price (id, title, current price). */
 type OfferCourse = { id: string; title: string; priceNumeric: number };
+
+const SaleTicket: React.FC<{
+  coupon: PublicCoupon;
+  celebration: { night: boolean; year: string; greeting: string; dates: string };
+  allCourses: boolean;
+  copyCode: () => void;
+  copied: boolean;
+}> = ({ coupon, celebration, allCourses, copyCode, copied }) => {
+  const ticket = useRef<HTMLElement>(null);
+  const [paused, setPaused] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+  const [ready, setReady] = useState(false);
+  const animation = useRef<{ pause: (value: boolean) => void; destroy: () => void } | null>(null);
+  const { night, year, greeting, dates } = celebration;
+
+  useEffect(() => {
+    let disposed = false;
+    import('../utils/saleFireworks').then(({ startFireworks }) => {
+      if (disposed || !ticket.current) return;
+      animation.current = startFireworks(ticket.current, night);
+      setReady(true);
+    }).catch(() => { /* The offer and copy button work without canvas. */ });
+    return () => { disposed = true; animation.current?.destroy(); animation.current = null; };
+  }, [night]);
+  useEffect(() => { animation.current?.pause(paused); }, [paused, ready]);
+
+  return (
+    <aside ref={ticket} className={`sale-ticket${night ? ' sale-night' : ''}`} aria-label={coupon.title}>
+      <canvas aria-hidden="true" />
+      <div className="sale-art" aria-hidden="true"><span data-year={year}>{year}</span><small>{greeting}</small></div>
+      <div className="sale-copy">
+        <strong>{coupon.title}</strong>
+        <div className="sale-big"><span>{coupon.discountValue}%</span> OFF</div>
+        <p>{allCourses ? 'On every paid typing course' : 'On selected courses'}</p>
+        <p className="sale-dates">{dates}</p>
+      </div>
+      <div className="sale-claim">
+        <button type="button" className="sale-code" onClick={copyCode} aria-label={copied ? `Copied ${coupon.code}` : `Copy coupon code ${coupon.code}`}>
+          <small>Use code</small><strong>{coupon.code}</strong>
+          <span><FontAwesomeIcon icon={copied ? faCheck : faCopy} /> {copied ? 'Copied!' : 'Copy code'}</span>
+        </button>
+        <a href="#tcl-course-cards">Choose your course</a>
+      </div>
+      {ready && <button type="button" className="sale-motion" onClick={() => setPaused(value => !value)}
+        aria-label={paused ? 'Play fireworks' : 'Pause fireworks'}>{paused ? '▶' : 'Ⅱ'}</button>}
+    </aside>
+  );
+};
 
 /**
  * The live coupon from the admin Coupon Manager as a full-width banner above
@@ -94,14 +143,35 @@ const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) =
 
   useEffect(() => {
     let cancelled = false;
-    courseService.getActiveCoupons()
-      .then((list) => {
-        if (cancelled || !Array.isArray(list)) return;
-        setNow(Date.now());
-        setCoupons(list as PublicCoupon[]);
-      })
-      .catch(() => { /* no offer shown */ });
-    return () => { cancelled = true; };
+    let timer: number;
+    let generation = 0;
+    // Re-fetch at every IST midnight, including when no coupon is visible.
+    // A resumed background tab can miss the timer by several hours.
+    const refresh = async () => {
+      const current = ++generation;
+      window.clearTimeout(timer);
+      const started = Date.now();
+      setNow(started);
+      let retry = false;
+      try {
+        const list = await courseService.getActiveCoupons();
+        if (cancelled || current !== generation) return;
+        if (Array.isArray(list)) setCoupons(list);
+      } catch {
+        retry = true;
+      }
+      if (cancelled || current !== generation) return;
+      const midnight = started + 86400000 - ((started + 330 * 60000) % 86400000);
+      timer = window.setTimeout(refresh, Math.max(0, Math.min(midnight - Date.now(), retry ? 60000 : Infinity)));
+    };
+    const resume = () => { if (!document.hidden) void refresh(); };
+    void refresh();
+    document.addEventListener('visibilitychange', resume);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', resume);
+    };
   }, []);
 
   useEffect(() => {
@@ -125,6 +195,9 @@ const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) =
   const goToCourses = () => {
     document.getElementById('tcl-course-cards')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
+  if (offer.celebration) return <SaleTicket key={coupon.code} coupon={coupon} celebration={offer.celebration}
+    allCourses={allCourses} copied={copied} copyCode={copyCode} />;
 
   return (
     <aside

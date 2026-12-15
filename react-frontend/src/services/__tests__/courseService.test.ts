@@ -1,3 +1,5 @@
+export {};
+
 jest.mock('../../utils/api', () => ({ api: { get: jest.fn(), put: jest.fn(), post: jest.fn(), delete: jest.fn() } }));
 jest.mock('../../utils/authToken', () => ({ getAccessToken: () => null }));
 let service: typeof import('../courseService').courseService;
@@ -52,6 +54,23 @@ test('a request started before an admin edit cannot refill the current price cac
   await service.updateCourse('course-id', newCourse);
   finish([oldCourse]); await oldRequest;
   expect(await service.getAllCourses()).toEqual([newCourse]);
+});
+
+test('a cached Christmas offer is replaced at midnight IST even with fresh HTML', async () => {
+  const validTo = '2026-12-25T18:29:59.999Z';
+  const now = jest.spyOn(Date, 'now').mockReturnValue(Date.parse(validTo));
+  try {
+    const coupon = { code: 'XMAS15', appliesTo: ['all'], validTo };
+    bootstrap({ coupons: [coupon] });
+    expect(await service.getActiveCoupons('ssc-cgl')).toEqual([coupon]);
+    now.mockReturnValue(Date.parse(validTo) + 1);
+    const next = { code: 'NEXT', validTo: '2026-12-31T18:29:59.999Z' };
+    api.get.mockResolvedValueOnce([next]);
+    expect(await service.getActiveCoupons('ssc-cgl')).toEqual([next]);
+    expect(api.get).toHaveBeenCalledWith('/api/courses/coupons/active?courseId=ssc-cgl');
+  } finally {
+    now.mockRestore();
+  }
 });
 
 test('expired and differently scoped offers never come from the HTML bootstrap', async () => {

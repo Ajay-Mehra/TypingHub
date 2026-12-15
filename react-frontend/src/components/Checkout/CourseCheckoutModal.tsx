@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faShieldAlt, faTimes, faTag, faCheckCircle, faCreditCard } from '@fortawesome/free-solid-svg-icons';
 import { courseService, Coupon } from '../../services/courseService';
@@ -17,6 +18,17 @@ const checkoutItem = (course: any, price: number) => ({
   quantity: 1
 });
 
+// Only the course reached from the report link gets credit. A selected
+// promotion and a coupon actually redeemed at checkout are separate facts.
+const reportSource = (state: any, id: string) => {
+  const offer = state?.reportOffer;
+  if (!offer || offer.courseId !== id || !Number.isFinite(offer.shownAt) ||
+      typeof offer.promotionId !== 'string' || !/^[A-Za-z0-9_-]{1,40}$/.test(offer.promotionId)) return {};
+  const age = Date.now() - offer.shownAt;
+  if (age < 0 || age > 30 * 60 * 1000) return {};
+  return { promotion_id: offer.promotionId, creative_slot: 'report_sheet' };
+};
+
 interface CourseCheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -31,6 +43,9 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
   onSuccess
 }) => {
   const { user, isAdmin } = useAuth();
+  const location = useLocation();
+  const openedCourse = useRef<string | undefined>(undefined);
+  const source = useRef<ReturnType<typeof reportSource>>({});
   const { purchaseCourse, getCourseAccess, isCoursePurchased, purchasesLoaded, refreshPurchases } = useCourse();
   // Server refusal (409 ALREADY_OWNED) for this opening.
   const [blockedMessage, setBlockedMessage] = useState<string | null>(null);
@@ -87,13 +102,20 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
     if (isOpen && ownedNow && !ownedAtOpenRef.current && !processingRef.current) onClose();
   }, [isOpen, ownedNow, onClose]);
   useEffect(() => {
-    if (!isOpen || !course) return;
+    if (!isOpen || !courseKey) {
+      openedCourse.current = undefined;
+      return;
+    }
+    if (openedCourse.current === courseKey) return;
+    openedCourse.current = courseKey;
+    source.current = reportSource(location.state, courseKey);
     const price = Number(course.priceNumeric) || 0;
     trackEvent('begin_checkout', {
+      ...source.current,
       currency: 'INR',
       value: price,
       course_id: String(course.id || ''),
-      items: [checkoutItem(course, price)]
+      items: [{ ...checkoutItem(course, price), ...source.current }]
     });
     // Keyed on the course id so a re-render with a new object is not a new checkout.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -154,11 +176,17 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
 
   const finalAmount = appliedCoupon ? appliedCoupon.finalPrice : course.priceNumeric;
 
+  const closeCheckout = () => {
+    if (!processingRef.current) trackEvent('checkout_closed', { course_id: courseKey, ...source.current });
+    onClose();
+  };
+
   // Turns a purchase result into the next step: close on success, explain a
   // payment that is still being confirmed, show the server's reason otherwise.
-  const settle = (outcome: PurchaseOutcome): boolean => {
+  const settle = (outcome: PurchaseOutcome, origin: ReturnType<typeof reportSource>): boolean => {
     if (outcome.ok) return true;
     if ('pending' in outcome && outcome.pending) {
+      trackEvent('verification_pending', { course_id: courseKey, ...origin });
       // The shared purchase message explains it and updates when access appears.
       onClose();
       return false;
@@ -169,6 +197,9 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
 
   const handleProceedToPayment = async () => {
     if (purchaseBlocked) return;
+    const origin = source.current;
+    const context = { course_id: courseKey, ...origin };
+    let step = 'enrolment';
     processingRef.current = true;
     try {
       setLoading(true);
@@ -182,11 +213,12 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
           razorpaySignature: '',
           couponCode: appliedCoupon?.code
         });
-        if (settle(outcome)) onSuccess();
+        if (settle(outcome, origin)) onSuccess();
         return;
       }
 
       // 2. Load Razorpay SDK dynamically
+      step = 'sdk';
       await paymentService.loadRazorpaySDK();
 
       // 3. Create the COURSE order on the backend. This must be the course
@@ -194,10 +226,12 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
       //    competition entry fee, so buyers were charged the wrong amount and
       //    enrolment then failed its server-side amount check.
       let order;
+      step = 'order';
       try {
         order = await paymentService.createCourseOrder(course.id, appliedCoupon?.code);
       } catch (orderErr: any) {
         if (orderErr?.code === 'ALREADY_OWNED') {
+          trackEvent('checkout_blocked', context);
           // The server knows of access this page has not loaded yet.
           setBlockedMessage(orderErr.message);
           void refreshPurchases();
@@ -209,17 +243,20 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
       // The server may decide the course is free (100% coupon) even if the UI
       // computed a non-zero amount; honour the server's decision.
       if (order.free) {
+        step = 'enrolment';
         const outcome = await purchaseCourse(course, {
           razorpayPaymentId: '',
           razorpayOrderId: '',
           razorpaySignature: '',
           couponCode: appliedCoupon?.code
         });
-        if (settle(outcome)) onSuccess();
+        if (settle(outcome, origin)) onSuccess();
         return;
       }
 
       // 4. Trigger checkout popup using the server-computed amount and key.
+      step = 'gateway';
+      trackEvent('payment_started', context);
       const response = await paymentService.openCheckout({
         keyId: order.keyId,
         orderId: order.razorpayOrderId as string,
@@ -237,6 +274,7 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
 
       // 5. Verify payment and finalize course purchase on backend (retried
       //    on a server or network error; see CourseContext.purchaseCourse).
+      step = 'verification';
       const outcome = await purchaseCourse(course, {
         razorpayPaymentId: response.razorpay_payment_id,
         razorpayOrderId: response.razorpay_order_id,
@@ -244,19 +282,26 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
         couponCode: appliedCoupon?.code
       });
 
-      if (settle(outcome)) {
+      if (settle(outcome, origin)) {
         // Only now: the server has verified the Razorpay signature and amount.
         const paid = Number(order.amountInPaise) / 100;
         trackEvent('purchase', {
+          ...context,
           transaction_id: response.razorpay_payment_id,
           value: paid,
           currency: order.currency || 'INR',
           coupon: appliedCoupon?.code,
-          items: [checkoutItem(course, paid)]
+          items: [{ ...checkoutItem(course, paid), ...origin, coupon: appliedCoupon?.code }]
         });
+        step = 'completed';
         onSuccess();
       }
     } catch (err: any) {
+      if (step === 'gateway' && err?.message === 'Payment cancelled') {
+        trackEvent('payment_cancelled', context);
+      } else if (step !== 'completed') {
+        trackEvent('checkout_error', { ...context, checkout_step: step });
+      }
       console.error('Course payment error:', err);
       setPaymentError(err.message || 'Payment processing failed. Please try again.');
     } finally {
@@ -266,7 +311,7 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
   };
 
   return (
-    <div className="checkout-modal-overlay" onClick={onClose}>
+    <div className="checkout-modal-overlay" onClick={closeCheckout}>
       <div className="checkout-modal-container" onClick={e => e.stopPropagation()}>
         
         {/* Header */}
@@ -276,7 +321,7 @@ export const CourseCheckoutModal: React.FC<CourseCheckoutModalProps> = ({
             <h3>Express Order Checkout</h3>
           </div>
           <button 
-            onClick={onClose} 
+            onClick={closeCheckout}
             style={{ 
               background: '#ffffff', 
               border: '1px solid #cbd5e1', 

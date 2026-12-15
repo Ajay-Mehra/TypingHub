@@ -86,7 +86,7 @@ export const loadReportOffer = async (courseId: string, now: number = Date.now()
   let best: Coupon | null = null;
   let bestOff = 0;
   (Array.isArray(coupons) ? coupons : []).forEach((c) => {
-    if (!c || !c.code || new Date(c.validTo).getTime() <= now) return;
+    if (!c || !c.code || !(Date.parse(c.validTo) >= now)) return;
     const off = couponDiscount(price, c);
     if (off > bestOff) { best = c; bestOff = off; }
   });
@@ -110,7 +110,7 @@ export const loadReportOffer = async (courseId: string, now: number = Date.now()
 
 /** "15 Nov" */
 export const shortDate = (value: string): string =>
-  new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 
 /** Test hook: forget the cached catalog. */
 export const resetReportOfferCache = () => { catalogPromise = null; };
