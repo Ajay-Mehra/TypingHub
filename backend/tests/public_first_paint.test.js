@@ -131,6 +131,10 @@ async function runPublicFirstPaintTests() {
       assert.deepEqual(read(snapshot, 'th-course-bootstrap').coupons.map(c => c.code), active.map(c => c.code));
       assert.equal(snapshot.includes('class="sale-ticket'), expected === yearEnd || expected === newYear);
       assert.equal(snapshot.includes('sale-night'), expected === newYear);
+      if (expected === yearEnd || expected === newYear) {
+        assert.ok(!snapshot.includes('Choose your course'));
+        assert.ok(snapshot.includes(expected === yearEnd ? '26 – 31 Dec 2026 · Ends 11:59 PM' : '1 Jan 2027 only · 24 hours · Ends 11:59 PM'));
+      }
       assert.equal(snapshot.includes('24 hours'), expected === newYear);
       assert.equal(snapshot.includes('christmas-santa-sleigh'), expected === coupon);
       assert(!snapshot.includes('PRIVATE'));

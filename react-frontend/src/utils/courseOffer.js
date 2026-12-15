@@ -22,11 +22,13 @@ function celebrationFor(coupon) {
   const start = Date.parse(coupon.validFrom);
   const end = Date.parse(coupon.validTo);
   const options = { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' };
-  const range = Number.isFinite(start) ? new Intl.DateTimeFormat('en-IN', options).formatRange(start, end) : '';
-  const hours = end + 1 - start === 86400000 ? ' · 24 hours' : '';
+  const formatter = new Intl.DateTimeFormat('en-IN', options);
+  const range = Number.isFinite(start) && start <= end && formatter.formatRange
+    ? formatter.formatRange(start, end).replace(/\s*–\s*/g, ' – ') : '';
+  const hours = end + 1 - start === 86400000 ? ' only · 24 hours' : '';
   const time = new Date(end).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
   return { night, year, greeting: night ? 'Happy New Year' : 'Year-end special',
-    dates: range ? `${range}${hours} · Ends ${time.toUpperCase()} IST` : `Ends ${formatExpiry(coupon.validTo)}` };
+    dates: range ? `${range}${hours} · Ends ${time.toUpperCase()}` : `Ends ${formatExpiry(coupon.validTo)}` };
 }
 
 function courseOffer(coupons, courses, now = Date.now()) {

@@ -3,23 +3,27 @@
   --ink: #672715;
   --paper: #fff6e1;
   --shine: #ffa43b;
+  --gold: #ffe788;
   --depth: #a6390c;
   background: radial-gradient(ellipse at 14% 112%,#fb7521,#c71b26 28%,transparent 54%),
     radial-gradient(ellipse at 55% 50%,#8a0623,transparent 73%),linear-gradient(116deg,#270c29,#6e0c28 46%,#30091c);
   isolation: isolate;
+  container-type: inline-size;
+  font: 500 15px/normal Montserrat, Arial, sans-serif;
   position: relative;
   display: grid;
   grid-template-columns: 29% 1fr 28%;
   align-items: center;
-  min-height: 235px;
+  min-height: 239px;
   color: white;
   overflow: hidden;
   margin: 4px 0 18px;
-  border-radius: 20px;
+  border-radius: 21px;
   box-shadow: 0 10px 18px #17224d15;
 }
 .sale-ticket.sale-night {
-  --accent: #93ffed;
+  --accent: #83ffed;
+  --gold: #cbffff;
   --ink: #093c53;
   --paper: #e8fffb;
   --shine: #42e5ff;
@@ -33,7 +37,7 @@
   inset: 7px;
   z-index: -1;
   border: 1px solid #ffffff3d;
-  border-radius: 15px;
+  border-radius: 16px;
 }
 .sale-ticket canvas {
   position: absolute;
@@ -50,10 +54,10 @@
   align-self: stretch;
   align-items: center;
   justify-content: flex-end;
-  padding-bottom: 12%;
+  padding-bottom: 13%;
 }
 .sale-art span {
-  font-size: min(28cqw, 88px);
+  font-size: 28cqw;
   font-weight: 900;
   letter-spacing: -.035em;
   line-height: 1.05;
@@ -70,68 +74,79 @@
   transform: translateY(-3px);
   text-shadow: none;
   color: transparent;
-  background: linear-gradient(173deg,white 14%,var(--accent) 44%,var(--shine) 51%,var(--accent) 67%,white 92%);
+  background: linear-gradient(173deg,white 14%,var(--gold) 44%,var(--shine) 51%,var(--gold) 67%,white 92%);
   background-clip: text;
   -webkit-text-stroke: .6px #ffffffb0;
 }
 .sale-art small {
   margin-top: 10px;
   font-weight: 800;
-  font-size: min(4.4cqw, 14px);
+  font-size: 4.4cqw;
   text-transform: uppercase;
-  letter-spacing: .18em;
-  color: var(--accent);
+  letter-spacing: .23em;
+  color: var(--gold);
   text-shadow: 0 1px 5px #130825;
 }
-.sale-ticket .sale-copy { padding: 24px 8px; text-align: left; color: white; }
-.sale-copy strong { font-size: clamp(16px,2.1vw,23px); font-weight: 750; letter-spacing: -.45px; }
+/* The reference artwork is 1016px wide. Scale the design with the ticket. */
+.sale-ticket .sale-copy { padding: 2.36cqw .79cqw; text-align: left; color: white; text-shadow: 0 2px 6px #1b00152b; }
+.sale-copy strong { display: block; font-size: 2.23cqw; font-weight: 750; letter-spacing: -.45px; }
 .sale-big {
   display: flex;
-  gap: 12px;
+  gap: 1.38cqw;
   align-items: center;
   font-weight: 900;
   color: var(--accent);
-  font-size: clamp(24px,4vw,46px);
+  font-size: 9.78cqw;
   line-height: 1.12;
   letter-spacing: -.045em;
 }
 .sale-big span {
-  font-size: 2.15em;
+  text-shadow: none;
   letter-spacing: -.045em;
   background: linear-gradient(176deg,white 18%,var(--accent) 86%);
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 4px 0 #13062840);
 }
-.sale-ticket .sale-copy p { margin: 2px 0 0; font-size: 15px; color: white; font-weight: 600; }
-.sale-ticket .sale-copy .sale-dates { margin-top: 12px; font-size: 13px; line-height: 1.45; color: var(--accent); text-wrap: balance; }
+.sale-big b { font-size: .46em; letter-spacing: -.025em; padding-top: 10px; font-weight: 900; }
+.sale-ticket .sale-copy p { margin: 1px 0 0; font-size: max(12px,1.48cqw); color: white; font-weight: 600; line-height: normal; }
+.sale-ticket .sale-copy .sale-dates { margin-top: 1.38cqw; font-size: max(11px,1.28cqw); line-height: 1.45; color: var(--accent); font-weight: 650; }
 .sale-claim {
   align-self: stretch;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  position: relative;
   justify-content: center;
   align-items: center;
-  padding: 32px 12% 19px;
+  padding: 25px 12%;
   border-left: 2px dashed #ffffff5e;
 }
+.sale-claim::before, .sale-claim::after {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f4f6fc;
+}
+.sale-claim::after { bottom: -12px; top: auto; }
 .sale-ticket .sale-code {
   width: 100%;
-  max-width: 240px;
-  padding: 15px 6px;
+  padding: 1.67cqw 6px;
   border: 0;
   border-radius: 12px;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 5px 0 #15001544;
+  box-shadow: 0 5px 0 #15001544, 0 0 24px #fff1;
   cursor: pointer;
   font-family: inherit;
 }
-.sale-code small, .sale-code strong, .sale-code span { display: block; font-weight: 700; font-size: 11px; }
-.sale-code small { text-transform: uppercase; letter-spacing: 1.5px; }
-.sale-code strong { font-size: clamp(15px,2.1vw,24px); margin: 9px 0 12px; font-weight: 850; }
-.sale-code span { border-top: 1px dashed #2020454f; padding-top: 10px; margin: 0 8px; }
-.sale-ticket .sale-claim a { color: white; font-size: 12px; text-decoration: underline; font-weight: 650; }
+.sale-code small, .sale-code strong, .sale-code span { display: block; font: 700 max(10px,1.08cqw)/normal Montserrat,Arial,sans-serif; }
+.sale-code small { text-transform: uppercase; letter-spacing: 1.6px; }
+.sale-code strong { font-size: 2.34cqw; margin: 1cqw 0 1.18cqw; font-weight: 850; letter-spacing: -.03em; }
+.sale-code span { border-top: 1px dashed #2020454f; padding-top: 1.18cqw; margin: 0 8px; font-weight: 650; }
+.sale-code svg { width: 13px; height: 13px; vertical-align: -2px; margin-right: 5px; }
 .sale-ticket .sale-motion {
   position: absolute;
   top: 9px;
@@ -144,21 +159,30 @@
   width: 29px;
   height: 29px;
   cursor: pointer;
+  opacity: 0;
 }
-.sale-ticket :is(button,a):focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.sale-ticket:hover .sale-motion, .sale-ticket:focus-within .sale-motion { opacity: 1; }
+.sale-ticket button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 @media (max-width: 760px) {
   .sale-ticket { grid-template-columns: 35% 65%; min-height: 230px; border-radius: 16px; }
-  .sale-art { padding-bottom: 18%; }
-  .sale-art span { font-size: min(31cqw,58px); }
-  .sale-art small { font-size: min(5.2cqw,10px); letter-spacing: .12em; }
+  .sale-art { padding-bottom: 24%; }
+  .sale-art span { font-size: 31cqw; }
+  .sale-art small { font-size: 5.2cqw; letter-spacing: .12em; margin-top: 6px; }
   .sale-ticket .sale-copy { padding: 22px 10px 16px 1px; }
   .sale-copy strong { font-size: clamp(11px,3.6vw,19px); }
-  .sale-big { font-size: clamp(18px,5.8vw,32px); gap: 6px; }
+  .sale-big { font-size: clamp(40px,13vw,70px); gap: 7px; }
   .sale-ticket .sale-copy p, .sale-ticket .sale-copy .sale-dates { font-size: clamp(10px,2.7vw,13px); }
-  .sale-ticket .sale-copy .sale-dates { margin-top: 7px; }
-  .sale-claim { grid-column: 1/-1; padding: 12px 16px; border: 0; border-top: 1px dashed #ffffff5e; gap: 7px; }
+  .sale-ticket .sale-copy .sale-dates { margin-top: 8px; text-wrap: balance; }
+  .sale-claim { grid-column: 1/-1; padding: 13px 20px 19px; border: 0; border-top: 1px dashed #ffffff6d; }
+  .sale-claim::before, .sale-claim::after { left: 0; top: -10px; width: 10px; height: 20px; border-radius: 0 10px 10px 0; }
+  .sale-claim::after { left: auto; right: 0; border-radius: 10px 0 0 10px; }
   .sale-ticket .sale-code { display: flex; align-items: center; justify-content: space-evenly; max-width: 400px; padding: 11px 3px; }
   .sale-code small, .sale-code span { margin: 0; padding: 0; border: 0; font-size: 9px; letter-spacing: .4px; }
   .sale-code strong { margin: 0; font-size: clamp(13px,4.1vw,19px); }
   .sale-ticket .sale-motion { top: 7px; left: 8px; }
+}
+@media (min-width: 500px) and (max-width: 760px) {
+  .sale-art { padding-bottom: 8%; }
+  .sale-art span { font-size: 25cqw; }
+  .sale-art small { font-size: 4.3cqw; }
 }

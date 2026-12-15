@@ -106,21 +106,24 @@ const SaleTicket: React.FC<{
   useEffect(() => { animation.current?.pause(paused); }, [paused, ready]);
 
   return (
-    <aside ref={ticket} className={`sale-ticket${night ? ' sale-night' : ''}`} aria-label={coupon.title}>
+    <aside ref={ticket} className={`sale-ticket${night ? ' sale-night' : ''}`} aria-label={`${coupon.title}, times in IST`}>
       <canvas aria-hidden="true" />
       <div className="sale-art" aria-hidden="true"><span data-year={year}>{year}</span><small>{greeting}</small></div>
       <div className="sale-copy">
         <strong>{coupon.title}</strong>
-        <div className="sale-big"><span>{coupon.discountValue}%</span> OFF</div>
+        <div className="sale-big"><span>{coupon.discountValue}%</span> <b>OFF</b></div>
         <p>{allCourses ? 'On every paid typing course' : 'On selected courses'}</p>
         <p className="sale-dates">{dates}</p>
       </div>
       <div className="sale-claim">
         <button type="button" className="sale-code" onClick={copyCode} aria-label={copied ? `Copied ${coupon.code}` : `Copy coupon code ${coupon.code}`}>
           <small>Use code</small><strong>{coupon.code}</strong>
-          <span><FontAwesomeIcon icon={copied ? faCheck : faCopy} /> {copied ? 'Copied!' : 'Copy code'}</span>
+          <span>{copied ? <FontAwesomeIcon icon={faCheck} /> : (
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <rect x="5" y="5" width="9" height="9" rx="2" /><path d="M10 4V2H2V10H4" />
+            </svg>
+          )}{copied ? 'Copied!' : 'Copy code'}</span>
         </button>
-        <a href="#tcl-course-cards">Choose your course</a>
       </div>
       {ready && <button type="button" className="sale-motion" onClick={() => setPaused(value => !value)}
         aria-label={paused ? 'Play fireworks' : 'Pause fireworks'}>{paused ? '▶' : 'Ⅱ'}</button>}
@@ -138,7 +141,7 @@ const SaleTicket: React.FC<{
  */
 const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) => {
   const [coupons, setCoupons] = useState<PublicCoupon[]>(() => readPublicBootstrap('th-course-bootstrap')?.coupons || []);
-  const [copied, setCopied] = useState(false);
+  const [copiedCode, setCopiedCode] = useState('');
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -185,9 +188,10 @@ const FestiveOfferBanner: React.FC<{ courses: OfferCourse[] }> = ({ courses }) =
   const offer = courseOffer(coupons, courses, now);
   if (!offer) return null;
   const { coupon, christmas, festive, off, allCourses, endingSoon, endLine, examples } = offer;
+  const copied = copiedCode === coupon.code;
 
   const copyCode = () => {
-    const done = () => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); };
+    const done = () => { setCopiedCode(coupon.code); window.setTimeout(() => setCopiedCode(''), 2000); };
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(coupon.code).then(done).catch(() => undefined);
     }
