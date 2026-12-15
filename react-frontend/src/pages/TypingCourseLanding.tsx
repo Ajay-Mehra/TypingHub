@@ -83,34 +83,35 @@ type OfferCourse = { id: string; title: string; priceNumeric: number };
 
 const SaleTicket: React.FC<{
   coupon: PublicCoupon;
-  celebration: { night: boolean; year: string; greeting: string; dates: string };
+  celebration: { night: boolean; year: string; title: string; greeting: string; dates: string };
   allCourses: boolean;
   copyCode: () => void;
   copied: boolean;
 }> = ({ coupon, celebration, allCourses, copyCode, copied }) => {
   const ticket = useRef<HTMLElement>(null);
   const [paused, setPaused] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
-  const [ready, setReady] = useState(false);
-  const animation = useRef<{ pause: (value: boolean) => void; destroy: () => void } | null>(null);
-  const { night, year, greeting, dates } = celebration;
+  type Animation = { pause: (value: boolean) => void; destroy: () => void };
+  const [animation, setAnimation] = useState<Animation | null>(null);
+  const { night, year, title, greeting, dates } = celebration;
 
   useEffect(() => {
     let disposed = false;
+    let scene: Animation | undefined;
     import('../utils/saleFireworks').then(({ startFireworks }) => {
       if (disposed || !ticket.current) return;
-      animation.current = startFireworks(ticket.current, night);
-      setReady(true);
+      scene = startFireworks(ticket.current, night);
+      setAnimation(scene);
     }).catch(() => { /* The offer and copy button work without canvas. */ });
-    return () => { disposed = true; animation.current?.destroy(); animation.current = null; };
+    return () => { disposed = true; scene?.destroy(); };
   }, [night]);
-  useEffect(() => { animation.current?.pause(paused); }, [paused, ready]);
+  useEffect(() => { animation?.pause(paused); }, [paused, animation]);
 
   return (
-    <aside ref={ticket} className={`sale-ticket${night ? ' sale-night' : ''}`} aria-label={`${coupon.title}, times in IST`}>
+    <aside ref={ticket} className={`sale-ticket${night ? ' sale-night' : ''}`} aria-label={`${title}, times in IST`}>
       <canvas aria-hidden="true" />
       <div className="sale-art" aria-hidden="true"><span data-year={year}>{year}</span><small>{greeting}</small></div>
       <div className="sale-copy">
-        <strong>{coupon.title}</strong>
+        <strong>{title}</strong>
         <div className="sale-big"><span>{coupon.discountValue}%</span> <b>OFF</b></div>
         <p>{allCourses ? 'On every paid typing course' : 'On selected courses'}</p>
         <p className="sale-dates">{dates}</p>
@@ -125,7 +126,7 @@ const SaleTicket: React.FC<{
           )}{copied ? 'Copied!' : 'Copy code'}</span>
         </button>
       </div>
-      {ready && <button type="button" className="sale-motion" onClick={() => setPaused(value => !value)}
+      {animation && <button type="button" className="sale-motion" onClick={() => setPaused(value => !value)}
         aria-label={paused ? 'Play fireworks' : 'Pause fireworks'}>{paused ? '▶' : 'Ⅱ'}</button>}
     </aside>
   );

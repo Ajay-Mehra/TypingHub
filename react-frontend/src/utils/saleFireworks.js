@@ -214,8 +214,10 @@ export function startFireworks(card, night) {
     scene.resize();
     scene.draw(clock);
   });
-  const view = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  const view = new IntersectionObserver((entries) => {
+    // A quick scroll or resize can queue both exit and re-entry in one batch.
+    // Only this ticket is observed. Follow its most recent visibility state.
+    visible = entries[entries.length - 1].isIntersecting;
     sync();
   });
   resize.observe(card);

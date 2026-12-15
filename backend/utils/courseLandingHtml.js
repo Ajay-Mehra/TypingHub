@@ -13,10 +13,10 @@ function offerMarkup(offer) {
   if (!offer) return '';
   const { coupon, christmas, festive, off, allCourses, endingSoon, endLine, examples } = offer;
   if (offer.celebration) {
-    const { night, year, greeting, dates } = offer.celebration;
-    return `<aside class="sale-ticket${night ? ' sale-night' : ''}" aria-label="${escape(coupon.title)}, times in IST">`
+    const { night, year, title, greeting, dates } = offer.celebration;
+    return `<aside class="sale-ticket${night ? ' sale-night' : ''}" aria-label="${escape(title)}, times in IST">`
       + `<div class="sale-art" aria-hidden="true"><span data-year="${year}">${year}</span><small>${greeting}</small></div>`
-      + `<div class="sale-copy"><strong>${escape(coupon.title)}</strong><div class="sale-big"><span>${escape(coupon.discountValue)}%</span> <b>OFF</b></div>`
+      + `<div class="sale-copy"><strong>${escape(title)}</strong><div class="sale-big"><span>${escape(coupon.discountValue)}%</span> <b>OFF</b></div>`
       + `<p>${allCourses ? 'On every paid typing course' : 'On selected courses'}</p><p class="sale-dates">${escape(dates)}</p></div>`
       + `<div class="sale-claim"><button type="button" class="sale-code" aria-label="Copy coupon code ${escape(coupon.code)}"><small>Use code</small><strong>${escape(coupon.code)}</strong>`
       + '<span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M10 4V2H2V10H4"/></svg>Copy code</span></button></div></aside>';

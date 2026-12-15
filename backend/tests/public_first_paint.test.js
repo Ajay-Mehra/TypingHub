@@ -139,6 +139,29 @@ async function runPublicFirstPaintTests() {
       assert.equal(snapshot.includes('christmas-santa-sleigh'), expected === coupon);
       assert(!snapshot.includes('PRIVATE'));
     }
+    // One continuous offer must change artwork without rotating the code.
+    const combined = Object.freeze({ ...yearEnd, validFrom: '2026-12-30T18:30:00.000Z', validTo: newYear.validTo });
+    const first = Date.parse(combined.validFrom);
+    const second = Date.parse(newYear.validFrom);
+    const last = Date.parse(combined.validTo);
+    assert.equal(last + 1 - first, 48 * 3600000);
+    for (const stamp of [first - 1, first, second - 1, second, last, last + 1]) {
+      const html = applyCourseLandingSnapshot(shell, [course], [combined], stamp);
+      const offer = courseOffer([combined], [{ id: course.courseId, title: course.title, priceNumeric: 349 }], stamp);
+      if (stamp < first || stamp > last) {
+        assert.equal(offer, null);
+        assert.deepEqual(read(html, 'th-course-bootstrap').coupons, []);
+        assert(!html.includes('sale-ticket'));
+        continue;
+      }
+      assert.equal(offer.coupon.code, combined.code);
+      assert.equal(offer.examples[0].offerPrice, 174);
+      assert.equal(offer.celebration.night, stamp >= second);
+      assert.equal(html.includes('sale-night'), stamp >= second);
+      assert.ok(html.includes(stamp >= second ? '<strong>New Year 2027 Sale</strong>' : '<strong>2026 Year-End Sale</strong>'));
+      assert.ok(html.includes('Copy coupon code LAST') && html.includes('50%'));
+      assert.ok(!html.includes('24 hours') && !html.includes('90%'));
+    }
     assert.equal(writes, 0);
   } finally {
     restore.reverse().forEach(fn => fn());

@@ -14,20 +14,26 @@ const formatExpiry = validTo => {
 
 // Both templates are driven by the public, in-date coupon. No private or
 // upcoming code is bundled with the landing page.
-function celebrationFor(coupon) {
+function celebrationFor(coupon, now) {
   const match = /^(?:(\d{4}) Year-End Sale|New Year (\d{4}) Flash Sale)$/i.exec(coupon.title || '');
   if (!match || coupon.discountType !== 'percentage') return null;
-  const night = Boolean(match[2]);
-  const year = match[1] || match[2];
   const start = Date.parse(coupon.validFrom);
   const end = Date.parse(coupon.validTo);
+  // A single year-end coupon may span midnight in India. Switch the
+  // presentation only, keeping the original price, code and validity window.
+  const nextYear = Number(match[1]) + 1;
+  const midnight = match[1] ? Date.parse(`${nextYear}-01-01T00:00:00+05:30`) : NaN;
+  const rolledOver = start < midnight && midnight <= now;
+  const night = Boolean(match[2]) || rolledOver;
+  const year = rolledOver ? String(nextYear) : match[1] || match[2];
+  const title = rolledOver ? `New Year ${year} Sale` : coupon.title;
   const options = { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' };
   const formatter = new Intl.DateTimeFormat('en-IN', options);
   const range = Number.isFinite(start) && start <= end && formatter.formatRange
     ? formatter.formatRange(start, end).replace(/\s*–\s*/g, ' – ') : '';
   const hours = end + 1 - start === 86400000 ? ' only · 24 hours' : '';
   const time = new Date(end).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
-  return { night, year, greeting: night ? 'Happy New Year' : 'Year-end special',
+  return { night, year, title, greeting: night ? 'Happy New Year' : 'Year-end special',
     dates: range ? `${range}${hours} · Ends ${time.toUpperCase()}` : `Ends ${formatExpiry(coupon.validTo)}` };
 }
 
@@ -53,7 +59,7 @@ function courseOffer(coupons, courses, now = Date.now()) {
     .filter((c, i, list) => list.findIndex(x => x.id === c.id) === i).slice(0, 3)
     .map(c => ({ ...c, offerPrice: offerPrice(coupon, c.priceNumeric), shortName: c.id === 'complete-typing-course'
       ? 'Complete Typing Course' : c.id === 'all-courses-access' ? 'All Courses Access' : c.title.replace(/\s*Typing Course$/i, ' Course') }));
-  return { coupon, christmas, festive, celebration: celebrationFor(coupon), off, allCourses, endingSoon, endLine, examples };
+  return { coupon, christmas, festive, celebration: celebrationFor(coupon, now), off, allCourses, endingSoon, endLine, examples };
 }
 
 module.exports = { courseOffer, offerPrice };
