@@ -102,10 +102,12 @@ jobs:
       # ~19 minutes building the same thing again.
       - name: Package the tested frontend build
         run: tar -czf frontend-build.tgz -C react-frontend build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: frontend-build
           path: frontend-build.tgz
+          # The tarball is already gzip-compressed.
+          compression-level: 0
           retention-days: 3
           if-no-files-found: error
 
@@ -119,11 +121,15 @@ jobs:
     steps:
       # If either transfer step fails, deploy.sh finds no archive and builds
       # on the VPS as before, so these may fail without stopping the release.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: download
         continue-on-error: true
         with:
           name: frontend-build
+          digest-mismatch: error
       - name: Upload the tested build to the VPS
+        # Never forward a partially extracted or unverified archive.
+        if: steps.download.outcome == 'success'
         continue-on-error: true
         uses: appleboy/scp-action@v0.1.7
         with:

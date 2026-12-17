@@ -39,13 +39,22 @@ function deferSnapshotMain(html) {
   return html.replace(script[0], '').replace('</body>', () => `${loader}</body>`);
 }
 
-// Character highlight spans are useful only once the engine runs. Keep the
-// word wrappers (and therefore identical wrapping), encoded text and paragraph
-// styling, but avoid parsing/layout of thousands of per-character elements
-// before paint. The client also keeps unhighlighted words compact.
+// Only the initial HTML is compacted. React builds its own word nodes for
+// highlighting and scrolling. Keep the opening 320 words intact so the
+// visible lines in the 225px pane wrap the same before and after React.
+// Below them, only unwrap simple English tokens. Preserve Hindi markup
+// and words with internal break opportunities (dates, hyphens and URLs).
 function compactPassageMarkup(html) {
   return html.replace(/<p(\s[^>]*\bclass="[^"]*\bsample-text\b[^"]*"[^>]*)>([\s\S]*?)<\/p>/g,
-    (_, attrs, content) => `<p${attrs}>${content.replace(/<span class="passage-char(?: [^"]*)?">([\s\S]*?)<\/span>/g, '$1')}</p>`);
+    (_, attrs, content) => {
+      let text = content.replace(/<span class="passage-char(?: [^"]*)?">([\s\S]*?)<\/span>/g, '$1');
+      if (attrs.trim() === 'class="sample-text"') {
+        let words = 0;
+        text = text.replace(/<span class="word">([^<]*)<\/span>/g, (markup, word) =>
+          ++words > 320 && /^[A-Za-z0-9]+[.,!?:;]?$/.test(word) ? word : markup);
+      }
+      return `<p${attrs}>${text}</p>`;
+    });
 }
 
 // A failed anonymous API fetch must not turn a visible built-in passage into

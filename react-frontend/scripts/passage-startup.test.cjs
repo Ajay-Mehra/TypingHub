@@ -71,6 +71,18 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
         const transitions = await page.evaluate(() => window.passagePaints);
         const firstText = transitions.indexOf('text');
         assert.ok(firstText >= 0 && transitions.slice(firstText).every(s => s === 'text'), `${route}: passage disappears during startup (${transitions})`);
+        if (route === '/mp-cpct-test') {
+          // This long passage can have a plain-text tail before React mounts.
+          // The typing engine still needs a node for every word to scroll to it.
+          const paragraph = html.match(/<p class="sample-text">[\s\S]*?<\/p>/)?.[0];
+          assert.ok(paragraph, 'Expected the CPCT passage in the initial HTML');
+          const result = await page.$eval('.sample-text', (p, markup) => {
+            const source = new DOMParser().parseFromString(markup, 'text/html').body.textContent;
+            const words = Array.from(p.querySelectorAll('.word'), node => node.textContent);
+            return { sameText: source === p.textContent, wrapped: words.join(' ') === source };
+          }, paragraph);
+          assert.deepEqual(result, { sameText: true, wrapped: true }, 'Preserve all CPCT words and spacing through startup');
+        }
         if (route === '/custom-typing-test') {
           for (const width of [320, 390, 1365]) {
             await page.setViewport({ width, height: 844, isMobile: width < 900, hasTouch: width < 900 });

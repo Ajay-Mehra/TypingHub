@@ -24,6 +24,18 @@ const marked = '<p class="sample-text is-hindi" lang="hi"><span class="word"><sp
 const compact = '<p class="sample-text is-hindi" lang="hi"><span class="word">हिंदी</span> &amp; English &lt;span&gt;</p><p class="guide"><span>Keep this</span></p>';
 assert.equal(compactPassageMarkup(marked), compact, 'Keep Unicode, encoded text, spaces, paragraph styles and unrelated markup');
 assert.equal(compactPassageMarkup(compact), compact);
+const wrap = word => `<span class="word">${word}</span>`;
+const opening = Array.from({ length: 320 }, (_, index) => wrap(String(index + 1))).join(' ');
+const protectedTokens = ['court-room', '02/03', '&amp;', '&lt;tag&gt;', 'हिंदी', '$1'].map(wrap).join(' ');
+const passage = tail => `<p class="sample-text">${opening} ${tail} ${protectedTokens}</p>`;
+const original = passage([wrap('English,'), wrap('35'), wrap('WPM.')].join(' '));
+const simplified = passage('English, 35 WPM.');
+assert.equal(compactPassageMarkup(original), simplified, 'Only compact simple words beyond the opening lines');
+assert.equal(compactPassageMarkup(simplified), simplified, 'Repeated builds must preserve the same opening');
+assert.equal(compactPassageMarkup(original.replace('sample-text', 'sample-text is-hindi')),
+  original.replace('sample-text', 'sample-text is-hindi'), 'Keep the Hindi layout even with English words');
+assert.equal(compactPassageMarkup(original.replace('sample-text', 'guide')),
+  original.replace('sample-text', 'guide'), 'Never rewrite the surrounding guide content');
 console.log('Route stylesheet, script and passage discovery checks passed.');
 
 const { withVisiblePassageFallback } = require('./route-assets');
