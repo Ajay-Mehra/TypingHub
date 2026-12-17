@@ -88,6 +88,11 @@ jobs:
         run: node react-frontend/scripts/certificate-layout.test.cjs
       - name: Check published daily practice on phones and desktop
         run: node react-frontend/scripts/general-practice.test.cjs
+      - name: Check general typing layout, guide links and keyboard navigation
+        run: node react-frontend/scripts/typing-test-layout.test.cjs
+      - name: Check exam-specific course recommendations in typing reports
+        working-directory: react-frontend
+        run: npm test -- --watchAll=false --runInBand --runTestsByPath src/utils/__tests__/reportOffer.test.ts
       - name: Check independent normal practice banks and paragraph selection
         run: node react-frontend/scripts/normal-practice.test.cjs
       - name: Check normal bank language isolation and own-text input

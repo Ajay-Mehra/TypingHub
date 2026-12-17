@@ -7,7 +7,42 @@ const puppeteer = require('puppeteer');
 const frontend = path.resolve(__dirname, '..');
 const template = fs.readFileSync(path.join(frontend, 'public/index.html'), 'utf8');
 const bootstrap = template.match(/<script>\s*(window\.dataLayer[\s\S]*?)<\/script>/)[1];
-const adsBootstrap = template.match(/<script>\s*(\(function deferThirdParties\(\)[\s\S]*?)<\/script>/)[1];
+// Isolated AdSense fixtures need the same host predicate as the page.
+const productionHost = bootstrap.match(/function thProductionHost[\s\S]*?window\.thProductionHost = thProductionHost;/)[0];
+const adsBootstrap = productionHost + '\n' + template.match(/<script>\s*(\(function deferThirdParties\(\)[\s\S]*?)<\/script>/)[1];
+
+for (const [hostname, port = ''] of [
+  ['192.168.1.12', '3000'], ['[::1]'], ['preview.typinghub.in'],
+  ['typinghub.in.example.org'], ['typinghub.in', '3200'], [''], ['localhost'],
+]) {
+  const context = {
+    location: { hostname, port, pathname: '/typing-test' },
+    document: {},
+    setTimeout: () => assert.fail('Unexpected timer on ' + hostname),
+    addEventListener: () => assert.fail('Unexpected listener on ' + hostname),
+  };
+  context.window = context;
+  vm.runInNewContext(bootstrap, context);
+  vm.runInNewContext(adsBootstrap, context);
+  assert.equal(context['ga-disable-G-815F7YF0FN'], true);
+  assert.equal(context.thAdsAllowed, undefined);
+  assert.equal(context.thMaybeLoadAds, undefined);
+}
+
+// If the current route changes during the paint delay, honour the new route.
+{
+  const timers = [];
+  const context = {
+    location: { hostname: 'typinghub.in', pathname: '/' },
+    document: { getElementById: () => assert.fail('GA4 should stay off on admin pages') },
+    setTimeout: fn => timers.push(fn),
+  };
+  context.window = context;
+  vm.runInNewContext(bootstrap, context);
+  assert.ok(timers.length);
+  context.location.pathname = '/admin/dashboard';
+  timers.forEach(fn => fn());
+}
 
 for (const hostname of ['typinghub.in', 'www.typinghub.in', 'localhost', '127.0.0.1']) {
   for (const frameRuns of [true, false]) {
@@ -214,6 +249,12 @@ for (const [pathname, wantsAds] of [
   ['/competition-results', false],
   ['/live-exam/6ad38b1af4329ba45d0d8fbb', false],
   ['/admin/dashboard', false],
+  ['/Admin/Dashboard', false],
+  ['/COURSES/ssc-cgl', false],
+  ['/blog/preview', false],
+  ['/create-test/testing/', false],
+  ['/blog/preview-typing', true],
+  ['/create-test', true],
   ['/ssc-cgl-test', true],
 ]) {
   const appended = [];

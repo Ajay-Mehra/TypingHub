@@ -414,6 +414,20 @@
   background: var(--gov-page-bg);
 }
 
+/* Keep the test controls and all ad slots in normal layout. On phones the
+   browser can skip off-screen guide cards until the reader approaches them. */
+@media screen and (max-width: 900px) {
+  #typing-test-page .typing-test-info-section .tt-inner > .tt-section {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 540px;
+  }
+
+  .app:has(#typing-test-page) > footer {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 1200px;
+  }
+}
+
 .typing-test-page .tt-inner {
   width: 100%;
   max-width: min(var(--home-container), 100%);

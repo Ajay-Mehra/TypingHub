@@ -425,6 +425,15 @@ export const useTypingTest = (config: TestConfig) => {
     else if (caret.bottom + lookahead > bottom) container.scrollTop += (caret.bottom + lookahead - bottom) / scale;
   }, []);
 
+  // Reuse the count for the frozen, whitespace-normalised attempt passage.
+  const wordCountRef = useRef({ passage: '', count: 0 });
+  const passageWordCount = useCallback((passage: string) => {
+    if (wordCountRef.current.passage !== passage) {
+      wordCountRef.current = { passage, count: passage.split(' ').filter(Boolean).length };
+    }
+    return wordCountRef.current.count;
+  }, []);
+
   const runAlignment = useCallback(
     (text: string, forSubmit = false) => {
       const passage = runPassageRef.current ?? getPassageContent();
@@ -455,13 +464,13 @@ export const useTypingTest = (config: TestConfig) => {
         criteria.minAccuracy,
         config.timeLimit,
         (['wpmPenalty', 'allowance', 'fixedAllowance', 'nwpm', 'actualWordPenalty'].includes(config.evaluation?.profile?.kind || ''))
-          ? { evaluation: { ...config.evaluation, fixedWindow: false }, passageWords: passage.trim().split(/\s+/).length, withErrorLog: false }
+          ? { evaluation: { ...config.evaluation, fixedWindow: false }, passageWords: passageWordCount(passage), withErrorLog: false }
           : {}
       );
 
       return { alignment, stats };
     },
-    [getPassageContent, getElapsedSeconds, backspaceCount, idleTime, criteria, config.timeLimit, isHindi, hindiLayout, config.evaluation]
+    [getPassageContent, passageWordCount, getElapsedSeconds, backspaceCount, idleTime, criteria, config.timeLimit, isHindi, hindiLayout, config.evaluation]
   );
 
   const processTyping = useCallback(
@@ -502,8 +511,8 @@ export const useTypingTest = (config: TestConfig) => {
     live.pending = true;
     const generation = live.generation;
     const run = () => {
-      live.pending = false;
       if (generation !== live.generation) return;
+      live.pending = false;
       processTypingRef.current(live.text, false);
     };
     if (typeof requestAnimationFrame === 'function' && typeof document !== 'undefined' && !document.hidden) {
@@ -775,7 +784,7 @@ export const useTypingTest = (config: TestConfig) => {
     }
   };
 
-  const handlePracticeScopeChange = (scope: 'today' | 'all') => {
+  const handlePracticeScopeChange = useCallback((scope: 'today' | 'all') => {
     if (isRunning || submittingRef.current || !dailyPracticeActive || scope === practiceScope) return;
     const current = passages[selectedPassageIndex];
     const next = scope === 'today' ? dailyPassages(languagePassages, practiceDate) : languagePassages;
@@ -784,7 +793,11 @@ export const useTypingTest = (config: TestConfig) => {
     setSelectedPassageIndex(Math.max(0, index));
     setIsSubmitted(false);
     resetCounters();
-  };
+  }, [isRunning, dailyPracticeActive, practiceScope, passages, selectedPassageIndex, languagePassages, practiceDate, resetCounters]);
+
+  const dailyPractice = useMemo(() => dailyPracticeActive ? {
+    scope: practiceScope, day: practiceDate, total: languagePassages.length, onScopeChange: handlePracticeScopeChange,
+  } : undefined, [dailyPracticeActive, practiceScope, practiceDate, languagePassages.length, handlePracticeScopeChange]);
 
   const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     if (isRunning || isStarting || submittingRef.current || ((config.normalPractice || config.dailyPractice) && isSubmitted) || !hindiEnabled) return;
@@ -1159,7 +1172,7 @@ export const useTypingTest = (config: TestConfig) => {
 
   return {
     passages,
-    dailyPractice: dailyPracticeActive ? { scope: practiceScope, day: practiceDate, total: languagePassages.length, onScopeChange: handlePracticeScopeChange } : undefined,
+    dailyPractice,
     passageAccess,
     reloadPassages: fetchPassages,
     selectedPassageIndex,

@@ -5,6 +5,16 @@
  */
 
 const G = {
+  rssb: {
+    title: 'RSSB LDC typing guide',
+    sub: 'Speed, efficiency and marks',
+    path: '/blog/rssb-ldc-typing-test-speed-efficiency-marks-devlys'
+  },
+  legal: {
+    title: 'Legal passage drills',
+    sub: 'Court terms and punctuation',
+    path: '/blog/legal-passage-typing-practice-court-exams-words-citations-punctuation'
+  },
   cgl: {
     title: 'SSC CGL DEST guide',
     sub: 'Rules, mistakes, WPM',
@@ -110,12 +120,12 @@ const byRoute = {
   'kvs-nvs-test': pack('kvs', 'beginners', 'routine'),
   'delhi-police-hcm-test': pack('delhiPolice', 'mistakes', 'wpm'),
   'epfo-ssa-test': pack('epfo', 'backspace', 'mistakes'),
-  'rsmssb-ldc-test': pack('mistakes', 'hindi', 'routine'),
+  'rsmssb-ldc-test': pack('rssb', 'hindi', 'mistakes'),
   'upsssc-junior-assistant-test': pack('hindi', 'mistakes', 'routine'),
   'mp-cpct-test': pack('cpct', 'hindi', 'wpm'),
   'cpct-hindi-typing-test': pack('cpct', 'hindi', 'wpm'),
   'psssb-clerk-test': pack('mistakes', 'hindi', 'routine'),
-  'district-court-test': pack('highcourt', 'mistakes', 'wpm'),
+  'district-court-test': pack('legal', 'mistakes', 'wpm'),
   'supreme-court-jca-test': pack('supremeCourt', 'highcourt', 'fourWeek'),
   'delhi-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
   'patna-high-court-test': pack('highcourt', 'mistakes', 'wpm'),
@@ -136,7 +146,7 @@ const byRoute = {
   'mp-police-asi-test': pack('cpct', 'hindi', 'routine'),
   'bssc-inter-level-test': pack('hindi', 'fourWeek', 'routine'),
   'agniveer-clerk-test': pack('beginners', 'hands', 'wpm'),
-  'typing-test': pack('cgl', 'chsl', 'mistakes', 'beginners'),
+  'typing-test': pack('beginners', 'hindi', 'backspace', 'wpm'),
   'exam-wise-test': HUB_RELATED_GUIDES,
   'live-typing-test': pack('mistakes', 'fourWeek', 'routine')
 };

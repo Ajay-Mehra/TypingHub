@@ -4,7 +4,9 @@ import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { sscChslData } from '../data/examData/sscChslData';
 import { SSC_CHSL_EVALUATION, SSC_CHSL_PRACTICE_CRITERIA } from '../utils/sscChslPractice';
+import { examUniqueCopy } from '../data/examUniqueCopy';
 
+const { pageTitle, description } = examUniqueCopy['ssc-chsl-test'];
 const config = {
   testName: 'SSC CHSL',
   timeLimit: 600, // 10 minutes (600s) for LDC/JSA
@@ -19,12 +21,12 @@ const SSCCHSLTest: React.FC = () => {
   return (
     <div id="ssc-chsl-test-page">
       <Helmet>
-        <title>SSC CHSL Typing Test 2026 — Free 10-Min Mock Test (35 WPM English &amp; 30 WPM Hindi) | TypingHub</title>
-        <meta name="description" content="Free SSC CHSL LDC/JSA typing practice: 10 minutes, 35 WPM English or 30 WPM Hindi in Unicode. Choose Easy, Medium or Hard passages and review practice speed, accuracy and mistakes." />
+        <title>{pageTitle}</title>
+        <meta name="description" content={description} />
         <meta name="keywords" content="SSC CHSL typing test, SSC CHSL skill test, LDC typing test 35 wpm, JSA typing practice, DEO skill test, SSC CHSL error evaluation rules" />
         <link rel="canonical" href="https://typinghub.in/ssc-chsl-test" />
-        <meta property="og:title" content="SSC CHSL Typing Test 2026 — Free 10-Min Mock Test (35 WPM English &amp; 30 WPM Hindi) | TypingHub" />
-        <meta property="og:description" content="Independent SSC CHSL typing practice, error analysis and post-specific preparation guidance." />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={description} />
         <meta property="og:url" content="https://typinghub.in/ssc-chsl-test" />
         <meta property="og:image" content="https://typinghub.in/images/og/exam-ssc-chsl.jpg" />
         <meta property="og:type" content="website" />

@@ -14,6 +14,7 @@ export const EXAM_TEST_COURSE: Record<string, string> = {
   '/junior-assistant-test': 'junior-assistant',
   '/kvs-nvs-test': 'kvs-nvs',
   '/mp-cpct-test': 'mp-cpct',
+  '/cpct-hindi-typing-test': 'mp-cpct',
   '/superintendent-test': 'superintendent',
   '/capf-hcm-test': 'capf-hcm',
   '/dsssb-jja-test': 'dsssb-jja',

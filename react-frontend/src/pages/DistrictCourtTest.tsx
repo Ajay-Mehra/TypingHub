@@ -4,7 +4,9 @@ import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { districtCourtData } from '../data/examData/districtCourtData';
 import { districtCourtPractice } from '../data/clerkPracticePresets';
+import { examUniqueCopy } from '../data/examUniqueCopy';
 
+const { pageTitle, description } = examUniqueCopy['district-court-test'];
 const config = {
   ...districtCourtPractice,
   testName: 'District Court',
@@ -15,8 +17,10 @@ const config = {
 const DistrictCourtTest: React.FC = () => (
   <div id="district-court-test-page">
     <Helmet>
-      <title>District Court Legal Typing Test 2026 — Free 30 WPM Clerk Practice | TypingHub</title>
-      <meta name="description" content="Free district and sessions court typing practice for clerk, typist and copyist aspirants: 10-minute legal-text sessions. Check your court’s notice." />
+      <title>{pageTitle}</title>
+      <meta name="description" content={description} />
+      <meta property="og:title" content={pageTitle} />
+      <meta property="og:description" content={description} />
       <link rel="canonical" href="https://typinghub.in/district-court-test" />
     </Helmet>
     <TypingEngine config={config} hideDurationSelector={true} />

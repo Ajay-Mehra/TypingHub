@@ -4,7 +4,9 @@ import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { rsmssbLdcData } from '../data/examData/rsmssbLdcData';
 import { rssbPracticePreset } from '../data/rssbPracticePreset';
+import { examUniqueCopy } from '../data/examUniqueCopy';
 
+const { pageTitle, description } = examUniqueCopy['rsmssb-ldc-test'];
 const config = {
   ...rssbPracticePreset,
   testName: 'RSMSSB LDC',
@@ -15,8 +17,10 @@ const config = {
 const RSMSSBLDCTest: React.FC = () => (
   <div id="rsmssb-ldc-test-page">
     <Helmet>
-      <title>RSMSSB LDC Typing Test 2026 — Free Hindi (Kruti Dev) &amp; English Speed Mock | TypingHub</title>
-      <meta name="description" content="Free RSMSSB LDC typing practice for Rajasthan clerical aspirants: exam-style Hindi and English speed sessions with reports. Check your RSSB notice." />
+      <title>{pageTitle}</title>
+      <meta name="description" content={description} />
+      <meta property="og:title" content={pageTitle} />
+      <meta property="og:description" content={description} />
       <link rel="canonical" href="https://typinghub.in/rsmssb-ldc-test" />
     </Helmet>
     <TypingEngine config={config} hideDurationSelector={true} />

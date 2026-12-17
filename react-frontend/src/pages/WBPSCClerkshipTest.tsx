@@ -4,7 +4,9 @@ import TypingEngine from '../components/common/TypingEngine';
 import ExamInfoContent from '../components/common/ExamInfoContent';
 import { wbpscClerkshipData } from '../data/examData/wbpscClerkshipData';
 import { wbpscClerkshipPractice } from '../data/clerkPracticePresets';
+import { examUniqueCopy } from '../data/examUniqueCopy';
 
+const { pageTitle, description } = examUniqueCopy['wbpsc-clerkship-test'];
 const config = {
   ...wbpscClerkshipPractice,
   testName: 'WBPSC Clerkship',
@@ -12,18 +14,16 @@ const config = {
   showPassageLibrary: true,
 };
 
-const PAGE_TITLE = 'WBPSC Clerkship Typing Test — Free Practice | TypingHub';
-const PAGE_DESCRIPTION = 'WBPSC Clerkship typing practice: the computer typing test needs 20 WPM in English or 10 WPM in Bengali (Advt 12/2024) and must be qualified before merit.';
 const PAGE_URL = 'https://typinghub.in/wbpsc-clerkship-test';
 
 const WBPSCClerkshipTest: React.FC = () => (
   <div id="wbpsc-clerkship-test-page">
     <Helmet>
-      <title>WBPSC Clerkship Typing Test 2026 — Free 20 WPM Practice Mock | TypingHub</title>
-      <meta name="description" content={PAGE_DESCRIPTION} />
+      <title>{pageTitle}</title>
+      <meta name="description" content={description} />
       <link rel="canonical" href={PAGE_URL} />
-      <meta property="og:title" content={PAGE_TITLE} />
-      <meta property="og:description" content={PAGE_DESCRIPTION} />
+      <meta property="og:title" content={pageTitle} />
+      <meta property="og:description" content={description} />
       <meta property="og:url" content={PAGE_URL} />
       <meta property="og:image" content="https://typinghub.in/images/og/exam-wbpsc-clerkship.jpg" />
       <meta property="og:type" content="website" />
@@ -31,7 +31,7 @@ const WBPSCClerkshipTest: React.FC = () => (
         {
           '@context': 'https://schema.org',
           '@type': 'WebPage',
-          name: PAGE_TITLE,
+          name: pageTitle,
           description: 'Free WBPSC Clerkship typing practice',
           url: PAGE_URL
         },

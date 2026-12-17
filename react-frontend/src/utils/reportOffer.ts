@@ -42,6 +42,15 @@ export const reportRecommendation = ({ courseId, testName, summary, unmetCriteri
   } else if (courseId === 'ssc-chsl') {
     practice = `SSC CHSL LDC/JSA uses a 10-minute test: 35 WPM English or 30 WPM Hindi (Mangal). Prepare in your chosen language with ${passages}. DEO has a separate skill-test pattern.`;
     ctaLabel = 'Explore SSC CHSL Course';
+  } else if (courseId === 'district-court') {
+    practice = 'Practise legal passages in English or Hindi with ' + passages + '. Choose the language and target in your court notice.';
+    ctaLabel = 'View District Court Practice';
+  } else if (courseId === 'mp-cpct') {
+    practice = 'Build consistency with ' + passages + '. Compare net speed on separate 15-minute English and Hindi attempts.';
+    ctaLabel = 'View MP CPCT Practice';
+  } else if (courseId === 'wbpsc-clerkship') {
+    practice = 'Practise English typing with ' + passages + '. Check whether you can hold 20 WPM on fresh text while reducing errors.';
+    ctaLabel = 'View WBPSC Clerkship Practice';
   } else if (courseId === COMPLETE_COURSE_ID) {
     practice = 'Build a daily routine through 66 guided levels in English, Hindi Remington and Hindi Inscript, from the home row to the certificate test.';
   } else {

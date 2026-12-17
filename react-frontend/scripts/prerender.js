@@ -148,7 +148,7 @@ const pages = {
     canonical: 'https://typinghub.in/ssc-cgl-test'
   },
   'ssc-chsl-test': {
-    title: 'SSC CHSL Typing Test 2026 — Free 10-Min Mock Test (35 WPM English & 30 WPM Hindi) | TypingHub',
+    title: examPageTitle(examUniqueCopy['ssc-chsl-test']),
     description: 'Free SSC CHSL LDC/JSA typing practice: 10 minutes, 35 WPM English or 30 WPM Hindi in Unicode. Choose Easy, Medium or Hard passages and review practice speed, accuracy and mistakes.',
     canonical: 'https://typinghub.in/ssc-chsl-test'
   },
@@ -158,8 +158,8 @@ const pages = {
     canonical: 'https://typinghub.in/rrb-ntpc-test'
   },
   'typing-test': {
-    title: 'Typing Test Online – Free Hindi & English Speed Test | TypingHub',
-    description: 'Free online typing test in English and Hindi (Kruti Dev, Mangal). Pick 1 to 15 minutes and get gross and net WPM, accuracy and a detailed error report.',
+    title: 'Free Online Typing Test – English & Hindi WPM Practice | TypingHub',
+    description: 'Test your typing speed in English or Hindi for 1, 2, 5, 10 or 15 minutes. Get net WPM, accuracy and a mistake report for free. No sign-up needed.',
     canonical: 'https://typinghub.in/typing-test'
   },
   'hindi-typing-test': {

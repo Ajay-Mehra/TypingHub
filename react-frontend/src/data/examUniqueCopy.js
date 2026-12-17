@@ -18,8 +18,8 @@ const examUniqueCopy = {
   },
   'ssc-chsl-test': {
     "heading": "SSC CHSL Typing Test",
-    "pageTitle": "SSC CHSL Typing Test 2026 — Free 10-Min Mock Test (35 WPM English & 30 WPM Hindi) | TypingHub",
-    "description": "Free SSC CHSL LDC/JSA typing practice: 10 minutes, 35 WPM English or 30 WPM Hindi in Unicode. Choose Easy, Medium or Hard passages and review practice speed, accuracy and mistakes.",
+    pageTitle: 'SSC CHSL Typing Test – Free 10-Minute LDC/JSA Mock | TypingHub',
+    description: 'Practise SSC CHSL LDC/JSA typing for 10 minutes. Aim for 35 WPM in English or 30 WPM in Hindi and review full and half mistakes after the test.',
     "whatDiffers": [
       "LDC/JSA and DEO have different patterns: the cited CHSL 2026 notice gives LDC/JSA a 10-minute typing task and DEO a 15-minute skill test.",
       "From CHSL 2026, Hindi-medium LDC/JSA candidates must type in Mangal font only; using any other font means non-qualification (notice para 13.9.13.7(viii)). TypingHub’s Hindi output is Unicode, which is what a Mangal console records.",
@@ -192,8 +192,8 @@ const examUniqueCopy = {
   },
   'rsmssb-ldc-test': {
     "heading": "RSMSSB LDC Test",
-    "pageTitle": "RSMSSB LDC Typing Test 2026 — Free Hindi (Kruti Dev) & English Speed Mock | TypingHub",
-    "description": "RSSB Clerk Grade-II / Junior Assistant typing practice in Hindi and English. The 2026 Phase-II instructions set four 10-minute papers worth 25 marks each.",
+    pageTitle: 'RSMSSB LDC Typing Test – Hindi & English Practice | TypingHub',
+    description: 'Practise Rajasthan RSSB Clerk Grade II and Junior Assistant typing in English or Hindi with Kruti Dev keys. Try a 10-minute speed test with current-word correction.',
     "whatDiffers": [
       "RSSB scores words, not WPM: each correct word earns 0.05 marks in English (500-word passage) and 0.0625 in Hindi (400 words), and each 10-minute paper needs 9 of 25 marks, about 180 correct English or 144 correct Hindi words.",
       "Hindi is typed in DevLys 010 on the standard typewriter keyboard, the font is locked, and Backspace stops working once you press Space or Enter for the next word.",
@@ -223,8 +223,8 @@ const examUniqueCopy = {
   },
   'mp-cpct-test': {
     heading: 'MP CPCT Typing Test',
-    pageTitle: 'MP CPCT Typing Test 2026 [TCS Pattern] — Free 15-Min Hindi & English Mock (30 WPM) | TypingHub',
-    description: 'Free MP CPCT typing test practice 2026: 15-minute English (30 WPM) and Hindi (20 WPM in Remington GAIL & Inscript). Instant NWPM score, net speed & error report.',
+    pageTitle: 'MP CPCT Typing Test – 15 Minutes in Hindi & English | TypingHub',
+    description: 'Take a free 15-minute MP CPCT practice test in English or Hindi. Check net WPM against the 30 WPM English or 20 WPM Hindi target and review your mistakes.',
     whatDiffers: [
       'CPCT is a reusable state certificate, not a one-post skill test. The scorecard stays valid for 7 years and is reused across MP assistant, steno-typist, and DEO recruitments.',
       'Hindi minimum is 20 WPM, lower than the 25–30 WPM practice targets on other Hindi pages here, but each language lasts 15 minutes and sits beside a computer-proficiency paper.',
@@ -238,8 +238,8 @@ const examUniqueCopy = {
   },
   'cpct-hindi-typing-test': {
     heading: 'MP CPCT Hindi Typing Test',
-    pageTitle: 'MP CPCT Hindi Typing Test 15 Minutes [Remington GAIL] — Free Mock (20 WPM) | TypingHub',
-    description: 'Free MP CPCT Hindi typing test 15-minute practice: Remington GAIL & Inscript layout, 20 WPM qualifying speed, exact MAP_IT TCS exam pattern, instant NWPM score & error report.',
+    pageTitle: 'CPCT Hindi Typing Test – 15 Minutes, Remington GAIL | TypingHub',
+    description: 'Start a free 15-minute MP CPCT test in Hindi. Choose Remington GAIL or Inscript, practise Unicode typing and compare your net speed with 20 WPM.',
     whatDiffers: [
       'This URL opens straight into the 15-minute MP CPCT Hindi test in Unicode on Remington GAIL, with Inscript selectable in the Layout menu, rather than starting on English.',
       'CPCT requires 20 net WPM over 15 full minutes in Hindi; words typed wrongly earn no credit under the net speed formula without a separate 5% error waiver.',
@@ -264,8 +264,8 @@ const examUniqueCopy = {
   },
   'district-court-test': {
     heading: 'District & Sessions Court Typing Test',
-    pageTitle: 'District Court Legal Typing Test 2026 — Free 30 WPM Clerk Practice | TypingHub',
-    description: 'District and Sessions Court clerk, copyist, and typist practice on legal office text, using 30 WPM English or 25 WPM Hindi in 10 minutes as a practice target.',
+    pageTitle: 'District Court Typing Test – Legal Passages | TypingHub',
+    description: 'Try a free 10-minute legal typing test for district court clerks, typists and copyists in English or Hindi. Compare your result with your court notice.',
     whatDiffers: [
       'This is subordinate judiciary clerk and copyist practice, not the Supreme Court JCA test and not a High Court RO 20-minute sheet.',
       'The 30/25 WPM, 10-minute setting is a practice target. Each district court sets its own speed and accuracy rules: Delhi District Courts JJA (DSSSB Advt 04/2026) needs 40 WPM in English, so use the DSSSB JJA page for that recruitment.',
@@ -524,8 +524,8 @@ const examUniqueCopy = {
   },
   'wbpsc-clerkship-test': {
     heading: 'WBPSC Clerkship Typing Test',
-    pageTitle: 'WBPSC Clerkship Typing Test 2026 — Free 20 WPM Practice Mock | TypingHub',
-    description: 'WBPSC Clerkship typing practice: the computer typing test needs 20 WPM in English or 10 WPM in Bengali (Advt 12/2024) and must be qualified before merit.',
+    pageTitle: 'WBPSC Clerkship Typing Test – English 20 WPM | TypingHub',
+    description: 'Practise WBPSC Clerkship English typing for free. Try a 10-minute passage, check your speed against a 20 WPM target and review mistakes.',
     whatDiffers: [
       'Advt 12/2024 asks for typing on computer at 20 WPM in English or 10 WPM in Bengali. The speed bar is low, so accuracy and ease with a computer matter more than raw speed.',
       'Final merit is on Part-I and Part-II marks, provided the candidate is found qualified in the computer operation and typing test. The typing test comes only after both papers.',

@@ -2,6 +2,7 @@ import { FaqItem } from '../types/examInfo';
 
 export interface ExamUniqueCopy {
   heading: string;
+  pageTitle?: string;
   description: string;
   whatDiffers: string[];
   uniqueFaqs: FaqItem[];

@@ -1,5 +1,6 @@
 /// <reference types="jest" />
-import { couponDiscount, isCoursePath, loadReportOffer, offerCourseFor, resetReportOfferCache, shortDate } from '../reportOffer';
+import { couponDiscount, isCoursePath, loadReportOffer, offerCourseFor, reportRecommendation, resetReportOfferCache, shortDate } from '../reportOffer';
+import { freeTestForCourse } from '../examCourseMap';
 import { courseService } from '../../services/courseService';
 
 jest.mock('../../services/courseService', () => ({
@@ -37,11 +38,28 @@ test('the report respects the inclusive IST end of Christmas and ignores malform
 });
 
 test('free exam tests suggest their course; other pages the Complete Typing Course; course pages none', () => {
+  expect(offerCourseFor('/cpct-hindi-typing-test')).toBe('mp-cpct');
+  expect(offerCourseFor('/mp-cpct-test')).toBe('mp-cpct');
+  expect(freeTestForCourse('mp-cpct')).toBe('/mp-cpct-test');
   expect(offerCourseFor('/ssc-chsl-test')).toBe('ssc-chsl');
   expect(offerCourseFor('/kruti-dev-typing-test')).toBe('complete-typing-course');
   expect(isCoursePath('/courses/ssc-chsl')).toBe(true);
   expect(isCoursePath('/typing-course')).toBe(true);
   expect(isCoursePath('/ssc-chsl-test')).toBe(false);
+});
+
+test.each([
+  ['/cpct-hindi-typing-test', 'MP CPCT', '15-minute'],
+  ['/district-court-test', 'District Court', 'legal passages'],
+  ['/wbpsc-clerkship-test', 'WBPSC Clerkship', '20 WPM'],
+])('keeps the report offer specific to %s', (route, course, detail) => {
+  const result = reportRecommendation({
+    courseId: offerCourseFor(route), testName: course, unmetCriteria: ['Speed'],
+    summary: { isQualified: false, netWpm: 15, characterAccuracy: 98 } as Parameters<typeof reportRecommendation>[0]['summary'],
+  });
+  expect(result.text).toContain(detail);
+  expect(result.text).toContain('Speed');
+  expect(result.ctaLabel).toContain(course);
 });
 
 test('applies the best live coupon and ignores expired ones', async () => {

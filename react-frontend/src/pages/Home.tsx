@@ -1,3 +1,4 @@
+import { trackEvent } from '../utils/analytics';
 import React, { lazy, memo, Suspense, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -232,7 +233,7 @@ const HERO_SLIDES: HeroSlideData[] = [
       { label: 'Net WPM & Accuracy', icon: faStopwatch }
     ],
     freeLabel: '100% Free Mocks',
-    primary: { to: '/typing-test', label: 'Free Typing Test', icon: faKeyboard },
+    primary: { to: '/typing-test', label: 'Start Free Typing Test', icon: faKeyboard },
     secondary: { to: '/exam-wise-test', label: 'Exam Wise Mocks', icon: faClipboardCheck }
   },
   {
@@ -542,12 +543,14 @@ const HeroSlider = memo(() => {
 
                 <div className="hero-slide-row" aria-hidden={isActive ? undefined : true}>
                   <div className="hero-slide-actions">
-                    <Link to={slide.primary.to} data-google-vignette="false" className="th-btn th-btn--primary" tabIndex={isActive ? undefined : -1}>
+                    <Link to={slide.primary.to} data-google-vignette="false"
+                      onClick={() => trackEvent('home_practice_click', { destination: slide.primary.to, link_position: 'primary', slide_name: slide.name })} className="th-btn th-btn--primary" tabIndex={isActive ? undefined : -1}>
                       <FontAwesomeIcon icon={slide.primary.icon} aria-hidden="true" />
                       <span>{slide.primary.label}</span>
                       <FontAwesomeIcon icon={faArrowRight} className="hero-btn-arrow" aria-hidden="true" />
                     </Link>
-                    <Link to={slide.secondary.to} data-google-vignette="false" className="th-btn th-btn--secondary" tabIndex={isActive ? undefined : -1}>
+                    <Link to={slide.secondary.to} data-google-vignette="false"
+                      onClick={() => trackEvent('home_practice_click', { destination: slide.secondary.to, link_position: 'secondary', slide_name: slide.name })} className="th-btn th-btn--secondary" tabIndex={isActive ? undefined : -1}>
                       <FontAwesomeIcon icon={slide.secondary.icon} aria-hidden="true" />
                       <span>{slide.secondary.label}</span>
                     </Link>
@@ -1032,8 +1035,8 @@ const Home: React.FC = () => {
 
   // SEO data
   const seoData = {
-    title: 'Official Typing Test & Practice for Government Exams | TypingHub',
-    description: 'Official TypingHub - Master typing for government exams. Free SSC-CGL, SSC-CHSL, RRB-NTPC typing tests. Practice Hindi & English typing with real exam patterns. Get typing certificates and improve speed & accuracy.',
+    title: 'Free Typing Tests for Government Exams | SSC, RRB & Courts | TypingHub',
+    description: 'Practise English and Hindi typing for SSC, RRB NTPC, police and court exams. Choose an exam mock and check your speed, accuracy and mistakes for free.',
     canonicalUrl: 'https://typinghub.in/',
     ogImage: 'https://typinghub.in/images/og/home.jpg',
     language: 'en',

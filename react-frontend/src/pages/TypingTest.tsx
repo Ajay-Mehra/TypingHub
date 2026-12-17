@@ -80,14 +80,14 @@ const examRequirements = [
 // so the two can never drift apart.
 const faqs = [
   {
-    topic: 'WPM Speed',
-    q: 'What typing speed do government exams require?',
-    a: 'It depends on the exam and post. SSC CHSL LDC/JSA asks for 35 WPM in English or 30 WPM in Hindi in 10 minutes, the SSC CGL DEST is about 2,000 key depressions in 15 minutes, and the RRB NTPC CBTST is 30 WPM in English or 25 WPM in Hindi in 10 minutes. The table on this page lists more; always confirm the figure in your own notice.'
+    topic: 'Getting started',
+    q: 'How long should I type to check my speed?',
+    a: 'Start with one minute for a quick check. Try five minutes on a fresh passage to see whether you can sustain that speed. Compare attempts with the same duration, language and Backspace setting.'
   },
   {
     topic: 'WPM',
     q: 'How is WPM calculated?',
-    a: 'One word is counted as five keystrokes, including spaces. Gross WPM is the number of characters you typed divided by five, divided by the minutes taken.'
+    a: 'One word is counted as five keystrokes, including spaces. Gross WPM is the number of characters you typed divided by five, divided by the minutes taken. For example, 750 characters in five minutes gives 30 gross WPM.'
   },
   {
     topic: 'Evaluation',
@@ -116,8 +116,8 @@ const faqs = [
   },
   {
     topic: 'Certificate',
-    q: 'Is the certificate from this test valid for job applications?',
-    a: 'It records the speed and accuracy you actually achieved here and carries a QR code anyone can verify online, which makes it useful for resumes and skill verification. It is not a government-issued credential and does not replace the official skill test conducted by the exam authority.'
+    q: 'Does this free speed test issue a certificate?',
+    a: 'This test gives you a speed and accuracy report. To earn a verifiable TypingHub certificate, take the separate certificate test and pass all three 10-minute stages.'
   },
   {
     topic: 'Devices',
@@ -132,8 +132,8 @@ const VISUALLY_HIDDEN: React.CSSProperties = {
 };
 
 const PAGE_URL = 'https://typinghub.in/typing-test';
-const PAGE_TITLE = 'Typing Test Online – Free Hindi & English Speed Test | TypingHub';
-const PAGE_DESCRIPTION = 'Free online typing test in English and Hindi (Kruti Dev, Mangal). Pick 1 to 15 minutes and get gross and net WPM, accuracy and a detailed error report.';
+const PAGE_TITLE = 'Free Online Typing Test – English & Hindi WPM Practice | TypingHub';
+const PAGE_DESCRIPTION = 'Test your typing speed in English or Hindi for 1, 2, 5, 10 or 15 minutes. Get net WPM, accuracy and a mistake report for free. No sign-up needed.';
 
 const structuredData = [
   {
@@ -182,7 +182,6 @@ const TypingTest = () => {
       <Helmet>
         <title>{PAGE_TITLE}</title>
         <meta name="description" content={PAGE_DESCRIPTION} />
-        <meta name="keywords" content="typing test, online typing test, typing speed test, hindi typing test, kruti dev typing test, mangal typing test, ssc typing test, rrb ntpc typing test" />
         <link rel="canonical" href="https://typinghub.in/typing-test" />
         
         {/* Open Graph / Social Media Meta Tags */}
@@ -233,7 +232,7 @@ const TypingTest = () => {
 
           {/* 1. How to drive the test above — carries the page's only h1 */}
           <section className="tt-section" aria-labelledby="tt-howto-heading">
-            <SectionHead as="h1" id="tt-howto-heading" icon={faCog} title={"Free Online Typing Test – English & Hindi"} sub={"Check your typing speed in 1 or 2 minutes, or practise a full 10 or 15 minute run for SSC, RRB, court and police skill tests. Set the test up in the panel above."} badge={'6 Test Settings'} />
+            <SectionHead as="h1" id="tt-howto-heading" icon={faCog} title={"Free Online Typing Test – English & Hindi"} sub={"Choose a language and duration above. Type the passage to see your words per minute (WPM), accuracy and mistakes. No account needed."} badge={'Getting Started'} />
 
             {/* Screen-reader heading so the outline goes h1 > h2 > h3 (the
                 cards below are h3); takes no space on screen. */}
@@ -243,25 +242,25 @@ const TypingTest = () => {
                 <div className="th-icon blue"><FontAwesomeIcon icon={faFileAlt} aria-hidden="true" /></div>
                 <span className="th-pill">Passage</span>
                 <h3>Pick your passage</h3>
-                <p>Passages are exam-style English and Hindi text with normal punctuation. Rotate through them rather than repeating one.</p>
+                <p>Choose a daily passage or browse the full library. Use a fresh passage each time so you measure typing speed without relying on memory.</p>
               </div>
               <div className="th-card th-feature-card green">
                 <div className="th-icon green"><FontAwesomeIcon icon={faGlobe} aria-hidden="true" /></div>
                 <span className="th-pill">Mode</span>
                 <h3>Choose English or Hindi</h3>
-                <p>Choose Hindi in the Language menu, then Remington GAIL (the Kruti Dev keys) or Inscript. Use the layout your exam names.</p>
+                <p>Start with the <Link data-google-vignette="false" to="/english-typing-test">English typing test</Link> or switch to Hindi above. Choose the keyboard layout you normally use.</p>
               </div>
               <div className="th-card th-feature-card orange">
                 <div className="th-icon orange"><FontAwesomeIcon icon={faKeyboard} aria-hidden="true" /></div>
                 <span className="th-pill">Backspace</span>
-                <h3>Lock the backspace</h3>
-                <p>Several exams disable correction mid-passage. Turn backspace off to train yourself to keep going past a mistake.</p>
+                <h3>Choose how to correct mistakes</h3>
+                <p>Keep Backspace on to practise correcting errors. Turn it off for a round to see which mistakes you make on the first try.</p>
               </div>
               <div className="th-card th-feature-card purple">
                 <div className="th-icon purple"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
                 <span className="th-pill">Duration</span>
-                <h3>Match the exam clock</h3>
-                <p>Use a <Link to="/1-minute-typing-test">1 minute test</Link> for a quick speed check, and a <Link to="/10-minute-typing-test">10</Link> or <Link to="/15-minute-typing-test">15 minute test</Link> to match your notification and build stamina.</p>
+                <h3>Choose a test length</h3>
+                <p>Try a <Link data-google-vignette="false" to="/1-minute-typing-test">1-minute</Link> or <Link data-google-vignette="false" to="/2-minute-typing-test">2-minute test</Link> for a quick check. Build stamina with <Link data-google-vignette="false" to="/5-minute-typing-test">5</Link>, <Link data-google-vignette="false" to="/10-minute-typing-test">10</Link> or <Link data-google-vignette="false" to="/15-minute-typing-test">15 minutes</Link>.</p>
               </div>
               <div className="th-card th-feature-card blue">
                 <div className="th-icon blue"><FontAwesomeIcon icon={faChartBar} aria-hidden="true" /></div>
@@ -272,40 +271,37 @@ const TypingTest = () => {
               <div className="th-card th-feature-card green">
                 <div className="th-icon green"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
                 <span className="th-pill">Certificate</span>
-                <h3>Qualify three sessions</h3>
-                <p>Clear three qualifying sessions to unlock a verified PDF certificate carrying a QR verification code.</p>
+                <h3>Take the certificate test</h3>
+                <p>For a verified PDF, pass three 10-minute stages in the separate <Link data-google-vignette="false" to="/typing-certificate-test">certificate test</Link>.</p>
               </div>
             </div>
           </section>
 
-          {/* 1b. Exam requirements — confirmed values, each row links to its practice page */}
-          <section className="tt-section" aria-labelledby="tt-req-heading">
-            <SectionHead as="h2" id="tt-req-heading" icon={faClipboardCheck} title={"Typing Speed Required in Government Exams"} sub={"Requirements change between notices. Confirm the figure in the notification for your exam and year."} badge={`${examRequirements.length} Exams`} />
-            <div className="tt-req-wrap">
-              <table className="tt-req-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Exam</th>
-                    <th scope="col">Typing requirement</th>
-                    <th scope="col">Duration</th>
-                    <th scope="col">Source</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {examRequirements.map((row) => (
-                    <tr key={row.exam}>
-                      <th scope="row"><Link to={row.path}>{row.exam}</Link></th>
-                      <td>{row.speed}</td>
-                      <td>{row.time}</td>
-                      <td>{row.source}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {/* What is a good speed */}
+          <section className="tt-section" aria-labelledby="tt-good-heading">
+            <SectionHead as="h2" id="tt-good-heading" icon={faBullseye} title={"What Is a Good Typing Speed?"} />
+            <div className="th-grid">
+              <div className="th-card th-feature-card blue">
+                <div className="th-icon blue"><FontAwesomeIcon icon={faBullseye} aria-hidden="true" /></div>
+                <span className="th-pill">Target</span>
+                <h3>Find your starting speed</h3>
+                <p>Take three tests of the same length on different passages. Use the middle net WPM as your starting speed. For 26, 32 and 28 WPM, that is 28.</p>
+              </div>
+              <div className="th-card th-feature-card green">
+                <div className="th-icon green"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
+                <span className="th-pill">Duration</span>
+                <h3>Check your pace over time</h3>
+                <p>Compare a one-minute result with a five-minute result. If accuracy drops on the longer test, slow down at punctuation and word endings.</p>
+              </div>
+              <div className="th-card th-feature-card orange">
+                <div className="th-icon orange"><FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /></div>
+                <span className="th-pill">Margin</span>
+                <h3>Compare like with like</h3>
+                <p>Keep the language, keyboard and duration the same. Use the <Link data-google-vignette="false" to="/wpm-calculator">WPM calculator</Link> to check how mistakes affect net speed.</p>
+              </div>
             </div>
           </section>
-
-          {/* 1c. Hindi fonts and layouts */}
+          {/* Hindi fonts and layouts */}
           <AdSlot kind="display" />
 
           <section className="tt-section" aria-labelledby="tt-hindi-heading">
@@ -336,36 +332,39 @@ const TypingTest = () => {
                 <strong>Which one you get depends on the exam.</strong> The MP CPCT Rule Book allows Remington (GAIL)
                 or Inscript on Unicode; published coverage of the RRB NTPC CBTST names the Kruti Dev and Mangal fonts.
                 Check your notice and practise only on that layout, because switching layouts resets your muscle memory.
-                On this page, choose Hindi in the Language menu and pick the layout, or open the <Link to="/hindi-typing-test">Hindi typing test</Link>,
-                the <Link to="/kruti-dev-typing-test">Kruti Dev</Link>, <Link to="/mangal-typing-test">Mangal</Link> or <Link to="/remington-gail-typing-test">Remington GAIL</Link> test.
+                On this page, choose Hindi in the Language menu and pick the layout, or open the <Link data-google-vignette="false" to="/hindi-typing-test">Hindi typing test</Link>,
+                the <Link data-google-vignette="false" to="/kruti-dev-typing-test">Kruti Dev</Link>, <Link data-google-vignette="false" to="/mangal-typing-test">Mangal</Link> or <Link data-google-vignette="false" to="/remington-gail-typing-test">Remington GAIL</Link> test.
               </p>
             </div>
           </section>
 
-          {/* 1d. What is a good speed */}
-          <section className="tt-section" aria-labelledby="tt-good-heading">
-            <SectionHead as="h2" id="tt-good-heading" icon={faBullseye} title={"What Is a Good Typing Speed?"} />
-            <div className="th-grid">
-              <div className="th-card th-feature-card blue">
-                <div className="th-icon blue"><FontAwesomeIcon icon={faBullseye} aria-hidden="true" /></div>
-                <span className="th-pill">Target</span>
-                <h3>The speed your exam asks for</h3>
-                <p>For a government skill test, a good speed is your exam's requirement. Most notices in the table above sit between 25 and 35 WPM net.</p>
-              </div>
-              <div className="th-card th-feature-card green">
-                <div className="th-icon green"><FontAwesomeIcon icon={faClock} aria-hidden="true" /></div>
-                <span className="th-pill">Duration</span>
-                <h3>Held for the whole test</h3>
-                <p>A 1 or 2 minute test shows your current level. A 10 or 15 minute run shows whether you can keep that speed and accuracy, which is what the exam measures.</p>
-              </div>
-              <div className="th-card th-feature-card orange">
-                <div className="th-icon orange"><FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" /></div>
-                <span className="th-pill">Margin</span>
-                <h3>On fresh passages, with a margin</h3>
-                <p>Reach it consistently on passages you have not seen before, then build a margin of a few WPM for exam-day nerves.</p>
-              </div>
+          {/* Exam requirements — confirmed values, each row links to its practice page */}
+          <section className="tt-section" aria-labelledby="tt-req-heading">
+            <SectionHead as="h2" id="tt-req-heading" icon={faClipboardCheck} title={"Typing Speed Required in Government Exams"} sub={"Requirements change between notices. Confirm the figure in the notification for your exam and year."} badge={`${examRequirements.length} Exams`} />
+            <div className="tt-req-wrap">
+              <table className="tt-req-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Exam</th>
+                    <th scope="col">Typing requirement</th>
+                    <th scope="col">Duration</th>
+                    <th scope="col">Source</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {examRequirements.map((row) => (
+                    <tr key={row.exam}>
+                      <th scope="row"><Link data-google-vignette="false" to={row.path}>{row.exam}</Link></th>
+                      <td>{row.speed}</td>
+                      <td>{row.time}</td>
+                      <td>{row.source}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
+
           <AdSlot kind="in-article" />
 
           {/* 2. What the engine measures */}
@@ -414,7 +413,7 @@ const TypingTest = () => {
 
           {/* 3. Error diagnosis — what to do with a bad score */}
           <section className="tt-section" aria-labelledby="tt-mistakes-heading">
-            <SectionHead as="h2" id="tt-mistakes-heading" icon={faBullseye} title={"Mistakes That Cost the Most Marks"} sub={"The report separates these for you. Fixing the first two moves your Net WPM fastest."} badge={'4 Mistake Types'} />
+            <SectionHead as="h2" id="tt-mistakes-heading" icon={faBullseye} title={"How to Reduce Typing Mistakes"} sub={"The report separates these for you. Fixing the first two moves your Net WPM fastest."} badge={'4 Mistake Types'} />
 
             <div className="th-grid tt-mistakes-grid google-anno-skip">
               <div className="th-card th-feature-card orange google-anno-skip">
@@ -448,7 +447,7 @@ const TypingTest = () => {
           <AdSlot kind="display" />
 
           <section className="tt-section" aria-labelledby="tt-faq-heading">
-            <SectionHead as="h2" id="tt-faq-heading" icon={faQuestionCircle} title={"Typing Test Questions"} sub={"What aspirants ask most about this test and how it is scored."} badge={`${faqs.length} Questions`} />
+            <SectionHead as="h2" id="tt-faq-heading" icon={faQuestionCircle} title={"Typing Test Questions"} sub={"How to practise, read your score and choose a keyboard."} badge={`${faqs.length} Questions`} />
 
             <FaqList items={faqs} />
           </section>
@@ -461,36 +460,36 @@ const TypingTest = () => {
               <div className="th-card th-feature-card blue">
                 <div className="th-icon blue"><FontAwesomeIcon icon={faClipboardCheck} aria-hidden="true" /></div>
                 <span className="th-pill">Exam Mocks</span>
-                <h3><a href="/exam-wise-test">Exam-Wise Mock Tests</a></h3>
+                <h3><a data-google-vignette="false" href="/exam-wise-test">Exam-Wise Mock Tests</a></h3>
                 <p>10 and 15-minute mocks tailored to SSC CGL, CHSL, RRB NTPC and High Court typing-test patterns.</p>
-                <a href="/exam-wise-test" className="th-btn th-btn--sm th-btn--soft th-btn--block blue">Start Exam Mocks</a>
+                <a data-google-vignette="false" href="/exam-wise-test" className="th-btn th-btn--sm th-btn--soft th-btn--block blue">Start Exam Mocks</a>
               </div>
               <div className="th-card th-feature-card green">
                 <div className="th-icon green"><FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" /></div>
                 <span className="th-pill">Custom Practice</span>
-                <h3><a href="/create-test">Custom Test Creator</a></h3>
+                <h3><a data-google-vignette="false" href="/create-test">Custom Test Creator</a></h3>
                 <p>Paste your own passage, set your own timer and backspace rule, and drill the words you keep missing.</p>
-                <a href="/create-test" className="th-btn th-btn--sm th-btn--soft th-btn--block green">Create Custom Test</a>
+                <a data-google-vignette="false" href="/create-test" className="th-btn th-btn--sm th-btn--soft th-btn--block green">Create Custom Test</a>
               </div>
               <div className="th-card th-feature-card purple">
                 <div className="th-icon purple"><FontAwesomeIcon icon={faCertificate} aria-hidden="true" /></div>
                 <span className="th-pill">Certification</span>
-                <h3><a href="/typing-certificate-test">Get Typing Certified</a></h3>
+                <h3><a data-google-vignette="false" href="/typing-certificate-test">Get Typing Certified</a></h3>
                 <p>Clear three qualifying 10-minute stages to earn a verified PDF speed certificate with QR verification.</p>
-                <a href="/typing-certificate-test" className="th-btn th-btn--sm th-btn--soft th-btn--block purple">Get Certified</a>
+                <a data-google-vignette="false" href="/typing-certificate-test" className="th-btn th-btn--sm th-btn--soft th-btn--block purple">Get Certified</a>
               </div>
               <div className="th-card th-feature-card orange">
                 <div className="th-icon orange"><FontAwesomeIcon icon={faTrophy} aria-hidden="true" /></div>
                 <span className="th-pill">Live Exams</span>
-                <h3><a href="/live-typing-test">Live Typing Test</a></h3>
+                <h3><a data-google-vignette="false" href="/live-typing-test">Live Typing Test</a></h3>
                 <p>Scheduled sessions where every candidate types the same passage under the same clock.</p>
-                <a href="/live-typing-test" className="th-btn th-btn--sm th-btn--soft th-btn--block orange">See Schedule</a>
+                <a data-google-vignette="false" href="/live-typing-test" className="th-btn th-btn--sm th-btn--soft th-btn--block orange">See Schedule</a>
               </div>
             </div>
           </section>
 
           <section className="tt-section" aria-labelledby="tt-guides-heading">
-            <SectionHead as="h2" id="tt-guides-heading" icon={faBook} title={"Read the exam rules before the next attempt"} sub={"The engine above measures speed. These guides explain how SSC, CHSL and daily practice actually count."} badge={'Exam Guides'} />
+            <SectionHead as="h2" id="tt-guides-heading" icon={faBook} title="Typing Practice Guides" sub="Learn the home row, practise Hindi, reduce corrections or check how your typing speed is calculated." />
             <div className="th-grid cert-steps-grid-clean">
               {relatedGuidesForRoute('typing-test').map((guide) => (
                 <Link key={guide.path} to={guide.path} className="th-card th-feature-card blue">

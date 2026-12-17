@@ -14,7 +14,7 @@
     <meta
       data-rh="true"
       name="description"
-      content="TypingHub.in - Master typing skills for government exams. Practice with live tests, typing courses, and premium typing tools. Best platform for SSC CGL, CHSL, RRB NTPC typing preparation."
+      content="Practise English and Hindi typing for SSC, RRB NTPC, police and court exams. Choose an exam mock and check your speed, accuracy and mistakes for free."
     />
     <meta name="keywords" content="typing test, typing practice, government exam typing, SSC CGL typing, SSC CHSL typing, RRB NTPC typing, typing speed, typing course, typing tools, keyboard, typing competition" />
     <link data-rh="true" rel="canonical" href="https://typinghub.in/" />
@@ -31,8 +31,8 @@
     <!-- Open Graph / Facebook -->
     <meta data-rh="true" property="og:type" content="website" />
     <meta data-rh="true" property="og:url" content="https://typinghub.in/" />
-    <meta data-rh="true" property="og:title" content="Official Typing Test &amp; Practice for Government Exams | TypingHub" />
-    <meta data-rh="true" property="og:description" content="Master typing skills for government exams. Practice with live tests, typing courses, and premium typing tools. Best platform for SSC CGL, CHSL, RRB NTPC typing preparation." />
+    <meta data-rh="true" property="og:title" content="Free Typing Tests for Government Exams | SSC, RRB &amp; Courts | TypingHub" />
+    <meta data-rh="true" property="og:description" content="Practise English and Hindi typing for SSC, RRB NTPC, police and court exams. Choose an exam mock and check your speed, accuracy and mistakes for free." />
     <meta data-rh="true" property="og:image" content="https://typinghub.in/images/og/home.jpg" />
     <meta data-rh="true" property="og:site_name" content="TypingHub" />
     <meta property="og:image:width" content="1200" />
@@ -41,8 +41,8 @@
     <!-- Twitter -->
     <meta data-rh="true" name="twitter:card" content="summary_large_image" />
     <meta data-rh="true" name="twitter:url" content="https://typinghub.in/" />
-    <meta data-rh="true" name="twitter:title" content="Official Typing Test &amp; Practice for Government Exams | TypingHub" />
-    <meta data-rh="true" name="twitter:description" content="Master typing skills for government exams. Practice with live tests, typing courses, and premium typing tools." />
+    <meta data-rh="true" name="twitter:title" content="Free Typing Tests for Government Exams | SSC, RRB &amp; Courts | TypingHub" />
+    <meta data-rh="true" name="twitter:description" content="Practise English and Hindi typing for SSC, RRB NTPC, police and court exams. Choose an exam mock and check your speed, accuracy and mistakes for free." />
     <meta data-rh="true" name="twitter:image" content="https://typinghub.in/images/og/home.jpg" />
     
     <!-- Additional SEO -->
@@ -197,11 +197,14 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      // Prevent local dev, automated browsers, admin pages and logged-in
-      // admins from polluting production analytics.
+      function thProductionHost(location) {
+        return !!location && !location.port &&
+          (location.hostname === 'typinghub.in' || location.hostname === 'www.typinghub.in');
+      }
+      window.thProductionHost = thProductionHost;
+      // Keep preview servers and internal sessions out of production analytics.
       function thIsAnalyticsDisabled() {
-        var host = (window.location && window.location.hostname) || '';
-        if (host === 'localhost' || host === '127.0.0.1') return true;
+        if (!thProductionHost(window.location)) return true;
         if (window.navigator && window.navigator.webdriver) return true;
         var path = (window.location && window.location.pathname) || '/';
         if (/^\/admin(?:[./-]|$)/i.test(path)) return true;
@@ -251,7 +254,8 @@
       (function scheduleAnalytics() {
         if (thIsAnalyticsDisabled()) return;
         function loadAnalytics() {
-          if (document.getElementById('th-google-analytics')) return;
+          // The visitor may have entered an admin route since scheduling.
+          if (thIsAnalyticsDisabled() || document.getElementById('th-google-analytics')) return;
           var script = document.createElement('script');
           script.id = 'th-google-analytics';
           script.async = true;
@@ -274,14 +278,14 @@
     <meta name="google-site-verification" content="GeWuv075z7opeZWBYOkalRgVJGvObc4RWitRmHxf_ws">
     <script>
       (function deferThirdParties() {
-        var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-        if (isLocal) return; // Do not load external trackers/ads in local development
+        // Manual ad slots also require thAdsAllowed, installed only on these hosts.
+        if (typeof window.thProductionHost !== 'function' || !window.thProductionHost(window.location)) return;
 
         var loaded = false;
         var events = ['pointerdown', 'keydown', 'touchstart'];
         // No ads on paid course pages (owner's rule) or on private, timed-exam,
         // admin, or near-empty pages (AdSense allows ads only beside real content).
-        var AD_FREE = /^\/(courses(\/|$)|typing-course(\/|$)|user(\/|$)|dashboard(\/|$)|affiliate(\/|$)|partners(\/|$)|request-a-course|admin|competition-test(\/|$)|competition-results(\/|$)|live-exam(\/|$))/;
+        var AD_FREE = /^\/(blog\/preview(\/|$)|create-test\/testing(\/|$)|courses(\/|$)|typing-course(\/|$)|user(\/|$)|dashboard(\/|$)|affiliate(\/|$)|partners(\/|$)|request-a-course|admin|competition-test(\/|$)|competition-results(\/|$)|live-exam(\/|$))/i;
         window.thAdsAllowed = function (path) { return !AD_FREE.test(path || '/'); };
         function thIsAdSessionBlocked() {
           if (window.navigator && window.navigator.webdriver) return true;
@@ -367,7 +371,7 @@
       })();
     </script>
     
-    <title>Official Typing Test &amp; Practice for Government Exams | TypingHub</title>
+    <title>Free Typing Tests for Government Exams | SSC, RRB &amp; Courts | TypingHub</title>
     
     <!-- Structured Data for Organization -->
     <script type="application/ld+json">

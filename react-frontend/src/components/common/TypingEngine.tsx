@@ -246,7 +246,9 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
     },
     [examCourseId, navigate]
   );
+  const useLibrary = !!(config.showPassageLibrary || practiceTargetControl || dailyPractice) && passageAccess === 'ok';
   const passageOptions = useMemo(() => {
+    if (hidePassageSelector || useLibrary) return null;
     const now = Date.now();
     const opts = orderedPassageChoices(passages).map(({ passage, index, position }) => (
       <option key={index} value={index}>
@@ -261,7 +263,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
       );
     }
     return opts;
-  }, [passages, examCourseId, examCourseTotal]);
+  }, [passages, examCourseId, examCourseTotal, hidePassageSelector, useLibrary]);
 
   const autoStartedRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -503,7 +505,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
                   </div>
                 )}
 
-                {!hidePassageSelector && ((config.showPassageLibrary || practiceTargetControl || dailyPractice) && passageAccess === 'ok' ? (
+                {!hidePassageSelector && (useLibrary ? (
                   <PassageLibrary passages={passages} selectedIndex={selectedPassageIndex} disabled={isRunning || isStarting || (!!config.normalPractice && isSubmitted)} onChange={selectPassage} dailyPractice={dailyPractice}>
                     {practiceTargetControl}
                   </PassageLibrary>
@@ -833,7 +835,8 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
         />
       )}
 
-      <TypingReportModal
+      {/* Keep the same attempt mounted on close/reopen, but skip it while typing. */}
+      {forensicReport && !hideReportModal && <TypingReportModal
         report={forensicReport}
         isOpen={showReportModal}
         onClose={() => setShowReportModal(false)}
@@ -842,7 +845,7 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
         layout={isHindi ? hindiLayout : 'english'}
         typedText={typedText}
         passageText={currentPassage || passages[selectedPassageIndex]?.content || ''}
-      />
+      />}
     </>
   );
 };
