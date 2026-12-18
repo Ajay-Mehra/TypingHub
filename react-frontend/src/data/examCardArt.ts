@@ -2,7 +2,7 @@
 // chosen for what aspirants know that exam by (its building, its workplace
 // or its best-known post). Files: public/images/exam-art/<key>-{320,640}.webp.
 // Sources, photographers and licences: ./examArtCredits.ts (shown on
-// /photo-credits). The SSC CGL illustration depicts fictional people.
+// /photo-credits). The illustrations depict fictional people.
 import { EXAM_TEST_COURSE } from '../utils/examCourseMap';
 
 export type ExamArtScene = string;
@@ -11,7 +11,13 @@ export type ExamArtScene = string;
 const COURSE_PHOTO: Record<string, string> = {
   'ssc-cgl': 'ssc-cgl',
   'ssc-chsl': 'ssc-chsl',
+  'bssc-inter-level': 'bssc-inter-level',
+  'uksssc-ja': 'uksssc-ja',
+  'mp-police-asi': 'mp-police-asi',
+  'agniveer-clerk': 'agniveer-clerk',
   'rrb-ntpc': 'rrb-ntpc',
+  'supreme-court-jca': 'supreme-court',
+  'junior-court-assistant': 'supreme-court',
   'supreme-court': 'supreme-court',
   'junior-assistant': 'junior-assistant',
   'superintendent': 'superintendent',
@@ -58,9 +64,9 @@ const PATH_PHOTO: Record<string, string> = {
 const FALLBACK = 'complete-typing-course';
 
 export const examArtSrc = (scene: ExamArtScene, width: 320 | 640): string =>
-  `/images/exam-art/${scene}-${width}.webp${scene === 'ssc-cgl' ? '?v=2' : ''}`;
+  `/images/exam-art/${scene}-${width}.webp${scene === 'ssc-cgl' ? '?v=2' : '?v=3'}`;
 
-/** Photo for a course id; unknown courses get the touch-typing keyboard photo. */
+/** Photo for a course id; unknown courses get the touch-typing keyboard illustration. */
 export const artForCourse = (courseId: string): ExamArtScene =>
   COURSE_PHOTO[courseId] || FALLBACK;
 

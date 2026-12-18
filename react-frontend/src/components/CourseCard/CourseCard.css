@@ -347,12 +347,12 @@
 }
 
 /* Keep the featured ribbon above the image even when shared card styles load last. */
-.course-card--featured:has(> .exam-card-art--cgl) {
+.course-card--featured.has-exam-art {
   overflow: visible;
 }
 
-/* Use the cover's lower fade so the access period clears the officers' faces. */
-.course-card .exam-card-art--cgl ~ .course-card__access {
+/* Use the cover's lower fade so the access period clears the subject. */
+.course-card.has-exam-art .course-card__access {
   top: calc(var(--exam-art-h) - 10px);
   right: 6px;
   padding: 2px 8px;

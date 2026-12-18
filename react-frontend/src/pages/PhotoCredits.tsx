@@ -20,8 +20,9 @@ const PhotoCredits: React.FC = () => (
     <section className="pc-panel" aria-labelledby="pc-heading">
       <h1 id="pc-heading">Photo Credits</h1>
       <p className="pc-intro">
-        We credit each illustration and list the source and licence for each photograph below. We cropped and
-        resized the photographs for our cards. TypingHub is independent and is not affiliated with any court,
+        TypingHub created the illustrations with OpenAI image generation. People and names in them are fictional.
+        Uniform details and settings are illustrative. Each photograph below has a source and licence. We cropped
+        and resized the photos for the cards. TypingHub is independent and is not affiliated with any court,
         recruitment board or government department shown. See our <Link to="/declaration">Declaration</Link>.
       </p>
 
@@ -32,7 +33,7 @@ const PhotoCredits: React.FC = () => (
             <div className="pc-text">
               <strong>{c.card}</strong>
               {'illustration' in c ? (
-                <span>{c.illustration}</span>
+                <span>AI illustration · {c.illustration}</span>
               ) : (
                 <span>
                   {'Photo by '}

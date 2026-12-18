@@ -394,7 +394,7 @@
 /* Centered ribbon links to the paid course. */
 .exam-wise-test-page .ewt-card-course-ribbon {
   position: absolute;
-  top: -9px;
+  top: calc(var(--exam-art-h) - 18px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
