@@ -346,6 +346,19 @@
   border-radius: 999px;
 }
 
+/* Keep the featured ribbon above the image even when shared card styles load last. */
+.course-card--featured:has(> .exam-card-art--cgl) {
+  overflow: visible;
+}
+
+/* Use the cover's lower fade so the access period clears the officers' faces. */
+.course-card .exam-card-art--cgl ~ .course-card__access {
+  top: calc(var(--exam-art-h) - 10px);
+  right: 6px;
+  padding: 2px 8px;
+  line-height: 1.15;
+}
+
 /* Best Value badge for Featured courses: same as the middle pricing card,
    a navy pill sitting on the card's top edge */
 .course-card__ribbon {

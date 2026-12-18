@@ -1,9 +1,8 @@
-// Cover photo for every typing-test and course card: one photo per exam,
+// Cover artwork for every typing-test and course card: one scene per exam,
 // chosen for what aspirants know that exam by (its building, its workplace
 // or its best-known post). Files: public/images/exam-art/<key>-{320,640}.webp.
 // Sources, photographers and licences: ./examArtCredits.ts (shown on
-// /photo-credits). No photo shows an exam board's logo, a government emblem
-// or an identifiable person.
+// /photo-credits). The SSC CGL illustration depicts fictional people.
 import { EXAM_TEST_COURSE } from '../utils/examCourseMap';
 
 export type ExamArtScene = string;
@@ -59,7 +58,7 @@ const PATH_PHOTO: Record<string, string> = {
 const FALLBACK = 'complete-typing-course';
 
 export const examArtSrc = (scene: ExamArtScene, width: 320 | 640): string =>
-  `/images/exam-art/${scene}-${width}.webp`;
+  `/images/exam-art/${scene}-${width}.webp${scene === 'ssc-cgl' ? '?v=2' : ''}`;
 
 /** Photo for a course id; unknown courses get the touch-typing keyboard photo. */
 export const artForCourse = (courseId: string): ExamArtScene =>

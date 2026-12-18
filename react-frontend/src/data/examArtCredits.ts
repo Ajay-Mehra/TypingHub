@@ -18,7 +18,9 @@ const PEXELS = { source: 'Pexels' as const, licence: 'Pexels License', licenceUr
 const commons = (licence: string, licenceUrl: string) => ({ source: 'Wikimedia Commons' as const, licence, licenceUrl });
 const BY_SA_4 = commons('CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/');
 
-export const PHOTO_CREDITS: PhotoCredit[] = [
+type IllustrationCredit = { key: string; card: string; illustration: string };
+
+export const PHOTO_CREDITS: (PhotoCredit | IllustrationCredit)[] = [
   { key: 'supreme-court', card: 'Supreme Court JCA', by: 'Subhashish Panigrahi', ...BY_SA_4, page: 'https://commons.wikimedia.org/wiki/File:Supreme_Court_of_India_01.jpg' },
   { key: 'allahabad-high-court', card: 'Allahabad High Court', by: 'Vroomtrapit (English Wikipedia)', ...commons('CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/'), page: 'https://commons.wikimedia.org/wiki/File:Allahabad_high_court.jpg' },
   { key: 'patna-high-court', card: 'Patna High Court', by: 'Patel95', ...BY_SA_4, page: 'https://commons.wikimedia.org/wiki/File:Patna_high_court1.jpg' },
@@ -30,7 +32,11 @@ export const PHOTO_CREDITS: PhotoCredit[] = [
   { key: 'psssb-clerk', card: 'PSSSB Clerk', by: 'Lian Chang', ...commons('CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'), page: 'https://commons.wikimedia.org/wiki/File:Chandigarh_Secretariat.jpg' },
   { key: 'upsssc-ja', card: 'UPSSSC Junior Assistant', by: 'Mohammad Azahar', ...BY_SA_4, page: 'https://commons.wikimedia.org/wiki/File:Vidhan_Bhawan_Lucknow.jpg' },
   { key: 'bombay-high-court', card: 'Bombay High Court', by: 'Harsh Khandelwal', ...PEXELS, page: 'https://www.pexels.com/photo/historic-architecture-of-bombay-high-court-mumbai-38986351/' },
-  { key: 'ssc-cgl', card: 'SSC CGL', by: 'Dominik Lückmann', ...UNSPLASH, page: 'https://unsplash.com/photos/4aOhA4ptIY4' },
+  {
+    key: 'ssc-cgl',
+    card: 'SSC CGL',
+    illustration: 'TypingHub created this illustration with OpenAI image generation. The people and names are fictional. Uniforms and ribbons are illustrative.',
+  },
   { key: 'ssc-chsl', card: 'SSC CHSL', by: 'Grooveland Designs', ...UNSPLASH, page: 'https://unsplash.com/photos/SHeN-2puD7s' },
   { key: 'rrb-ntpc', card: 'RRB NTPC', by: 'Zoshua Colah', ...UNSPLASH, page: 'https://unsplash.com/photos/u1nHKumzgEM' },
   { key: 'junior-assistant', card: 'Junior Assistant', by: 'Viktor Talashuk', ...UNSPLASH, page: 'https://unsplash.com/photos/05HLFQu8bFw' },
