@@ -16,13 +16,15 @@
     contain-intrinsic-block-size: auto 800px;
   }
 
-  @media (max-width: 900px) {
-    .typing-test-page:has(.kw-passages) .typing-test-info-section .tt-section {
+  /* Only test pages have a typing engine above the guide. Keep standalone
+     calculators, converters and the ad slots between cards in normal flow. */
+  @media screen and (max-width: 900px) {
+    .typing-test-page[id^="kw-"]:has(> .typing-test-container) .tt-inner > .tt-section {
       content-visibility: auto;
       contain-intrinsic-block-size: auto 700px;
     }
 
-    .app:has(.kw-passages) > footer {
+    .app:has(.typing-test-page[id^="kw-"] > .typing-test-container) > footer {
       content-visibility: auto;
       contain-intrinsic-size: auto 1200px;
     }

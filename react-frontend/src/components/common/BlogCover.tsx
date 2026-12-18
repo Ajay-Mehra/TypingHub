@@ -41,7 +41,7 @@ interface BlogCoverProps {
 const BlogCover: React.FC<BlogCoverProps> = ({ blog, className = '', priority = false, sizes, alt }) => {
   const cover = articleCover(blog);
   const src = cover.display ? publicMediaUrl(cover.display) : '';
-  const label = alt === undefined ? (blog.imageAlt || blog.title || '') : alt;
+  const label = alt ?? cover.alt;
 
   if (src) {
     return (

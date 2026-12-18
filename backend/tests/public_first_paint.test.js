@@ -48,14 +48,20 @@ async function runPublicFirstPaintTests() {
   assert.ok(refreshed.indexOf('id="th-test-bootstrap"') < refreshed.indexOf('data-snapshot-runtime'));
 
   const blog = { _id: 'public-post', slug: 'public-first-paint', title: 'Public article', content: '<p>Useful public article text.</p>', image: '/uploads/blog-images/cover.jpg', createdAt: '2026-12-01', updatedAt: '2026-12-02', editorEmail: 'PRIVATE', scheduledNotes: 'PRIVATE' };
-  const article = applyBlogArticleSnapshot('<html><head><title>Blog</title></head><body><div id="root"></div></body></html>', blog, { catalog: [{ ...blog, content: 'PRIVATE' }] });
+  const blogShell = '<html><head><title>Blog</title></head><body><div id="root"></div></body></html>';
+  const article = applyBlogArticleSnapshot(blogShell, blog, { catalog: [{ ...blog, content: 'PRIVATE' }] });
   const data = read(article, 'th-blog-bootstrap');
   assert.equal(data.blog.slug, blog.slug);
   assert.equal(data.blog.content, blog.content);
   assert.ok(!article.includes('PRIVATE'));
   assert.equal(data.catalog[0].content, undefined);
   assert.match(article, /rel="preload" as="image" href="https:\/\/typinghub.in\/uploads\/blog-images\/cover.jpg"/);
-  const updated = applyBlogArticleSnapshot(article, { ...blog, title: 'Updated public title' });
+  assert.match(article, /<img class="blog-cover-img"[^>]+alt="Public article"/);
+  const updated = applyBlogArticleSnapshot(article, { ...blog, title: 'Updated public title', imageAlt: 'Chart of "gross" & net WPM' });
+  assert.match(updated, /<img class="blog-cover-img"[^>]+alt="Chart of &quot;gross&quot; &amp; net WPM"/);
+  const branded = applyBlogArticleSnapshot(blogShell, { ...blog, slug: 'ssc-chsl-typing-test-prep-ldc-jsa-deo', imageAlt: 'Previous upload' });
+  assert.match(branded, /src="\/images\/blog-covers\/ssc-chsl-typing-test-prep-ldc-jsa-deo\.webp"/);
+  assert.match(branded, /<img class="blog-cover-img"[^>]+alt="Public article"/);
   assert.equal((updated.match(/id="th-blog-bootstrap"/g) || []).length, 1);
   assert.equal((updated.match(/data-blog-cover-preload/g) || []).length, 1);
 

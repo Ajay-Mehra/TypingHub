@@ -3,10 +3,10 @@ const passages = [];
 
 module.exports = {
   slug: 'typing-test-paragraph',
-  title: 'Typing Test Paragraphs – English Passages for SSC & RRB | TypingHub',
-  description: 'English typing practice paragraphs with measured character lengths, timed practice and source credits. Select a paragraph to type that exact text in the test.',
+  title: 'English Typing Test Paragraphs – Timed Practice | TypingHub',
+  description: 'Pick an English typing paragraph by word count and estimated time. Type it online, check your mistakes or download the text with source credits.',
   h1: 'Typing Test Paragraphs in English',
-  sub: 'Select a reading paragraph below to load that exact text into the test. Compare its measured length and estimated practice time, and open its source credits.',
+  sub: 'Use the time estimates to find a passage for your speed. Each paragraph shows its word count and character count. Choose one to practise that exact text in the test above.',
   badge: 'Reading practice',
   snippet: 'English Typing Passages',
   engine: {
@@ -33,7 +33,7 @@ module.exports = {
       id: 'para-list',
       icon: 'pen',
       title: 'English Typing Passages',
-      sub: 'Read them, print them, or type them in the test above. Use the Passage menu on the test to pick one by name.',
+      sub: 'Read the first few lines, then pick a passage by name. For a longer session, keep a running total of the word counts for each passage you finish.',
       badge: 'Measured lengths',
       lang: 'en',
       items: passages,
@@ -96,7 +96,7 @@ module.exports = {
     {
       type: 'note',
       strong: 'Typing from paper is a different skill.',
-      text: 'Delhi Police HCM and Punjab and Haryana court tests hand you a printed passage. Print one of these paragraphs, set it beside the keyboard, and type it in the test with Custom passage on the Create Test page. Eye travel between paper and screen costs 2 to 4 WPM until practised.',
+      text: 'Print a paragraph with its source credits and place it beside your keyboard. Try the same duration on screen and on paper. If you skip a line, find the last two words you typed before continuing.',
     },
     {
       type: 'list',
@@ -115,6 +115,16 @@ module.exports = {
     },
   ],
   faqs: [
+    {
+      topic: '500 words',
+      q: 'How long does a 500-word typing paragraph take?',
+      a: 'At 35 WPM, 500 standard typing words take about 14 minutes 17 seconds. The time for 500 actual words depends on their length. Use the character count including spaces for an estimate. For example, 2,800 characters at 35 WPM take 16 minutes.',
+    },
+    {
+      topic: 'Long practice',
+      q: 'How can I practise typing 2,000 words?',
+      a: 'Add the word counts of the passages you finish. For example, after 766 words and 782 words you need 452 more to reach 2,000. Start a new attempt for the next passage. For one continuous text, use Create Your Own Test with your own paragraph. A test with 2,000 key depressions covers only 400 standard words.',
+    },
     {
       topic: 'Free',
       q: 'Can I use these typing test paragraphs for free?',

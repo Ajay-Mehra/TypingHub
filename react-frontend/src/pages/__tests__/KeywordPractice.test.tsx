@@ -17,6 +17,27 @@ test('KDPH calculator rejects negative/nonfinite input and handles zero time wit
  const results=Array.from(document.querySelectorAll('.kw-calc-result')).map(e=>e.textContent).join(' ');
  expect(results).not.toMatch(/Infinity|NaN|-35|-1 WPM/);expect(results).toContain('0 WPM');expect(results).toContain('0 KDPH');
 });
+test('10,000 KDPH matches 2,500 key depressions in 15 minutes', () => {
+  show('kdph-to-wpm-calculator');
+  fireEvent.change(screen.getByLabelText('Key depressions per hour'), { target: { value: '10000' } });
+  fireEvent.change(screen.getByLabelText('Key depressions typed'), { target: { value: '2500' } });
+  fireEvent.change(screen.getByLabelText('in minutes'), { target: { value: '15' } });
+  expect(screen.getAllByText('33.33 WPM', { selector: '.kw-calc-result strong' })).toHaveLength(2);
+  const row = screen.getByRole('row', { name: /10,000 33.33 1,667 2,500/ });
+  expect(row.textContent).toContain('Practice example');
+});
+
+test('one full mistake can leave rounded gross and net WPM equal over five minutes', () => {
+  show('wpm-calculator');
+  fireEvent.change(screen.getByLabelText('Words typed'), { target: { value: '175' } });
+  fireEvent.change(screen.getByLabelText('Minutes'), { target: { value: '5' } });
+  fireEvent.change(screen.getByLabelText('Full mistakes'), { target: { value: '1' } });
+  fireEvent.change(screen.getByLabelText('Half mistakes'), { target: { value: '0' } });
+  expect(screen.getByText('35 gross WPM')).toBeTruthy();
+  expect(screen.getByText('35 net WPM')).toBeTruthy();
+  expect(screen.getByText('0.57% mistakes')).toBeTruthy();
+});
+
 test('net calculator uses weighted mistakes and zero or invalid time stays finite',()=>{
  show('wpm-calculator');
  expect(screen.getByText(/35 gross WPM/)).toBeTruthy();expect(screen.getByText(/34 net WPM/)).toBeTruthy();

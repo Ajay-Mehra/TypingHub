@@ -4,10 +4,10 @@
 // rules come from src/typing/examProfiles.ts and src/data/examUniqueCopy.js.
 module.exports = {
   slug: 'wpm-calculator',
-  title: 'WPM Calculator – Gross and Net Typing Speed With Mistakes | TypingHub',
-  description: 'Free WPM calculator: enter words, minutes and full or half mistakes to get gross WPM, net WPM, mistake % and KDPH with the SSC typing test formulas.',
-  h1: 'WPM Calculator',
-  sub: 'Work out gross and net words per minute from a typing test result, the way SSC and most government skill tests do. Enter the words you typed, the minutes and your full and half mistakes.',
+  title: 'WPM Calculator – Gross & Net Typing Speed | TypingHub',
+  description: 'Calculate gross and net WPM from time, words and mistakes. Convert characters to standard words, check your error rate and see your speed in KDPH.',
+  h1: 'WPM Calculator for Gross and Net Typing Speed',
+  sub: 'Enter standard words and minutes, then add your full and half mistakes. If your report gives characters including spaces, divide that count by five first. For 1,750 characters, enter 350 words.',
   badge: 'Net WPM',
   snippet: 'How Net WPM Is Calculated',
   engine: null,
@@ -17,7 +17,7 @@ module.exports = {
       id: 'wpmc-calc',
       icon: 'chart',
       title: 'Net WPM Calculator',
-      sub: 'The same formulas the typing test report on this site uses. Figures update as you type.',
+      sub: 'Enter zero in both mistake fields for a run with no errors. The results update as you type.',
       badge: 'SSC formula',
     },
     {
@@ -26,7 +26,7 @@ module.exports = {
       icon: 'table',
       title: 'How Net WPM Is Calculated',
       sub: 'Five characters, including spaces, count as one word. Mistakes are taken off per minute, so the longer the test, the less each mistake costs.',
-      badge: '4 Steps',
+      badge: '6 Steps',
       headers: ['Step', 'Formula', 'Example (10 minutes)'],
       rows: [
         { cells: ['Characters typed', 'Words typed × 5', '350 words × 5 = 1,750 characters'] },
@@ -117,10 +117,10 @@ module.exports = {
       id: 'wpmc-use',
       icon: 'lightbulb',
       title: 'Using the Calculator Well',
-      sub: 'Three habits that make the number useful.',
+      sub: 'Use the same units and timing as your test report.',
       items: [
         'Count mistakes against the passage, not against your memory of it. The test report on this site marks each one; a paper practice needs a careful second read.',
-        'Enter the full test time even if you finished early. A 10-minute test finished in 9 minutes is still judged over 10 unless your notice says otherwise.',
+        'For a general practice result, enter the elapsed minutes. For 90 seconds, enter 1.5. If your exam specifies a fixed scoring window, use that duration instead.',
         'Compare net with the target in your notice, and the mistake percentage with the exam\'s ceiling if it has one. Both must pass.',
         'For key-depression standards, use the KDPH figure: 2,000 key depressions in 15 minutes is 8,000 KDPH.',
         'Run the same passage on the typing test page afterwards. The report applies the formulas automatically and shows where the mistakes were.',
@@ -134,9 +134,14 @@ module.exports = {
       a: 'Gross WPM = characters typed ÷ 5 ÷ minutes, counting spaces. Net WPM = gross WPM − (full mistakes + half mistakes × 0.5) ÷ minutes. SSC and most government skill tests report the net figure.',
     },
     {
+      topic: 'Rounding',
+      q: 'Why can gross and net WPM be the same with one mistake?',
+      a: 'Try 175 standard words in five minutes with one full mistake and zero half mistakes. Gross speed is 35 WPM. The deduction is 0.2 WPM, so the exact net speed is 34.8. Both results round to 35 WPM. The mistake still appears in your error count.',
+    },
+    {
       topic: 'Gross vs net',
       q: 'What is the difference between gross WPM and net WPM?',
-      a: 'Gross WPM is raw speed with mistakes included. Net WPM takes the weighted mistakes off, spread over the minutes of the test. Exams judge net speed.',
+      a: 'Gross WPM is raw speed with mistakes included. Net WPM subtracts the weighted mistakes per minute. Check your exam rules to see which measure determines your result.',
     },
     {
       topic: 'Word',
@@ -167,7 +172,7 @@ module.exports = {
     { path: '/2000-key-depressions-typing-test', title: '2000 Key Depressions Test', text: 'The SSC CGL DEST standard in words.' },
     { path: '/10-minute-typing-test', title: '10 Minute Typing Test', text: 'Where net WPM is usually judged.' },
     { path: '/number-typing-test', title: 'Number Typing Test', text: 'Figures, dates and amounts only.' },
-    { path: '/typing-test-paragraph', title: 'Typing Test Paragraphs', text: 'Six English passages in full.' },
+    { path: '/typing-test-paragraph', title: 'Typing Test Paragraphs', text: 'Choose by length and practice time.' },
     { path: '/1-minute-typing-test', title: '1 Minute Typing Test', text: 'Your ceiling speed in sixty seconds.' },
     { path: '/15-minute-typing-test', title: '15 Minute Typing Test', text: 'SSC CGL DEST and MP CPCT.' },
   ],

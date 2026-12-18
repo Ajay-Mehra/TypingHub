@@ -53,6 +53,7 @@ export function buildBlogSchema(blog: ArticleLike, faqs?: ArticleFaq[]): Record<
 export function articleDescription(blog: ArticleLike): string;
 export interface ArticleCover {
   display: string;
+  alt: string;
   social: string;
   branded: boolean;
   width: number;

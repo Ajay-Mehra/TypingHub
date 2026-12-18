@@ -177,7 +177,7 @@ const buildBlogArticleMarkup = (blog, options = {}) => {
     + `<ul class="ib-chips">${chips}</ul></div>`
     + `<figure class="ib-hero-figure">`
     + (coverSrc
-      ? `<img class="blog-cover-img" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(blog.title)}" width="${cover.width}" height="${cover.height}" fetchpriority="high">`
+      ? `<img class="blog-cover-img" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(cover.alt)}" width="${cover.width}" height="${cover.height}" fetchpriority="high">`
       : `<div class="blog-cover-css tone-blue" role="img" aria-label="${escapeHtml(blog.title)}"><span class="blog-cover-css-cat">${escapeHtml(categoryName)}</span><span class="blog-cover-css-title">${escapeHtml(blog.title)}</span><span class="blog-cover-css-brand">TypingHub</span></div>`)
     + `</figure>`
     + `</div></section>`

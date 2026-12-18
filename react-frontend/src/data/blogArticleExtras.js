@@ -304,9 +304,11 @@ const FALLBACK_SOCIAL_IMAGE = `${SITE}/logo512.png`;
  */
 const articleCover = (blog) => {
   const slug = String((blog && blog.slug) || '');
+  const title = String((blog && blog.title) || '');
   if (slug && COVER_SLUGS.has(slug)) {
     return {
       display: `/images/blog-covers/${slug}.webp`,
+      alt: title,
       social: `${SITE}/images/blog-covers/${slug}.jpg`,
       branded: true,
       width: 1200,
@@ -314,8 +316,10 @@ const articleCover = (blog) => {
     };
   }
   const own = String((blog && blog.image) || '').trim();
+  // An uploaded image description only applies when that image is shown.
+  const alt = (own && String(blog.imageAlt || '').trim()) || title;
   const social = absoluteUrl((blog && blog.ogImage) || own) || FALLBACK_SOCIAL_IMAGE;
-  return { display: own, social, branded: false, width: 1200, height: 630 };
+  return { display: own, alt, social, branded: false, width: 1200, height: 630 };
 };
 
 /**

@@ -39,6 +39,13 @@ test('published bootstrap paints the article immediately without full article/ca
   expect((axios.get as jest.Mock).mock.calls.every(([url]) => String(url).endsWith('/comments'))).toBe(true);
 });
 
+test('the article cover uses the uploaded image description instead of repeating the headline', async () => {
+  const blog = { ...article, image: '/uploads/blog-images/chart.png', imageAlt: 'Gross and net WPM over five minutes' };
+  document.getElementById('th-blog-bootstrap')!.textContent = JSON.stringify({ generatedAt: Date.now(), blog, catalog: [blog] });
+  show(blog.slug);
+  expect(await screen.findByRole('img', { name: blog.imageAlt })).toBeTruthy();
+});
+
 test('bootstrapped legacy article IDs still navigate to the canonical slug', async () => {
   show(article._id);
   expect(document.querySelector('.ind-article-body')?.textContent).toContain('Public article body.');

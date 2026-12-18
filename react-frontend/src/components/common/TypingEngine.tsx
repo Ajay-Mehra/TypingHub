@@ -276,6 +276,9 @@ const TypingEngineCore: React.FC<TypingEngineCoreProps> = ({
     const el = containerRef.current;
     if (!el) return undefined;
     const apply = () => {
+      // Only desktop CSS uses --th-exam-text. A phone keyboard can resize
+      // the viewport on every focus, so skip the zoom read on small screens.
+      if (window.innerWidth < 901) return;
       let measured = (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom;
       if (measured === undefined) {
         // Older Chromium excludes CSS zoom from client rects. Walk the CSS

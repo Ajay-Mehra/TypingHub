@@ -854,7 +854,7 @@ const IndividualBlog: React.FC = () => {
               </ul>
             </div>
             <figure className="ib-hero-figure">
-              <BlogCover blog={blog} priority alt={blog.title} sizes="(max-width: 900px) calc(100vw - 32px), 400px" />
+              <BlogCover blog={blog} priority sizes="(max-width: 900px) calc(100vw - 32px), 400px" />
             </figure>
           </div>
         </section>
