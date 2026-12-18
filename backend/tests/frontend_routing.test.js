@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { canonicalPath, frontendRedirects, createFrontendAssets } = require('../middleware/frontendRedirects');
-const { isKnownRoute, getFrontendHtml, agentReadinessMiddleware } = require('../middleware/agentHandler');
+const { isKnownRoute, getFrontendHtml, createAgentReadinessMiddleware } = require('../middleware/agentHandler');
 const { applyBlogArticleSnapshot } = require('../utils/blogCrawlerHtml');
 const { applyExamPageSnapshot } = require('../utils/examCrawlerHtml');
 const { applyProductSnapshot } = require('../utils/productCrawlerHtml');
@@ -13,6 +13,8 @@ const Blog = require('../models/Blog');
 const Product = require('../models/Card');
 
 async function main() {
+  const buildDir = path.resolve(__dirname, '../../react-frontend', process.env.BUILD_PATH || 'build');
+  const agentReadinessMiddleware = createAgentReadinessMiddleware(buildDir);
   const targets = {
     '/home/': '/', '/index.html': '/', '/ssc-chsl-test/': '/ssc-chsl-test',
     '/typing-course/': '/typing-course', '/type-gear/': '/typegear',
@@ -325,7 +327,6 @@ async function main() {
 
   // Exercise the actual middleware over loopback against the production build.
   // This catches express.static's implicit directory redirects before the SPA handler.
-  const buildDir = path.resolve(__dirname, '../../react-frontend', process.env.BUILD_PATH || 'build');
   assert.ok(fs.existsSync(path.join(buildDir, 'spa-shell.html')), 'Run the production build before HTTP checks');
   const app = require('express')();
   app.use(frontendRedirects);
@@ -384,6 +385,7 @@ async function main() {
       '/courses/ssc-chsl': ['data-prerendered="courses/ssc-chsl"', 'SSC CHSL Typing Test', '10,500 KDPH'],
       '/courses/rrb-ntpc': ['data-prerendered="courses/rrb-ntpc"', 'RRB NTPC Typing Test', 'CBTST'],
       '/blog': ['data-prerendered="blog"', 'Exam Guides & Speed Hacks', 'TypingHub Knowledge Hub'],
+      '/create-test': ['data-prerendered="create-test"', 'href="/custom-typing-test"'],
       '/mp-cpct-test': ['data-prerendered="mp-cpct-test"', 'CPCT Typing Test', '7 years']
     };
     // Keyword landing pages: their own prerendered snapshot and content line.

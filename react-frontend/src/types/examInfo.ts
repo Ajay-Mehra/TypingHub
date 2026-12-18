@@ -101,6 +101,7 @@ export interface DualTextSectionData {
 
 export interface ExamInfoData {
   examName: string;
+  overviewTitle?: string;
   overview: string[];
   
   basicDetailsTitle?: string;

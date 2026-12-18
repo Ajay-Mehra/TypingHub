@@ -36,7 +36,14 @@ const MPCPCTTest: React.FC<MPCPCTTestProps> = ({ defaultLanguage }) => {
       : { title: 'CPCT Hindi Typing Test', sub: 'Remington GAIL / 15 min', path: '/cpct-hindi-typing-test' };
     return {
       ...mpCpctData,
-      ...(isHindiPath ? examUniqueCopy['cpct-hindi-typing-test'] : {}),
+      ...(isHindiPath ? examUniqueCopy['cpct-hindi-typing-test'] : {
+        overviewTitle: examUniqueCopy['mp-cpct-test'].heading,
+        overview: [
+          'Choose <strong>English or Hindi</strong> in the Language menu above. Each CPCT typing section lasts <strong>15 minutes</strong>. Compare your net speed with the CPCT benchmarks of <strong>30 net WPM in English</strong> and <strong>20 net WPM in Hindi</strong>.',
+          `Using Remington GAIL? Open the <a href="${otherTest.path}">15-minute Hindi typing test</a>. After practice, learn <a href="/blog/mp-cpct-typing-test-30-wpm-english-20-wpm-hindi-15-minutes-scorecard">how to read your CPCT scorecard</a>.`,
+          'The 85% accuracy target is a TypingHub practice goal. Check your recruitment notice to see which Computer Proficiency Certification Test (CPCT) skills your post requires.',
+        ],
+      }),
       relatedTests: [otherTest, ...(mpCpctData.relatedTests || []).filter(item => item.path !== '/ssc-cgl-test')],
     };
   }, [isHindiPath]);

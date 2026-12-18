@@ -151,7 +151,7 @@ const InfoSections: React.FC<{ durationSeconds: number; activeWords: number; use
         <div className="th-card ct-step-card">
           <span className="th-pill">Step 01</span>
           <h3>Choose your passage source</h3>
-          <p>Pick English or हिंदी. AI writes a passage on the topic you give, or paste any text you want to practise on.</p>
+          <p>Generate a passage in English or हिंदी, or paste your own text. You can also <Link to="/custom-typing-test">open the custom typing test</Link> with your last passage in this tab or a sample.</p>
         </div>
 
         <div className="th-card ct-step-card">

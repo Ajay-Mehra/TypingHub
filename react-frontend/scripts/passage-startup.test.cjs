@@ -23,7 +23,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'], ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {}) });
   try {
-    for (const route of ['/typing-test', '/wbpsc-clerkship-test', '/mp-cpct-test', '/rsmssb-ldc-test', '/ssc-chsl-test', '/mp-high-court-test', '/custom-typing-test'].filter(r => !process.env.CHECK_ROUTE || process.env.CHECK_ROUTE === r)) {
+    for (const route of ['/typing-test', '/wbpsc-clerkship-test', '/mp-cpct-test', '/cpct-hindi-typing-test', '/rsmssb-ldc-test', '/ssc-chsl-test', '/mp-high-court-test', '/custom-typing-test'].filter(r => !process.env.CHECK_ROUTE || process.env.CHECK_ROUTE === r)) {
       const html = fs.readFileSync(path.join(build, route, 'index.html'), 'utf8');
       const data = /<script id="th-initial-passages" type="application\/json">([^<]*)<\/script>/.exec(html);
       const snapshot = data ? JSON.parse(data[1]) : null;
@@ -71,6 +71,31 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
         const transitions = await page.evaluate(() => window.passagePaints);
         const firstText = transitions.indexOf('text');
         assert.ok(firstText >= 0 && transitions.slice(firstText).every(s => s === 'text'), `${route}: passage disappears during startup (${transitions})`);
+        if (route === '/mp-cpct-test' || route === '/cpct-hindi-typing-test') {
+          const hindi = route === '/cpct-hindi-typing-test';
+          const states = await page.evaluate(markup => {
+            const initial = new DOMParser().parseFromString(markup, 'text/html');
+            return [initial, document].map(doc => ({
+              headings: Array.from(doc.querySelectorAll('h1'), h => h.textContent.trim()),
+              canonical: doc.querySelector('link[rel="canonical"]').getAttribute('href'),
+              description: doc.querySelector('meta[name="description"]').content,
+              hindi: doc.querySelector('.sample-text').lang === 'hi',
+              links: Array.from(doc.querySelectorAll('.exam-overview-copy a'), a => a.getAttribute('href')),
+            }));
+          }, html);
+          assert.deepEqual(states[0], states[1], route + ': guide changed during startup');
+          const guide = states[1];
+          assert.equal(guide.canonical, 'https://typinghub.in' + route);
+          assert.equal(guide.hindi, hindi);
+          assert.equal(guide.headings.length, 1);
+          if (!hindi) {
+            assert.equal(guide.headings[0], 'MP CPCT Typing Test in English and Hindi');
+            assert.ok(guide.links.includes('/cpct-hindi-typing-test'));
+            assert.ok(guide.links.includes('/blog/mp-cpct-typing-test-30-wpm-english-20-wpm-hindi-15-minutes-scorecard'));
+          } else {
+            assert.ok(!guide.links.includes(route), 'Do not send Hindi learners back to the same test');
+          }
+        }
         if (route === '/mp-cpct-test') {
           // This long passage can have a plain-text tail before React mounts.
           // The typing engine still needs a node for every word to scroll to it.

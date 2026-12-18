@@ -222,9 +222,9 @@ const examUniqueCopy = {
     ]
   },
   'mp-cpct-test': {
-    heading: 'MP CPCT Typing Test',
+    heading: 'MP CPCT Typing Test in English and Hindi',
     pageTitle: 'MP CPCT Typing Test – 15 Minutes in Hindi & English | TypingHub',
-    description: 'Take a free 15-minute MP CPCT practice test in English or Hindi. Check net WPM against the 30 WPM English or 20 WPM Hindi target and review your mistakes.',
+    description: 'Take a free 15-minute MP CPCT typing test in English or Hindi. Check your net WPM, review mistakes and practise Hindi with Remington GAIL or Inscript.',
     whatDiffers: [
       'CPCT is a reusable state certificate, not a one-post skill test. The scorecard stays valid for 7 years and is reused across MP assistant, steno-typist, and DEO recruitments.',
       'Hindi minimum is 20 WPM, lower than the 25–30 WPM practice targets on other Hindi pages here, but each language lasts 15 minutes and sits beside a computer-proficiency paper.',

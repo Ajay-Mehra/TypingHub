@@ -249,7 +249,7 @@ const ExamInfoContent: React.FC<ExamInfoContentProps> = ({ data }) => {
                a highlighted note (the typing-test page's info-note pattern) */}
         {data.overview && data.overview.length > 0 && (
           <div className="info-subsection exam-overview" id={sectionId('overview')}>
-            <SectionHeading as="h1" title={`${data.examName} — Exam Overview`} sectionIdx={sectionCounter++} badge="Exam & practice guide" />
+            <SectionHeading as="h1" title={data.overviewTitle ?? `${data.examName} — Exam Overview`} sectionIdx={sectionCounter++} badge="Exam & practice guide" />
             <div className="exam-overview-layout">
             <div className="exam-overview-copy">
             <p className="exam-lead" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data.overview[0]) }} />

@@ -362,7 +362,9 @@ The requested path \`${originalUrl}\` does not exist on TypingHub.in.
  * - Agent-friendly 404s: Unknown paths -> HTTP 404 status code with Markdown body
  * - SPA page serving: Known routes -> serves index.html with Vary: Accept, Accept-Encoding
  */
-const agentReadinessMiddleware = async (req, res, next) => {
+// Use the same build for route HTML, the 404 shell and static assets in staging.
+// The production server continues to use the published build by default.
+const createAgentReadinessMiddleware = (buildDir = REACT_BUILD_DIR) => async (req, res, next) => {
   // Let /api, /uploads, /static, and file assets with extensions pass through
   const pathname = req.path;
   if (/^\/(api|uploads)(\/|$)/.test(pathname)) {
@@ -446,7 +448,7 @@ const agentReadinessMiddleware = async (req, res, next) => {
 
     // For browser requesting HTML for a 404 route:
     // Serve an empty React root so NotFound never hydrates over the homepage.
-    const notFoundHtml = getFrontendHtml('/__not-found__');
+    const notFoundHtml = getFrontendHtml('/__not-found__', buildDir);
     if (notFoundHtml) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('X-Robots-Tag', 'noindex');
@@ -487,7 +489,7 @@ const agentReadinessMiddleware = async (req, res, next) => {
     // search: keep them out of the index but follow links.
     res.setHeader('X-Robots-Tag', 'noindex, follow');
   }
-  let html = getFrontendHtml(pathname);
+  let html = getFrontendHtml(pathname, buildDir);
   if (html) {
     try {
       html = await withBlogArticleHtml(pathname, html);
@@ -517,7 +519,8 @@ const agentReadinessMiddleware = async (req, res, next) => {
 };
 
 module.exports = {
-  agentReadinessMiddleware,
+  agentReadinessMiddleware: createAgentReadinessMiddleware(),
+  createAgentReadinessMiddleware,
   isKnownRoute,
   get404Markdown,
   getMarkdownForPath,
